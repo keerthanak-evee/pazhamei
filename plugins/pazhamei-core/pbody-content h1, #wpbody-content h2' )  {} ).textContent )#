@@ -1,1 +1,0 @@
-		console.log( name, 'h1=' + ( await page.evaluate( () => ( document.querySelector( ' ), 'problems=' + JSON.stringify( problems.slice( 0, 3 ) ) );
