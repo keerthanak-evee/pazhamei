@@ -229,3 +229,22 @@ function pz_theme_image_block( $key, $classes = '', $alt = '' ) {
 		. '<img src="' . esc_url( $image['url'] ) . '" alt="' . esc_attr( $alt ) . '"' . $img_class . '/></figure>'
 		. "\n<!-- /wp:image -->";
 }
+
+/**
+ * Keep Jetpack's automatic share buttons and "Like" block out of our pages.
+ *
+ * On WordPress.com, Jetpack inserts these blocks after the post-content block
+ * of every block-theme template. The storefront, policy and portal pages are
+ * not blog posts, and the buttons break the page design, so the theme declines
+ * them (later priority than Jetpack's own filter). Nothing else in Jetpack changes.
+ *
+ * @param mixed $hooked_block_types Block types WordPress would insert at this anchor.
+ * @return mixed
+ */
+function pz_theme_no_jetpack_share_blocks( $hooked_block_types ) {
+	if ( ! is_array( $hooked_block_types ) ) {
+		return $hooked_block_types;
+	}
+	return array_values( array_diff( $hooked_block_types, array( 'jetpack/sharing-buttons', 'jetpack/like' ) ) );
+}
+add_filter( 'hooked_block_types', 'pz_theme_no_jetpack_share_blocks', 20 );
