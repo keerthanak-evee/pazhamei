@@ -18,7 +18,8 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 | `wp_pz_holidays` | Kitchen closed dates | exists (0.3.0) | `HolidayRepository` |
 | `wp_pz_change_log` | Every change, with before/after values | exists (0.3.0) | `ChangeLogRepository` |
 | `wp_pz_customer_profiles` | Mobile, dietary preference, instructions, zone; also the per-customer lock row | exists (0.3.0) | `ProfileRepository` |
-| `wp_pz_trial_claims` | Who has had a trial, by account, mobile and address (rule 10) | exists (0.3.0) | `TrialClaimRepository` |
+| `wp_pz_trial_claims` | Who has had a trial, by account, mobile and address (rule 10). A claim is never deleted: "Allow another trial" revokes it (0.5.0) | exists (0.3.0), revoke columns 0.5.0 | `TrialClaimRepository` |
+| `wp_pz_email_log` | One row per email sent, UNIQUE per event, customer and reference, so reruns and repeated events never send twice (Phase 6) | exists (0.5.0) | `SentLogRepository` |
 | `wp_pz_customer_allergens` | A customer's allergens, with severity (`mild`, `moderate`, `severe`), edited on /account/profile | exists (0.3.0), used from Phase 4 | `CatalogSchema`, `AllergenRepository` |
 | `wp_pz_allergens` | Allergen list; the installer seeds 10 starter allergens (0.4.0) | exists (0.3.0), used from Phase 4 | `CatalogSchema`, `AllergenRepository` |
 | `wp_pz_ingredients` | Ingredient list | exists (0.3.0), used from Phase 7 | `CatalogSchema` |
@@ -130,7 +131,9 @@ Indexes: `KEY entity (entity_type, entity_id)`, `KEY created_at`.
 
 ## wp_pz_trial_claims
 
-`id`, `customer_id`, `subscription_id`, `mobile_key` (last 10 digits), `address_key` (`pincode|house` from `TrialIdentity`), `created_at`. Indexes on `customer_id`, `mobile_key`, `address_key`. Written when a trial pack is activated; checked at checkout (rule 10).
+`id`, `customer_id`, `subscription_id`, `mobile_key` (last 10 digits), `address_key` (`pincode|house` from `TrialIdentity`), `created_at`, and from 0.5.0 the audit fields `revoked_at` (NULL while live), `revoked_by` (admin user ID, 0 if not revoked) and `revoke_reason`. Indexes on `customer_id`, `mobile_key`, `address_key`. Written when a trial pack is activated; checked at checkout (rule 10). The admin action "Allow another trial" revokes the customer's live claims (the row stays); the eligibility check (account, mobile, address) ignores revoked claims. It is written to `wp_pz_change_log` as `trial_allowed_again`.
+
+
 
 ## Catalogue tables (created in 0.3.0, used later)
 

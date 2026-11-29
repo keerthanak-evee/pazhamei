@@ -105,6 +105,7 @@ final class Stores {
 				ChangeLogRepository::schema(),
 				ProfileRepository::schema(),
 				TrialClaimRepository::schema(),
+				SentLogRepository::schema(),
 			),
 			CatalogSchema::schemas()
 		);

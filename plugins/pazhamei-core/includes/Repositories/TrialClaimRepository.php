@@ -41,6 +41,9 @@ final class TrialClaimRepository implements TrialClaimStore {
   mobile_key varchar(10) NOT NULL DEFAULT '',
   address_key varchar(120) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
+  revoked_at datetime DEFAULT NULL,
+  revoked_by bigint(20) unsigned NOT NULL DEFAULT 0,
+  revoke_reason varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY  (id),
   KEY customer_id (customer_id),
   KEY mobile_key (mobile_key),
@@ -64,7 +67,7 @@ final class TrialClaimRepository implements TrialClaimStore {
 
 	/** {@inheritDoc} */
 	public function exists_for_customer( int $customer_id ): bool {
-		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE customer_id = %d LIMIT 1', self::table(), $customer_id ) );
+		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE customer_id = %d AND revoked_at IS NULL LIMIT 1', self::table(), $customer_id ) );
 	}
 
 	/** {@inheritDoc} */
@@ -72,7 +75,7 @@ final class TrialClaimRepository implements TrialClaimStore {
 		if ( '' === $mobile_key ) {
 			return false;
 		}
-		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE mobile_key = %s AND customer_id <> %d LIMIT 1', self::table(), $mobile_key, $except ) );
+		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE mobile_key = %s AND customer_id <> %d AND revoked_at IS NULL LIMIT 1', self::table(), $mobile_key, $except ) );
 	}
 
 	/** {@inheritDoc} */
@@ -80,6 +83,16 @@ final class TrialClaimRepository implements TrialClaimStore {
 		if ( '' === $address_key ) {
 			return false;
 		}
-		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE address_key = %s AND customer_id <> %d LIMIT 1', self::table(), $address_key, $except ) );
+		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE address_key = %s AND customer_id <> %d AND revoked_at IS NULL LIMIT 1', self::table(), $address_key, $except ) );
+	}
+
+	/** {@inheritDoc} */
+	public function has_revoked_for_customer( int $customer_id ): bool {
+		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE customer_id = %d AND revoked_at IS NOT NULL LIMIT 1', self::table(), $customer_id ) );
+	}
+
+	/** {@inheritDoc} */
+	public function revoke_for_customer( int $customer_id, int $admin_id, string $reason, string $now ): int {
+		return Db::query( Db::wpdb()->prepare( "UPDATE %i SET revoked_at = %s, revoked_by = %d, revoke_reason = %s WHERE customer_id = %d AND revoked_at IS NULL", self::table(), $now, $admin_id, substr( $reason, 0, 255 ), $customer_id ) );
 	}
 }

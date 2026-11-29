@@ -186,6 +186,26 @@ final class Engine {
 	}
 
 	/**
+	 * Cancel the kitchen order of a locked day and log it, so the kitchen counts and the
+	 * 20:05 summary stay right. Safe to repeat. The order row stays (UNIQUE schedule_id),
+	 * so the lock job can never create it again.
+	 *
+	 * @param int    $schedule_id Schedule row.
+	 * @param Actor  $actor       Who.
+	 * @param string $reason      Why.
+	 * @return bool True if an order was cancelled now.
+	 */
+	public function cancel_daily_order( int $schedule_id, Actor $actor, string $reason ): bool {
+		$order = $this->stores->daily_orders->find_by_day( $schedule_id );
+		if ( ! $order || 'cancelled' === ( $order['status'] ?? '' ) ) {
+			return false;
+		}
+		$this->stores->daily_orders->set_status( $schedule_id, 'cancelled', $this->stamp() );
+		$this->log( 'schedule', $schedule_id, 'daily_order_cancelled', array( 'status' => $order['status'] ?? '' ), array( 'status' => 'cancelled' ), $actor, $reason );
+		return true;
+	}
+
+	/**
 	 * Tell other modules something happened (do_action( 'pz_' . $name ) on the live site).
 	 *
 	 * @param string            $name Event name, e.g. 'pack_activated'.
@@ -233,6 +253,11 @@ final class Engine {
 	}
 
 	/** One trial per customer (rule 10). */
+	/** Allow another trial (admin). */
+	public function trial_admin(): TrialAdminService {
+		return new TrialAdminService( $this );
+	}
+
 	public function trials(): TrialEligibility {
 		return new TrialEligibility( $this );
 	}

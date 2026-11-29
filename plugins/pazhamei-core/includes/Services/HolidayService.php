@@ -136,7 +136,8 @@ final class HolidayService {
 				'updated_at' => $now,
 			)
 		);
-		$this->engine->stores->daily_orders->set_status( $day->id, 'cancelled', $now );
 		$this->engine->log( 'schedule', $day->id, 'holiday_cancelled', array( 'status' => $day->status ), array( 'status' => DayStatus::HOLIDAY_CANCELLED ), $actor, $date );
+		// The kitchen must not cook it: cancel and log the daily order. The row stays, so the lock job cannot recreate it.
+		$this->engine->cancel_daily_order( $day->id, $actor, 'Holiday ' . $date );
 	}
 }

@@ -33,6 +33,7 @@ final class MemoryDb implements Transaction {
 		'daily_orders'      => array( 'schedule_id' => array( 'schedule_id' ) ),
 		'holidays'          => array( 'holiday_date' => array( 'holiday_date' ) ),
 		'customer_profiles' => array( 'customer_id' => array( 'customer_id' ) ),
+		'email_log'         => array( 'once' => array( 'event_key', 'customer_id', 'ref' ) ),
 	);
 
 	/** NOT NULL columns without a default, as in the repositories' schema(). */
@@ -45,6 +46,7 @@ final class MemoryDb implements Transaction {
 		'change_log'        => array( 'entity_type', 'action', 'created_at' ),
 		'customer_profiles' => array( 'customer_id', 'created_at', 'updated_at' ),
 		'trial_claims'      => array( 'customer_id', 'created_at' ),
+		'email_log'         => array( 'event_key', 'sent_at' ),
 	);
 
 	/**

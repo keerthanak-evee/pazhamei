@@ -15,6 +15,7 @@
 namespace Pazhamei\Services;
 
 use Pazhamei\Domain\Actor;
+use Pazhamei\Domain\AdminAction;
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\Day;
 use Pazhamei\Domain\DayStatus;
@@ -44,17 +45,22 @@ final class SkipService {
 	 * @param int    $customer_id Customer.
 	 * @param string $date        'Y-m-d'.
 	 * @param Actor  $actor       Who.
+	 * @param AdminAction|null $admin Set when the admin acts for the customer. With override_cutoff() a locked day can be skipped too.
 	 * @return Day The skipped row.
-	 * @throws RuleViolation When the day is locked or has no scheduled meal.
+	 * @throws RuleViolation When the day is locked (and not overridden) or has no scheduled meal.
 	 */
-	public function skip( int $customer_id, string $date, Actor $actor ): Day {
+	public function skip( int $customer_id, string $date, Actor $actor, ?AdminAction $admin = null ): Day {
+		$this->guard_admin( $actor, $admin );
+
 		return $this->engine->customer_tx(
 			$customer_id,
-			function () use ( $customer_id, $date, $actor ) {
-				$this->guard_unlocked( $date );
+			function () use ( $customer_id, $date, $actor, $admin ) {
+				$override = null !== $admin && $admin->overrides_cutoff;
+				$this->guard_unlocked( $date, $override );
 
-				$day = $this->engine->stores->schedule->find_by_date( $customer_id, $date );
-				if ( ! $day || DayStatus::SCHEDULED !== $day->status ) {
+				$day        = $this->engine->stores->schedule->find_by_date( $customer_id, $date );
+				$was_locked = $day && DayStatus::LOCKED === $day->status;
+				if ( ! $day || ! ( DayStatus::SCHEDULED === $day->status || ( $override && $was_locked ) ) ) {
 					throw new RuleViolation( 'not_scheduled', 'There is no meal scheduled on ' . Dates::display( $date ) . ' to skip.' );
 				}
 
@@ -65,8 +71,14 @@ final class SkipService {
 						'updated_at' => $this->engine->stamp(),
 					)
 				);
-				$this->engine->log( 'schedule', $day->id, 'skipped', array( 'status' => $day->status ), array( 'status' => DayStatus::SKIPPED ), $actor, $date );
-				$this->engine->reflow()->run( $customer_id, $actor, 'Skip ' . $date );
+				$what = 'Skip ' . $date;
+				$text = null === $admin ? $date : $admin->log_text( $what, $was_locked );
+				$this->engine->log( 'schedule', $day->id, 'skipped', array( 'status' => $day->status ), array( 'status' => DayStatus::SKIPPED ), $actor, $text );
+				if ( $was_locked ) {
+					// The kitchen must not cook it: cancel its order. The row stays, so the lock job cannot recreate it.
+					$this->engine->cancel_daily_order( $day->id, $actor, $text );
+				}
+				$this->engine->reflow()->run( $customer_id, $actor, null === $admin ? $what : $text );
 
 				return $this->engine->stores->schedule->find( $day->id );
 			}
@@ -79,13 +91,16 @@ final class SkipService {
 	 * @param int    $customer_id Customer.
 	 * @param string $date        'Y-m-d'.
 	 * @param Actor  $actor       Who.
+	 * @param AdminAction|null $admin Set when the admin acts for the customer. A locked day can't be un-skipped, even with an override: its kitchen order is already cancelled.
 	 * @throws RuleViolation When the day is locked or not skipped.
 	 */
-	public function undo( int $customer_id, string $date, Actor $actor ): void {
+	public function undo( int $customer_id, string $date, Actor $actor, ?AdminAction $admin = null ): void {
+		$this->guard_admin( $actor, $admin );
+
 		$this->engine->customer_tx(
 			$customer_id,
-			function () use ( $customer_id, $date, $actor ) {
-				$this->guard_unlocked( $date );
+			function () use ( $customer_id, $date, $actor, $admin ) {
+				$this->guard_unlocked( $date, false );
 
 				$day = $this->engine->stores->schedule->find_by_date( $customer_id, $date );
 				if ( ! $day || DayStatus::SKIPPED !== $day->status ) {
@@ -93,24 +108,39 @@ final class SkipService {
 				}
 
 				$this->engine->stores->schedule->delete( array( $day->id ) );
-				$this->engine->log( 'schedule', $day->id, 'skip_undone', $day->to_array(), null, $actor, $date );
-				$this->engine->reflow()->run( $customer_id, $actor, 'Undo skip ' . $date );
+				$text = null === $admin ? $date : $admin->log_text( 'Undo skip ' . $date, false );
+				$this->engine->log( 'schedule', $day->id, 'skip_undone', $day->to_array(), null, $actor, $text );
+				$this->engine->reflow()->run( $customer_id, $actor, null === $admin ? 'Undo skip ' . $date : $text );
 			}
 		);
 	}
 
 	/**
-	 * Refuse dates past their cutoff.
+	 * Refuse dates past their cutoff, unless the admin overrides it.
 	 *
-	 * @param string $date 'Y-m-d'.
+	 * @param string $date     'Y-m-d'.
+	 * @param bool   $override The admin has asked to override the cutoff (with a reason).
 	 * @throws RuleViolation When locked or not a date.
 	 */
-	private function guard_unlocked( string $date ): void {
+	private function guard_unlocked( string $date, bool $override = false ): void {
 		if ( ! Dates::is_valid( $date ) ) {
 			throw new RuleViolation( 'bad_date', 'Please choose a valid date.' );
 		}
-		if ( $this->engine->is_locked( $date ) ) {
+		if ( ! $override && $this->engine->is_locked( $date ) ) {
 			throw new RuleViolation( 'locked', $this->engine->locked_message( $date ) );
+		}
+	}
+
+	/**
+	 * Only staff may use an admin action.
+	 *
+	 * @param Actor            $actor Who.
+	 * @param AdminAction|null $admin Admin action, if any.
+	 * @throws RuleViolation When a customer tries it.
+	 */
+	private function guard_admin( Actor $actor, ?AdminAction $admin ): void {
+		if ( null !== $admin && ! $actor->is_staff() ) {
+			throw new RuleViolation( 'not_allowed', 'Only the kitchen team can do this.' );
 		}
 	}
 }
