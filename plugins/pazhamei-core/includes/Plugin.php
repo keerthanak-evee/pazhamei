@@ -34,6 +34,7 @@ use Pazhamei\Rest\EnquiryController;
 use Pazhamei\Rest\ScheduleController;
 use Pazhamei\Woo\AccountForms;
 use Pazhamei\Woo\BuyLink;
+use Pazhamei\Woo\StoreGuard;
 use Pazhamei\Woo\CheckoutFields;
 use Pazhamei\Woo\HidePrices;
 use Pazhamei\Woo\ManualOrder;
@@ -80,7 +81,8 @@ final class Plugin {
 		PlanProducts::register();       // The trial switch on the plan products.
 		CheckoutFields::register();     // Start date field and plan rules at checkout.
 		OrderHooks::register();         // Paid order → pack; cancelled/refunded order → pack cancelled.
-		BuyLink::register();            // Plan card Buy button: one plan in the cart, then checkout.
+		StoreGuard::register();         // "Store open" off: cart and checkout closed to everyone but administrators.
+		BuyLink::register();          // Plan card Buy button: one plan in the cart, then checkout.
 		EmailBoot::register();          // Phase 6: email guard, WooCommerce email classes, event and job emails.
 		ManualOrder::register();       // Offline payment: never at checkout, only for orders the owner records.
 		TestPay::register();           // Local only: "Pazhamei Test Pay" marks orders paid, for testing.

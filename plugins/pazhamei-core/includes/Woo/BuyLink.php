@@ -88,6 +88,11 @@ final class BuyLink {
 			exit;
 		}
 
+		if ( ! StoreGuard::allows_current_user() ) {
+			wp_safe_redirect( StoreGuard::closed_url() ); // "Store open" is off: nothing can be bought yet.
+			exit;
+		}
+
 		$problem = self::problem( $variation_id, $nonce );
 		if ( null !== $problem ) {
 			wc_add_notice( $problem, 'error' );

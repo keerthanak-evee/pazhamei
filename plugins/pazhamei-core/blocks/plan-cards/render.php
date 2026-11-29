@@ -24,7 +24,9 @@ use Pazhamei\Install\MediaImporter;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\PriceBook;
 use Pazhamei\Settings;
+use Pazhamei\Domain\StoreGate;
 use Pazhamei\Woo\BuyLink;
+use Pazhamei\Woo\StoreGuard;
 use Pazhamei\Woo\PlanProducts;
 use Pazhamei\Woo\WooPriceStore;
 
@@ -36,6 +38,9 @@ $pz_customer    = is_user_logged_in() && current_user_can( 'pz_customer' ) && ! 
 $pz_mode        = $pz_customer ? 'buy' : 'enquire';
 $pz_show_images = ! empty( $attributes['showImages'] );
 $pz_book        = new PriceBook( new WooPriceStore() );
+$pz_can_buy     = StoreGuard::allows_current_user(); // "Store open" off: Buy shows "Opening soon" (the server blocks checkout too).
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only decides whether to show a notice.
+$pz_sent_away   = isset( $_GET[ StoreGuard::ARG ] ) && ! $pz_can_buy;
 
 // The meal type chosen at first: the customer's dietary preference, else their latest pack's type, else Veg.
 $pz_default = 'VEG';
@@ -54,6 +59,9 @@ if ( $pz_customer ) {
 }
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'pz-plan-cards' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this. ?> data-mode="<?php echo esc_attr( $pz_mode ); ?>" <?php echo $pz_customer ? 'data-wp-interactive="pz/plan-cards"' : ''; ?>>
+	<?php if ( $pz_sent_away ) : ?>
+		<p class="pz-plan-cards__soon" role="status"><?php echo esc_html( StoreGate::NOTICE ); ?></p>
+	<?php endif; ?>
 	<?php
 	if ( $pz_customer && function_exists( 'woocommerce_output_all_notices' ) ) {
 		woocommerce_output_all_notices(); // e.g. "You have already had a trial." from a Buy link.
@@ -120,7 +128,13 @@ if ( $pz_customer ) {
 			<?php endif; ?>
 
 			<div class="pz-plan-card__actions wp-block-buttons">
-				<?php if ( $pz_customer && $pz_context['prices'] ) : ?>
+				<?php if ( $pz_customer && $pz_context['prices'] && ! $pz_can_buy ) : ?>
+					<div class="wp-block-button">
+						<span class="wp-block-button__link wp-element-button pz-plan-card__buy is-soon" aria-disabled="true">
+							<?php echo esc_html__( 'Opening soon', 'pazhamei-core' ); ?>
+						</span>
+					</div>
+				<?php elseif ( $pz_customer && $pz_context['prices'] ) : ?>
 					<div class="wp-block-button">
 						<a class="wp-block-button__link wp-element-button pz-plan-card__buy" href="<?php echo esc_url( $pz_context['links'][ $pz_context['type'] ] ); ?>" data-wp-bind--href="state.link">
 							<?php echo esc_html__( 'Buy', 'pazhamei-core' ); ?>

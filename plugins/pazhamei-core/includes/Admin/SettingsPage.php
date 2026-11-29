@@ -77,6 +77,7 @@ final class SettingsPage {
 
 		$pincodes = preg_split( '/[\s,]+/', AdminUi::post( 'delivery_pincodes' ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 
+		Settings::set( 'store_open', '' !== AdminUi::post( 'store_open' ) );
 		Settings::set( 'cutoff_time', $cutoff );
 		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
 		Settings::set( 'delivery_pincodes', Pincodes::clean( $pincodes ) );
@@ -132,6 +133,7 @@ final class SettingsPage {
 
 			<?php AdminUi::form_open( self::SAVE ); ?>
 				<table class="form-table"><tbody>
+					<tr><th>Store open</th><td><label><input type="checkbox" name="store_open" value="1" <?php checked( (bool) Settings::get( 'store_open' ) ); ?>> Customers can buy plans.</label><p class="description"><strong>Leave this off until go-live.</strong> While it is off, Buy shows "Opening soon" and the cart and checkout are closed to everyone except administrators (you can still test the whole flow). Registration and sign-in still work.</p></td></tr>
 					<tr><th><label for="pz-cutoff">Cutoff time (IST)</label></th><td><input type="text" id="pz-cutoff" name="cutoff_time" value="<?php echo esc_attr( (string) Settings::get( 'cutoff_time' ) ); ?>" size="6"> <span class="description">Changes for a day close at this time on the day before.</span></td></tr>
 					<tr><th>Auto-mark delivered</th><td><label><input type="checkbox" name="auto_mark_delivered" value="1" <?php checked( (bool) Settings::get( 'auto_mark_delivered' ) ); ?>> At 23:30, locked days not marked failed count as delivered.</label></td></tr>
 					<tr><th><label for="pz-pins">Delivery pincodes</label></th><td><textarea id="pz-pins" name="delivery_pincodes" rows="3" cols="50"><?php echo esc_textarea( $pincodes ); ?></textarea><p class="description">Six-digit pincodes, separated by commas or spaces. <strong>While this list is empty, any valid pincode is accepted.</strong></p></td></tr>

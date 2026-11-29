@@ -46,7 +46,8 @@ final class Settings {
 			'service_days'        => array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), // Sunday is always off (rule 1).
 			'delivery_pincodes'   => array(), // [EDIT] Pincodes we deliver to. Empty = accept any pincode.
 			'plan_includes'       => array(), // Plan code => "what's included" lines, edited in Plans & Prices. Empty = the text in Domain\Plans.
-			'renewal_reminder_meals' => 2,    // Phase 6: "N meals left" renewal reminder is sent when a pack reaches this many meals left.
+			'store_open'          => false,   // Phase 2: OFF until go-live. While off, only administrators can reach the cart and checkout.
+			'renewal_reminder_meals' => 2,   // Phase 6: "N meals left" renewal reminder is sent when a pack reaches this many meals left.
 			'paused_first_days'   => 14,      // Phase 6: first "paused a while" reminder after this many days paused.
 			'paused_repeat_days'  => 30,      // Phase 6: then again every this many days.
 		);
