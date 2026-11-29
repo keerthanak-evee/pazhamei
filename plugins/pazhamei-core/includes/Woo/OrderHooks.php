@@ -55,6 +55,11 @@ final class OrderHooks {
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
+		// An order paid by the Offline method only creates a pack when the owner recorded it (Woo\ManualOrder).
+		if ( ! ManualOrder::may_activate( $order ) ) {
+			$order->add_order_note( 'Pazhamei: no pack was created. This order uses the Offline payment method but was not recorded by an administrator.' );
+			return;
+		}
 		$engine = Engine::live();
 
 		foreach ( self::requests( $order ) as $request ) {

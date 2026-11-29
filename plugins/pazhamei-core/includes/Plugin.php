@@ -30,6 +30,7 @@ use Pazhamei\Woo\AccountForms;
 use Pazhamei\Woo\BuyLink;
 use Pazhamei\Woo\CheckoutFields;
 use Pazhamei\Woo\HidePrices;
+use Pazhamei\Woo\ManualOrder;
 use Pazhamei\Woo\OrderHooks;
 use Pazhamei\Woo\OrderReceived;
 use Pazhamei\Woo\PlanProducts;
@@ -69,7 +70,8 @@ final class Plugin {
 		CheckoutFields::register();     // Start date field and plan rules at checkout.
 		OrderHooks::register();         // Paid order → pack; cancelled/refunded order → pack cancelled.
 		BuyLink::register();            // Plan card Buy button: one plan in the cart, then checkout.
-		TestPay::register();            // Local only: "Pazhamei Test Pay" marks orders paid, for testing.
+		ManualOrder::register();        // Offline payment: never at checkout, only for orders the owner records.
+		TestPay::register();           // Local only: "Pazhamei Test Pay" marks orders paid, for testing.
 		Scheduler::register();          // 20:00 lock, 23:30 close day, 00:10 pack status.
 		ScheduleController::register(); // Customer REST routes: schedule, skip, pause, resume.
 		CheckoutController::register(); // REST: start dates for the checkout date picker.
