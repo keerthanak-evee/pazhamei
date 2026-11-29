@@ -96,6 +96,15 @@ Step 1, production inspected (29 Nov 2026, read-only):
 - Content: only defaults. "Hello World!" post; WooCommerce's Shop, Cart, Checkout, My account pages and a draft "Refund and Returns Policy"; 0 products, 0 orders, 0 comments; 1 media item (the WooCommerce placeholder); 3 administrators (the owner's accounts).
 - Settings: timezone Asia/Kolkata, store country IN:TN, **currency USD** (to change to INR), HPOS on, `blog_public` 0 (search engines discouraged), WooCommerce Coming soon on, WordPress.com launch status "unlaunched".
 
+Decisions (owner, step 1 checkpoint):
+- WordPress.com backup confirmed before any change: 29 Nov 2026, 8:26 PM (Backups page).
+- The three administrator accounts (`pazhamei0108`, `wpadmin`, `Keerthana`) are the owner's.
+- Gutenberg (WordPress.com's plugin): keep it; check every page in step 3.
+- Deactivate WooPayments when Razorpay is installed. Also deactivate TikTok, Gift Cards, Product Add-ons and MailPoet (tell the owner if WordPress.com refuses). Keep Jetpack, Akismet and Page Optimize.
+- Currency INR as part of the migration.
+
+Step 2 code check: every table name is built from `$wpdb->prefix` (`Db::table()`, `EnquiryRepository::table()`, `SchemaRepository`); the literal `wp_pz_` only appears in comments and in the test fake's copy of MySQL's error text. Production's prefix is `wp_` anyway. No change needed.
+
 ## Phase 3: Subscription engine
 
 Phase 2 (deployment) is on hold; Phase 3 is built and tested locally only.
