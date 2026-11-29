@@ -126,7 +126,7 @@ final class AdminOverrideTest extends TestCase {
 		$day = $kit->engine->stores->schedule->find_by_date( 7, '2026-11-30' );
 		$this->assertNotNull( $kit->engine->stores->daily_orders->find_by_day( $day->id ) );
 
-		$kit->engine->holidays()->add( '2026-11-30', 'Rain', $kit->admin() );
+		$kit->engine->holidays()->add( '2026-11-30', 'Rain', $kit->admin(), true );
 
 		$this->assertSame( DayStatus::HOLIDAY_CANCELLED, $kit->engine->stores->schedule->find( $day->id )->status );
 		$this->assertSame( 'cancelled', $kit->engine->stores->daily_orders->find_by_day( $day->id )['status'] );
@@ -139,5 +139,20 @@ final class AdminOverrideTest extends TestCase {
 		$orders = $kit->engine->stores->daily_orders->for_date( '2026-11-30' );
 		$this->assertCount( 1, $orders, 'Re-running the lock job must not create a second order' );
 		$this->assertSame( 'cancelled', $orders[0]['status'] );
+	}
+
+	public function test_a_holiday_on_a_locked_date_needs_confirmation(): void {
+		$kit = $this->locked_monday();
+
+		try {
+			$kit->engine->holidays()->add( '2026-11-30', 'Rain', $kit->admin() );
+			$this->fail( 'A locked date must be confirmed' );
+		} catch ( RuleViolation $e ) {
+			$this->assertSame( 'confirm_locked', $e->rule() );
+		}
+		$this->assertFalse( $kit->engine->calendar()->is_holiday( '2026-11-30' ), 'Nothing was saved' );
+		$day = $kit->engine->stores->schedule->find_by_date( 7, '2026-11-30' );
+		$this->assertSame( DayStatus::LOCKED, $day->status );
+		$this->assertNotSame( 'cancelled', $kit->engine->stores->daily_orders->find_by_day( $day->id )['status'] );
 	}
 }

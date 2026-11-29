@@ -46,12 +46,16 @@ final class HolidayService {
 	 * @param string $date  'Y-m-d' (today or later).
 	 * @param string $label E.g. "Pongal".
 	 * @param Actor  $actor Admin.
+	 * @param bool   $confirm_locked The admin has confirmed a date that is already locked (kitchen orders exist for it).
 	 * @return int[] Customers whose schedule was looked at.
-	 * @throws RuleViolation For past dates or an existing holiday.
+	 * @throws RuleViolation For past dates, an existing holiday, or a locked date that was not confirmed.
 	 */
-	public function add( string $date, string $label, Actor $actor ): array {
+	public function add( string $date, string $label, Actor $actor, bool $confirm_locked = false ): array {
 		if ( ! Dates::is_valid( $date ) || $date < $this->engine->today() ) {
 			throw new RuleViolation( 'bad_date', 'Holidays must be today or later.' );
+		}
+		if ( ! $confirm_locked && $this->engine->is_locked( $date ) ) {
+			throw new RuleViolation( 'confirm_locked', Dates::display( $date ) . ' is already locked: its lunches are already with the kitchen. Confirm to cancel them and move every end date.' );
 		}
 
 		$stores    = $this->engine->stores;

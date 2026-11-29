@@ -1,0 +1,164 @@
+<?php
+/**
+ * SettingsPage: "Pazhamei → Settings" in wp-admin (the owner only).
+ *
+ * - cutoff time, "auto-mark delivered", delivery pincodes;
+ * - the reminder numbers from Phase 6;
+ * - "Run lock now" (safe to rerun: it only locks what is still unlocked);
+ * - when each scheduled job last ran, with a red warning if the lock job has
+ *   not run in the last 24 hours;
+ * - a link to Plans & Prices, where the trial switch stays.
+ *
+ * @package Pazhamei
+ */
+
+namespace Pazhamei\Admin;
+
+use DateTimeImmutable;
+use Pazhamei\Cron\JobStatus;
+use Pazhamei\Cron\Scheduler;
+use Pazhamei\Domain\Actor;
+use Pazhamei\Domain\Pincodes;
+use Pazhamei\Services\Engine;
+use Pazhamei\Settings;
+use Throwable;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Settings screen.
+ */
+final class SettingsPage {
+
+	/** Page slug. */
+	public const SLUG = 'pazhamei-settings';
+
+	/** admin-post.php actions. */
+	private const SAVE = 'pz_settings_save';
+	private const LOCK = 'pz_run_lock_now';
+
+	/**
+	 * Add the hooks.
+	 */
+	public static function register(): void {
+		add_action( 'admin_menu', array( self::class, 'menu' ), 24 );
+		add_action( 'admin_post_' . self::SAVE, array( self::class, 'save' ) );
+		add_action( 'admin_post_' . self::LOCK, array( self::class, 'run_lock' ) );
+	}
+
+	/**
+	 * Submenu item.
+	 */
+	public static function menu(): void {
+		if ( AdminUi::allowed() ) {
+			add_submenu_page( EnquiriesPage::SLUG, 'Settings', 'Settings', AdminUi::CAP, self::SLUG, array( self::class, 'render' ) );
+		}
+	}
+
+	/**
+	 * Save the settings, after checking every value.
+	 */
+	public static function save(): void {
+		AdminUi::require_access();
+		check_admin_referer( self::SAVE );
+
+		$cutoff = AdminUi::post( 'cutoff_time' );
+		if ( ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $cutoff ) ) {
+			AdminUi::back( self::SLUG, array(), '', 'The cutoff time must look like 20:00.' );
+		}
+		$meals  = (int) AdminUi::post( 'renewal_reminder_meals' );
+		$first  = (int) AdminUi::post( 'paused_first_days' );
+		$repeat = (int) AdminUi::post( 'paused_repeat_days' );
+		if ( $meals < 1 || $meals > 10 || $first < 1 || $first > 365 || $repeat < 1 || $repeat > 365 ) {
+			AdminUi::back( self::SLUG, array(), '', 'The reminder numbers must be whole numbers: meals left 1 to 10, days 1 to 365.' );
+		}
+
+		$pincodes = preg_split( '/[\s,]+/', AdminUi::post( 'delivery_pincodes' ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
+
+		Settings::set( 'cutoff_time', $cutoff );
+		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
+		Settings::set( 'delivery_pincodes', Pincodes::clean( $pincodes ) );
+		Settings::set( 'renewal_reminder_meals', $meals );
+		Settings::set( 'paused_first_days', $first );
+		Settings::set( 'paused_repeat_days', $repeat );
+		AdminUi::back( self::SLUG, array(), 'Settings saved.' );
+	}
+
+	/**
+	 * Run the lock job now. Safe to rerun.
+	 */
+	public static function run_lock(): void {
+		AdminUi::require_access();
+		check_admin_referer( self::LOCK );
+
+		try {
+			JobStatus::run( Scheduler::LOCK_HOOK, static fn() => Engine::live()->lock_job()->run( Actor::cli( get_current_user_id() ) ) );
+		} catch ( Throwable $error ) {
+			AdminUi::back( self::SLUG, array(), '', 'The lock job failed: ' . $error->getMessage() );
+		}
+		AdminUi::back( self::SLUG, array(), 'The lock job ran. Running it again is safe: it only locks what is still unlocked.' );
+	}
+
+	/**
+	 * Draw the screen.
+	 */
+	public static function render(): void {
+		AdminUi::require_access();
+		$runs     = JobStatus::all();
+		$now      = new DateTimeImmutable( 'now', wp_timezone() );
+		$lock_old = JobStatus::is_stale( $runs[ Scheduler::LOCK_HOOK ]['at'] ?? null, $now );
+		$names    = array(
+			Scheduler::LOCK_HOOK   => 'Lock tomorrow (creates the kitchen orders)',
+			Scheduler::CLOSE_HOOK  => 'Close the day (23:30)',
+			Scheduler::STATUS_HOOK => 'Pack status (00:10)',
+		);
+		foreach ( Scheduler::jobs() as $hook => $time ) {
+			$names[ $hook ] = $names[ $hook ] ?? $hook;
+		}
+		$pincodes = implode( ', ', Pincodes::clean( (array) Settings::get( 'delivery_pincodes' ) ) );
+		?>
+		<div class="wrap">
+			<h1>Settings</h1>
+			<?php AdminUi::notices(); ?>
+
+			<?php if ( $lock_old ) : ?>
+				<div class="notice notice-error"><p><strong style="color:#b32d2e">The lock job has not run in the last 24 hours.</strong> The kitchen may have no orders for tomorrow. Press "Run lock now" below, then check that WordPress cron is running.</p></div>
+			<?php endif; ?>
+
+			<?php AdminUi::form_open( self::SAVE ); ?>
+				<table class="form-table"><tbody>
+					<tr><th><label for="pz-cutoff">Cutoff time (IST)</label></th><td><input type="text" id="pz-cutoff" name="cutoff_time" value="<?php echo esc_attr( (string) Settings::get( 'cutoff_time' ) ); ?>" size="6"> <span class="description">Changes for a day close at this time on the day before.</span></td></tr>
+					<tr><th>Auto-mark delivered</th><td><label><input type="checkbox" name="auto_mark_delivered" value="1" <?php checked( (bool) Settings::get( 'auto_mark_delivered' ) ); ?>> At 23:30, locked days not marked failed count as delivered.</label></td></tr>
+					<tr><th><label for="pz-pins">Delivery pincodes</label></th><td><textarea id="pz-pins" name="delivery_pincodes" rows="3" cols="50"><?php echo esc_textarea( $pincodes ); ?></textarea><p class="description">Six-digit pincodes, separated by commas or spaces. <strong>While this list is empty, any valid pincode is accepted.</strong></p></td></tr>
+					<tr><th><label for="pz-meals">Renewal reminder</label></th><td>Send when <input type="number" min="1" max="10" id="pz-meals" name="renewal_reminder_meals" value="<?php echo esc_attr( (string) Settings::get( 'renewal_reminder_meals' ) ); ?>" size="3"> meals are left (09:00 IST).</td></tr>
+					<tr><th>Paused-a-while reminder</th><td>First after <input type="number" min="1" max="365" name="paused_first_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_first_days' ) ); ?>"> days paused, then every <input type="number" min="1" max="365" name="paused_repeat_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_repeat_days' ) ); ?>"> days.</td></tr>
+					<tr><th>Trial</th><td>The trial on/off switch and prices are on <a href="<?php echo esc_url( AdminUi::url( PlansPricesPage::SLUG ) ); ?>">Plans &amp; Prices</a>.</td></tr>
+				</tbody></table>
+				<?php submit_button( 'Save settings' ); ?>
+			</form>
+
+			<h2>Scheduled jobs</h2>
+			<table class="widefat striped" style="max-width:820px">
+				<thead><tr><th>Job</th><th>Runs at (IST)</th><th>Last run</th><th>Result</th></tr></thead>
+				<tbody>
+				<?php foreach ( $names as $hook => $label ) : ?>
+					<?php $run = $runs[ $hook ] ?? null; ?>
+					<tr>
+						<td><?php echo esc_html( $label ); ?></td>
+						<td><?php echo esc_html( Scheduler::jobs()[ $hook ] ?? '—' ); ?></td>
+						<td><?php echo esc_html( $run ? $run['at'] : 'Never' ); ?></td>
+						<td><?php echo esc_html( $run ? ( $run['ok'] ? 'OK' : 'Failed: ' . $run['note'] ) : '—' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+
+			<h2>Run the lock job now</h2>
+			<p>Use it if the server was down at the cutoff. It locks tomorrow's lunches and creates their kitchen orders. Running it again changes nothing that is already done.</p>
+			<?php AdminUi::form_open( self::LOCK ); ?><button class="button button-primary">Run lock now</button></form>
+		</div>
+		<?php
+	}
+}

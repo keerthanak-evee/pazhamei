@@ -51,17 +51,17 @@ final class PauseService {
 	 * @return Pause The new pause.
 	 * @throws RuleViolation When the dates are invalid, locked or overlap another pause.
 	 */
-	public function pause( int $customer_id, string $start, ?string $end, Actor $actor ): Pause {
+	public function pause( int $customer_id, string $start, ?string $end, Actor $actor, string $note = '' ): Pause {
 		self::check_dates( $start, $end );
 
 		return $this->engine->customer_tx(
 			$customer_id,
-			function () use ( $customer_id, $start, $end, $actor ) {
+			function () use ( $customer_id, $start, $end, $actor, $note ) {
 				$stores    = $this->engine->stores;
 				$pause     = $this->new_pause( $customer_id, $start, $end, $actor );
 				$pause->id = $stores->pauses->insert( $pause );
 
-				$this->engine->log( 'pause', $pause->id, 'paused', null, $pause->to_array(), $actor, null === $end ? 'Open-ended' : 'Until ' . $end );
+				$this->engine->log( 'pause', $pause->id, 'paused', null, $pause->to_array(), $actor, ( null === $end ? 'Open-ended' : 'Until ' . $end ) . ( '' === $note ? '' : ': ' . $note ) );
 				$this->engine->reflow()->run( $customer_id, $actor, 'Pause from ' . $start );
 
 				return $pause;
@@ -164,10 +164,10 @@ final class PauseService {
 	 * @return Pause The pause as it is now.
 	 * @throws RuleViolation When there is nothing to resume.
 	 */
-	public function resume( int $customer_id, Actor $actor ): Pause {
+	public function resume( int $customer_id, Actor $actor, string $note = '' ): Pause {
 		return $this->engine->customer_tx(
 			$customer_id,
-			function () use ( $customer_id, $actor ) {
+			function () use ( $customer_id, $actor, $note ) {
 				$from  = $this->engine->first_unlocked();
 				$pause = $this->resumable( $customer_id, $from );
 				if ( ! $pause ) {
@@ -191,7 +191,7 @@ final class PauseService {
 						'status'   => $pause->status,
 					)
 				);
-				$this->engine->log( 'pause', $pause->id, 'resumed', $old, $pause->to_array(), $actor, 'Meals from ' . $from );
+				$this->engine->log( 'pause', $pause->id, 'resumed', $old, $pause->to_array(), $actor, 'Meals from ' . $from . ( '' === $note ? '' : ': ' . $note ) );
 				$this->engine->reflow()->run( $customer_id, $actor, 'Resume' );
 
 				return $pause;

@@ -55,7 +55,7 @@ final class AdminActionsTest extends TestCase {
 
 	public function test_holiday_on_a_locked_day_cancels_it_and_gives_the_meal_back(): void {
 		$this->kit->at( '2026-11-29 20:01:00' )->engine->lock_job()->run( Actor::system() );
-		$this->kit->engine->holidays()->add( '2026-11-30', 'Kitchen closed', $this->kit->admin() );
+		$this->kit->engine->holidays()->add( '2026-11-30', 'Kitchen closed', $this->kit->admin(), true );
 
 		$day = $this->kit->stores->schedule->find_by_date( 7, '2026-11-30' );
 		$this->assertSame( DayStatus::HOLIDAY_CANCELLED, $day->status );

@@ -117,4 +117,35 @@ final class SubscriptionRepository implements SubscriptionStore {
 	public function has_plan( int $customer_id, string $plan_code ): bool {
 		return null !== Db::value( Db::wpdb()->prepare( 'SELECT id FROM %i WHERE customer_id = %d AND plan_code = %s LIMIT 1', self::table(), $customer_id, $plan_code ) );
 	}
+
+	/**
+	 * Packs for the wp-admin list, newest first.
+	 *
+	 * @param array{status?: string, meal_type?: string, plan_code?: string, customer_ids?: int[]} $filters Only the filters that are set are applied.
+	 * @param int                                                                                    $limit   Most rows to return.
+	 * @return Pack[]
+	 */
+	public static function search( array $filters, int $limit = 500 ): array {
+		$where = array( '1 = 1' );
+		$args  = array( self::table() );
+
+		foreach ( array( 'status', 'meal_type', 'plan_code' ) as $column ) { // Fixed column names, never user input.
+			if ( ! empty( $filters[ $column ] ) ) {
+				$where[] = $column . ' = %s';
+				$args[]  = (string) $filters[ $column ];
+			}
+		}
+		if ( isset( $filters['customer_ids'] ) ) {
+			$ids = array_values( array_filter( array_map( 'intval', $filters['customer_ids'] ) ) );
+			if ( ! $ids ) {
+				return array();
+			}
+			$where[] = 'customer_id IN (' . Db::placeholders( $ids, '%d' ) . ')';
+			$args    = array_merge( $args, $ids );
+		}
+		$args[] = max( 1, $limit );
+
+		$sql = Db::wpdb()->prepare( 'SELECT * FROM %i WHERE ' . implode( ' AND ', $where ) . ' ORDER BY id DESC LIMIT %d', ...$args ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- Column names are fixed above; every value is a placeholder.
+		return array_map( array( Rows::class, 'pack' ), Db::results( $sql ) );
+	}
 }

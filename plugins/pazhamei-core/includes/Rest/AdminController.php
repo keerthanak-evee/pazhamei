@@ -143,7 +143,7 @@ final class AdminController {
 	public static function add_holiday( WP_REST_Request $request ): WP_REST_Response {
 		return Guard::reply(
 			static function () use ( $request ) {
-				$customers = Engine::live()->holidays()->add( (string) $request->get_param( 'date' ), (string) $request->get_param( 'label' ), Guard::actor() );
+				$customers = Engine::live()->holidays()->add( (string) $request->get_param( 'date' ), (string) $request->get_param( 'label' ), Guard::actor(), (bool) $request->get_param( 'confirm_locked' ) );
 				return array(
 					'date'               => (string) $request->get_param( 'date' ),
 					'customers_affected' => count( $customers ),

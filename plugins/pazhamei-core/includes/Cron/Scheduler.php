@@ -49,9 +49,10 @@ final class Scheduler {
 	 * Hook the jobs up. Called from Plugin::boot().
 	 */
 	public static function register(): void {
-		add_action( self::LOCK_HOOK, static fn() => Engine::live()->lock_job()->run( Actor::system() ) );
-		add_action( self::CLOSE_HOOK, static fn() => Engine::live()->close_day_job()->run( Actor::system() ) );
-		add_action( self::STATUS_HOOK, static fn() => Engine::live()->pack_status_job()->run( Actor::system() ) );
+		// Each job is run through JobStatus, which records when it last ran (shown in Pazhamei > Settings).
+		add_action( self::LOCK_HOOK, static fn() => JobStatus::run( self::LOCK_HOOK, static fn() => Engine::live()->lock_job()->run( Actor::system() ) ) );
+		add_action( self::CLOSE_HOOK, static fn() => JobStatus::run( self::CLOSE_HOOK, static fn() => Engine::live()->close_day_job()->run( Actor::system() ) ) );
+		add_action( self::STATUS_HOOK, static fn() => JobStatus::run( self::STATUS_HOOK, static fn() => Engine::live()->pack_status_job()->run( Actor::system() ) ) );
 
 		add_action( 'action_scheduler_init', array( self::class, 'maybe_schedule' ) );
 		// A new cutoff time moves the lock job.

@@ -287,7 +287,7 @@ final class DevCommands {
 		self::local_only( 'wp pz holiday' );
 		list( $action, $date ) = $args;
 		if ( 'add' === $action ) {
-			self::attempt( fn( Engine $e ) => $e->holidays()->add( $date, (string) ( $assoc_args['label'] ?? '' ), self::actor() ), 'Holiday added on ' . Dates::display( $date ) . '.' );
+			self::attempt( fn( Engine $e ) => $e->holidays()->add( $date, (string) ( $assoc_args['label'] ?? '' ), self::actor(), isset( $assoc_args['confirm-locked'] ) ), 'Holiday added on ' . Dates::display( $date ) . '.' );
 		} elseif ( 'remove' === $action ) {
 			self::attempt( fn( Engine $e ) => $e->holidays()->remove( $date, self::actor() ), 'Holiday removed on ' . Dates::display( $date ) . '.' );
 		} else {

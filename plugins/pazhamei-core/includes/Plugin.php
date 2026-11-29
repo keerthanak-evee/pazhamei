@@ -13,7 +13,12 @@ namespace Pazhamei;
 use Pazhamei\Access\AdminLockdown;
 use Pazhamei\Admin\EnquiriesPage;
 use Pazhamei\Admin\MealPostType;
+use Pazhamei\Admin\ExportsPage;
+use Pazhamei\Admin\HolidaysPage;
+use Pazhamei\Admin\ManualPackPage;
 use Pazhamei\Admin\PlansPricesPage;
+use Pazhamei\Admin\SettingsPage;
+use Pazhamei\Admin\SubscriptionsPage;
 use Pazhamei\Access\LoginRedirect;
 use Pazhamei\Access\MovedPages;
 use Pazhamei\Access\PortalGuard;
@@ -63,6 +68,11 @@ final class Plugin {
 		EnquiryController::register(); // REST routes for the storefront enquiry form.
 		EnquiriesPage::register();     // wp-admin: Pazhamei > Enquiries (administrators only).
 		PlansPricesPage::register();   // wp-admin: Pazhamei > Plans and Prices (administrators only).
+		SubscriptionsPage::register(); // wp-admin: Pazhamei > Subscriptions (the owner's actions for customers).
+		ManualPackPage::register();    // wp-admin: Pazhamei > Create a pack (offline payments, granted trials).
+		HolidaysPage::register();      // wp-admin: Pazhamei > Holidays (with an impact preview).
+		SettingsPage::register();      // wp-admin: Pazhamei > Settings (cutoff, pincodes, jobs, Run lock now).
+		ExportsPage::register();       // wp-admin: Pazhamei > Exports (CSV downloads).
 		MealPostType::register();      // The pz_meal post type (menus point at meals).
 
 		// Subscription engine (Phase 3).
