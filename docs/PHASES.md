@@ -79,10 +79,23 @@ Decisions and assumptions (owner approved the plan; low-intervention mode):
 Later:
 - [ ] Replace every [EDIT] and review every DRAFT before Phase 10
 - [ ] FAQ structured data via the SEO plugin (build plan), when the SEO plugin is chosen
-- [ ] Trusted proxy header in `Services/ClientIp` once Hostinger's setup is known (Phase 2)
+- [ ] Trusted proxy header in `Services/ClientIp` once WordPress.com's setup is known (Phase 2)
 - Sign-in / Register restyle moved to Phase 4 (owner decision).
 
-## Phase 2: Deployment setup
+## Phase 2: Deployment setup (WordPress.com Commerce)
+
+Prompt: `docs/prompts/phase-2-wpcom.md`. Done after Phases 3 to 6 were built locally.
+
+Decision (owner, Phase 2 kickoff):
+- **Hosting changed:** production is NOT Hostinger. It is a WordPress.com site on the **Commerce** plan, primary domain **https://pazhamei.com** (created as "cultshion"; cultshion.com redirects to pazhamei.com). Hostinger only registers the domain and hosts its DNS (the owner edits DNS there). SSH: `ssh cultshion.wordpress.com@ssh.wp.com`, WP-CLI preinstalled. A WordPress.com staging site already exists (copied from the empty site). `docs/build-plan.md` Phase 2 and `CLAUDE.md` are updated.
+
+Step 1, production inspected (29 Nov 2026, read-only):
+- WordPress 7.1.5, PHP 8.4.28, Atomic (`IS_ATOMIC` true), table prefix `wp_`, site and home URL `https://pazhamei.com`.
+- `wp_get_environment_type()` = `production` (`WP_ENVIRONMENT_TYPE` not defined). `DISABLE_WP_CRON` = true. `WP_CACHE` = true (edge/page cache drop-ins). `WP_DEBUG` off.
+- Theme: Purple (WordPress.com default). Plugins: WooCommerce 11.3.1 plus WordPress.com's bundle (Jetpack, Gutenberg 24.4.2, WooPayments, MailPoet, Akismet, Page Optimize, TikTok, Gift Cards, Product Add-ons, Shipment Tracking, WooCommerce Services, Google Analytics, Blaze, Gravatar; others inactive). No Razorpay or Create Block Theme yet.
+- Content: only defaults. "Hello World!" post; WooCommerce's Shop, Cart, Checkout, My account pages and a draft "Refund and Returns Policy"; 0 products, 0 orders, 0 comments; 1 media item (the WooCommerce placeholder); 3 administrators (the owner's accounts).
+- Settings: timezone Asia/Kolkata, store country IN:TN, **currency USD** (to change to INR), HPOS on, `blog_public` 0 (search engines discouraged), WooCommerce Coming soon on, WordPress.com launch status "unlaunched".
+
 ## Phase 3: Subscription engine
 
 Phase 2 (deployment) is on hold; Phase 3 is built and tested locally only.
@@ -154,7 +167,7 @@ Later:
 - [ ] Phase 4: start-date picker that only offers valid days; show `CheckoutCheck::paused_notice()` at checkout; browser check of the block checkout with Razorpay test mode
 - [ ] Phase 6: welcome email on `pz_pack_activated`; "paused a while" reminder on `pz_pause_ongoing` (fired daily by the 00:10 job with the days paused so far)
 - [ ] Phase 7–8: `pz_meal` post type, menu snapshot (`menu_id`) on daily orders, kitchen marking via `DeliveryService`
-- [ ] Phase 2 (on hold): real server cron for Action Scheduler on Hostinger
+- [ ] Phase 2 (on hold): real server cron for Action Scheduler on WordPress.com
 
 ## Design update: FAQ, About Us, Plans (before Phase 4)
 

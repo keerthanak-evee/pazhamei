@@ -24,7 +24,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - This repo's root is the site's `wp-content` folder. Only our own code is tracked (see `.gitignore`).
 - WordPress 6.9+, WooCommerce, Razorpay for WooCommerce, FluentSMTP, Create Block Theme.
 - Timezone: Asia/Kolkata (IST). Currency: INR. All date logic uses `wp_timezone()`, never server time or UTC.
-- Environments: `local` (LocalWP) → `staging` (UAT on Hostinger) → `production` (Hostinger). Read the type with `wp_get_environment_type()`.
+- Environments: `local` (LocalWP) → `staging` (UAT: the WordPress.com staging site) → `production` (WordPress.com Commerce plan, https://pazhamei.com). Hosting changed from Hostinger to WordPress.com in Phase 2; Hostinger now only registers the domain and hosts its DNS. Read the type with `wp_get_environment_type()`.
 
 ## What lives where
 
@@ -146,5 +146,5 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - Never commit secrets: no API keys, Razorpay keys or passwords. They belong in `wp-config.php` on each server.
 - Never print or commit real customer data.
 - Never edit code directly on UAT or production. Code only arrives through Git deploys.
-- Never use Hostinger's staging "Publish" to push UAT to production after launch. Code moves up; data only moves down (production → UAT).
+- Never use WordPress.com's staging → production sync (or any "push staging to live") after launch. Code moves up through GitHub; data only moves down (production → staging).
 - Never weaken a business rule to make a test pass. Ask the owner.

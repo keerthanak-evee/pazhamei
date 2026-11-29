@@ -274,19 +274,22 @@ The storefront is four editable pages (Home, Plans, About Us, FAQ) plus four leg
 
 Set up hosting, UAT and automatic deployment straight after the storefront, so every later phase is tested on a real server and the storefront goes live early to collect enquiries and pass Razorpay's website review.
 
-- [ ] Buy Hostinger **Unlimited** (the old Business plan), 48-month term, Mumbai data centre. Confirm it lists staging and SSH before paying.
-- [ ] Point the domain, turn on SSL, install WordPress and the same plugins as LocalWP.
-- [ ] Production `wp-config.php`: environment type `production`; WP-Cron's visit-triggered mode off; a server cron job in hPanel calling WordPress every 5 minutes. Page cache (LiteSpeed): off for signed-in users, and the portal pages, /sign-in, cart, checkout and REST calls are never cached.
-- [ ] Create UAT with Hostinger's staging tool (e.g. `uat.pazhamei.in`), then: password-protect it, hide it from search, set environment type `staging`, use Razorpay test keys, send all emails only to you, and switch off the lock and reminder jobs.
-- [ ] GitHub branches `uat` and `main`, plus a GitHub Actions workflow: push to `uat` copies the plugin and theme to UAT over SSH; merge to `main` copies them to production. SSH key and host are stored as GitHub secrets.
-- [ ] One-time content migration: copy local pages, menus and Media Library photos to production (and UAT) before any real customer exists. After that, content is edited on production directly.
-- [ ] After each deploy, the plugin's version check upgrades its own tables automatically; run `wp pz install-pages` once on each site.
-- [ ] Email: domain mailbox with SPF and DKIM, connected through FluentSMTP.
-- [ ] Backups: Hostinger daily backups, plus UpdraftPlus weekly to Google Drive. Restore one backup on UAT to prove it works.
-- [ ] Storefront and policy pages live on production; apply for Razorpay KYC now so approval runs while you build.
-- [ ] Add to `CLAUDE.md`: after launch, never use Hostinger's "Publish" from staging to live. Only code moves up; data only moves down (production → UAT).
+**Hosting changed (Phase 2 kickoff):** production is a **WordPress.com Commerce** site (Atomic), primary domain **https://pazhamei.com** (created as "cultshion"; cultshion.com redirects). Hostinger only registers the domain and hosts its DNS. SSH: `ssh cultshion.wordpress.com@ssh.wp.com` with WP-CLI on the server. Prompt: `docs/prompts/phase-2-wpcom.md`.
 
-**Done when:** a commit pushed to `uat` appears on UAT within minutes, merging to `main` updates production, and the live storefront saves an enquiry.
+- [ ] Inspect production over SSH and confirm it holds nothing but WordPress.com's defaults, and that a WordPress.com backup exists.
+- [ ] Build production from code, never from a local database import: install WooCommerce, Razorpay for WooCommerce and Create Block Theme; deploy our theme and plugin; let the plugin's version check create its tables (table prefix checked first); run `wp pz install-pages`.
+- [ ] Copy only what lives in the local database and isn't recreated by code, with targeted commands: Site Editor edits (footer, menus), the Media Library photos, Plans & Prices, WooCommerce settings, `pz_settings`. Test users, orders, enquiries, sample meals, fake time, the preview link and Test Pay stay behind.
+- [ ] Visibility: storefront and policy pages public (Razorpay's reviewers must see them); WooCommerce "Coming soon" in store-pages-only mode until go-live; "Discourage search engines" on until launch.
+- [ ] Scheduled jobs: measure how often WordPress.com runs WP-Cron without visits; if it isn't reliably ≤ 5 minutes, an external pinger (e.g. cron-job.org) calls `/wp-cron.php` every 5 minutes. The cutoff itself is enforced by the clock, so a late job only delays order generation and the summary.
+- [ ] Caching: signed-in users never get cached pages; /account, /kitchen, /manage, /sign-in, cart, checkout and REST are never cached (checked with response headers). Client IP: use only a header visitors can't fake.
+- [ ] Email: WordPress.com sends site mail. SPF (one record including `_spf.wpcloud.com`) and the two DKIM CNAMEs at Hostinger DNS; one From address used everywhere. FluentSMTP stays inactive unless WordPress.com mail fails.
+- [ ] GitHub deployments (WordPress.com Deployments tab): `main` → production, `uat` → staging; deploy only `themes/pazhamei-theme` and `plugins/pazhamei-core` (a workflow builds a clean artifact). After a deploy the plugin's version check upgrades tables.
+- [ ] Staging (UAT): the existing WordPress.com staging site, refreshed from production. Environment type `staging` (our own helper if WordPress.com reports `production`), the email guard on, search engines discouraged, Razorpay test keys.
+- [ ] Backups: WordPress.com's real-time backups; restore one to staging to prove it.
+- [ ] Razorpay KYC readiness: every [EDIT] and DRAFT finished on the live site, and a test customer login for the reviewers.
+- [ ] `CLAUDE.md`: never sync staging's database to production after launch; data only goes production → staging; code only goes through GitHub.
+
+**Done when:** a commit pushed to `uat` appears on staging, merging to `main` updates production, and the live storefront saves an enquiry.
 
 ## Phase 3 — Subscription engine plugin (your Phase 3)
 
