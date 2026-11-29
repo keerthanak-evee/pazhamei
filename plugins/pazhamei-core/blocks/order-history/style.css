@@ -1,53 +1,119 @@
-/* pz/order-history: packs and payments. Phone first. */
+/* pz/order-history: the subscriptions table and the payments card. Phone first. */
 .pz-history {
 	display: grid;
-	gap: 26px;
-	max-width: 860px;
+	gap: 22px;
+	max-width: 1100px;
+}
+
+.pz-history__card {
+	padding: clamp(16px, 2.2vw, 26px);
+	background: #fffbf0;
+	border: 1px solid #d9cfbd;
+	border-radius: 12px;
 }
 
 .pz-history h2 {
-	margin: 0 0 10px;
+	margin: 0 0 14px;
 	font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+	color: var(--wp--preset--color--oxblood, #5b090b);
 }
 
-.pz-history__pack {
-	margin: 0 0 10px;
-	padding: 14px 16px;
-	background: var(--wp--preset--color--cream, #fff8e9);
-	border: 1px solid var(--wp--preset--color--turmeric-light, #e9d9c8);
-	border-radius: 10px;
+/* Subscriptions table: same look as the menu table. */
+.pz-history__scroll {
+	overflow-x: auto;
+	border: 1px solid #d6c4a4;
+	border-radius: 8px;
 }
 
-.pz-history__pack[data-status="completed"],
-.pz-history__pack[data-status="cancelled"],
-.pz-history__pack[data-status="refunded"] {
-	background: #fff;
+.pz-history__table {
+	width: 100%;
+	min-width: 640px;
+	border-collapse: collapse;
+	text-align: left;
+	font-size: 0.9rem;
+	line-height: 1.4;
 }
 
-.pz-history__head {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 6px;
+.pz-history__table th,
+.pz-history__table td {
+	padding: 10px 12px;
+	vertical-align: top;
+	border-bottom: 1px solid #e6dac1;
 }
 
-.pz-history__status {
+.pz-history__table thead th {
+	background: #e9dcc2;
+	color: #452b1a;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.pz-history__table tbody tr:last-child > * {
+	border-bottom: 0;
+}
+
+.pz-history__id {
+	font-weight: 700;
+	color: var(--wp--preset--color--oxblood, #5b090b);
+}
+
+.pz-history__sub {
+	color: #6a5439;
+}
+
+.pz-history__revised {
+	color: #273e26;
+}
+
+.pz-history__ref {
+	display: block;
+	font-family: ui-monospace, Menlo, Consolas, monospace;
+	font-size: 0.8rem;
+	color: #4a3b32;
+}
+
+td.pz-history__ref {
+	display: table-cell;
+}
+
+/* Status pills. */
+.pz-history__pill {
+	display: inline-block;
 	padding: 2px 10px;
 	border-radius: 99px;
 	background: #efe6d6;
+	color: #4a3b32;
 	font-size: 0.8rem;
 	font-weight: 650;
+	white-space: nowrap;
 }
 
-.pz-history__meta {
-	margin: 4px 0 0;
-	font-size: 0.92rem;
-	color: var(--wp--preset--color--espresso-light, #4a3b32);
+.pz-history__pill[data-status="active"] {
+	background: #e3ebd5;
+	color: #273e26;
+}
+
+.pz-history__pill[data-status="paused"],
+.pz-history__pill[data-status="queued"] {
+	background: #f7e6c4;
+	color: #6b4a12;
+}
+
+.pz-history__pill[data-status="completed"] {
+	background: #ece8df;
+	color: #4a4339;
+}
+
+.pz-history__pill[data-status="cancelled"],
+.pz-history__pill[data-status="refunded"] {
+	background: #f3dcd8;
+	color: #6b1d16;
 }
 
 .pz-history__days {
-	margin-top: 8px;
-	font-size: 0.9rem;
+	margin-top: 6px;
+	font-size: 0.85rem;
 }
 
 .pz-history__days summary {
@@ -56,6 +122,11 @@
 	color: var(--wp--preset--color--oxblood, #5b090b);
 }
 
+.pz-history__days p {
+	margin: 4px 0;
+}
+
+/* Payments & invoices card. */
 .pz-history__orders {
 	margin: 0;
 	padding: 0;

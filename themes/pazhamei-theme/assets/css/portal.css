@@ -1,0 +1,37 @@
+/*
+ * Customer portal look (/account/...), copied from the owner's prototype as
+ * theme styles. Design only: no business rules here.
+ * Sections: 1 account layout (left rail)
+ */
+
+/* ---------- 1. Account layout: left rail + content ---------- */
+.pz-account-layout {
+	display: grid;
+	grid-template-columns: clamp(190px, 17vw, 245px) minmax(0, 1fr);
+	gap: clamp(18px, 2.5vw, 36px);
+	align-items: start;
+}
+
+.pz-account-layout > .pz-rail {
+	position: sticky;
+	top: 24px;
+}
+
+.pz-account-content {
+	min-width: 0;
+}
+
+.pz-account-content > * + * {
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+@media (max-width: 760px) {
+	.pz-account-layout {
+		display: block;
+	}
+
+	.pz-account-layout > .pz-rail {
+		position: static;
+		margin-bottom: 18px;
+	}
+}

@@ -22,6 +22,7 @@ function pz_theme_enqueue_assets() {
 	wp_enqueue_style( 'pazhamei-theme', get_stylesheet_uri(), array(), $version );
 	wp_enqueue_style( 'pazhamei-ornaments', get_theme_file_uri( 'assets/css/ornaments.css' ), array( 'pazhamei-theme' ), $version );
 	wp_enqueue_style( 'pazhamei-pages', get_theme_file_uri( 'assets/css/pages.css' ), array( 'pazhamei-ornaments' ), $version );
+	wp_enqueue_style( 'pazhamei-portal', get_theme_file_uri( 'assets/css/portal.css' ), array( 'pazhamei-pages' ), $version );
 	wp_enqueue_style( 'pazhamei-motion', get_theme_file_uri( 'assets/css/motion.css' ), array( 'pazhamei-theme' ), $version );
 	wp_enqueue_script(
 		'pazhamei-motion',
@@ -84,7 +85,7 @@ add_action( 'wp_head', 'pz_theme_motion_flag', 1 );
  * Let the block editor use the same styles and ornaments as the front end (but not the motion: nothing hides in the editor).
  */
 function pz_theme_editor_styles() {
-	add_editor_style( array( 'style.css', 'assets/css/ornaments.css', 'assets/css/pages.css' ) );
+	add_editor_style( array( 'style.css', 'assets/css/ornaments.css', 'assets/css/pages.css', 'assets/css/portal.css' ) );
 }
 add_action( 'after_setup_theme', 'pz_theme_editor_styles' );
 

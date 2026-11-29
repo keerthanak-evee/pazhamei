@@ -37,6 +37,9 @@ final class PageList {
 	/** Full-width storefront pages whose first section carries the title (theme template). */
 	private const LANDING_TEMPLATE = 'page-landing';
 
+	/** Customer pages with the left-hand account menu (theme template). */
+	private const ACCOUNT_TEMPLATE = 'page-account';
+
 	/** Renamed pages: old slug => array( new slug, new title ). The installer renames them once. */
 	public const RENAMED = array(
 		'about-contact' => array( 'about-us', 'About Us' ),
@@ -72,10 +75,10 @@ final class PageList {
 			self::row( 'account', 'My account', '', $c, self::PHASE_CUSTOMER ),
 			self::row( 'meals', 'Meals', 'account', $c, self::PHASE_CUSTOMER ),
 			self::row( 'plans', 'Plans', 'account', $c, self::PHASE_CUSTOMER ),
-			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER ),
-			self::row( 'profile', 'Profile', 'account', $c, self::PHASE_CUSTOMER ),
-			self::row( 'support', 'Support', 'account', $c, self::PHASE_CUSTOMER ),
-			self::row( 'history', 'History', 'account', $c, self::PHASE_CUSTOMER ),
+			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
+			self::row( 'profile', 'Profile', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
+			self::row( 'support', 'Support', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
+			self::row( 'history', 'History', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 
 			// Kitchen portal: /kitchen/...
 			self::row( 'kitchen', 'Kitchen dashboard', '', $k, self::PHASE_KITCHEN ),

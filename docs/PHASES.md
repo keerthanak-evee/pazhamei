@@ -338,6 +338,24 @@ Later:
 - [ ] Phase 6: welcome email on `pz_pack_activated`; a "ticket answered" email
 - [ ] Phase 2: Razorpay on UAT; turn off `woocommerce_private_link` if it was copied there
 
+## Phase 4 follow-up: customer portal matched to the prototype
+
+Source: the customer portal in `design/prototype-v2.html`. Our rules win; only the look is copied.
+
+Decisions (owner):
+1. **Prototype-only features.** Shown now: the Razorpay payment reference on History (display-only, only when the order has one). Left out: coupons, GST invoice PDFs, the Week 1/2/3/4 menu rotation, "Preview checkout" and the cutoff preview toggle.
+2. **Our rules win, copy the styling only.** The prototype's 1-day plan is our Trial (shown only when it is on). The calendar keeps a Sunday column for the look, greyed out and labelled "Kitchen closed".
+3. **Left rail** on the dashboard, profile, history and support pages, with the menu toggle on mobile.
+4. **/account/plans:** match the hero and the plan articles. No on-page booking form: Buy → WooCommerce checkout stays the only booking flow. The checkout page is styled to resemble the prototype's booking and order-summary panel (looks only).
+5. **/account/meals:** match the hero, the three meal-type cards and the table style. The week switch shows this week and next week from real menu data ("Menu coming soon" when empty). Columns come from data that exists; a column with no data is left out, never invented.
+6. **/account/history:** split into a subscriptions table (original → revised end date from the change log, delivered/total, status pill) and an invoices/payments card.
+
+Later:
+- [ ] Coupons (Phase 8, with the admin screens)
+- [ ] GST invoice PDFs (before go-live, once the tax details are known)
+- [ ] Menu rotation (Week 1/2/3) (Phase 8, under the menu screens)
+- [ ] "Preview checkout" and the cutoff preview toggle: not needed; the real checkout and `wp pz time` replace them
+
 ## Phase 5: Actions and manual flows
 ## Phase 6: Notifications
 ## Phase 7: Kitchen portal

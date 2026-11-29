@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/account-rail",
+	"version": "0.5.0",
+	"title": "Account menu (left rail)",
+	"category": "widgets",
+	"icon": "menu",
+	"description": "The customer's left-hand account menu: Overview and calendar, My Profile, My subscriptions, Payments and invoices, Help and support. On a phone it folds behind a menu button.",
+	"keywords": [ "account", "menu", "rail", "customer" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": true
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "file:./view.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

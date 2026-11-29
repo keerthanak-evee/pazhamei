@@ -200,6 +200,7 @@
 	],
 	"customTemplates": [
 		{ "name": "page-portal", "title": "Portal page (wide)", "postTypes": [ "page" ] },
-		{ "name": "page-landing", "title": "Storefront page (full width, no title)", "postTypes": [ "page" ] }
+		{ "name": "page-landing", "title": "Storefront page (full width, no title)", "postTypes": [ "page" ] },
+		{ "name": "page-account", "title": "Account page (left menu)", "postTypes": [ "page" ] }
 	]
 }
