@@ -72,7 +72,7 @@ final class StorefrontContent {
 	public const ACCOUNT_PATTERNS = array(
 		'account'           => array( 'pazhamei/account-home' ),
 		'account/meals'     => array( 'pazhamei/account-meals' ),
-		'account/plans'     => array( 'pazhamei/account-plans' ),
+		'account/plans'     => array( 'pazhamei/page-plans-hero', 'pazhamei/account-plans' ),
 		'account/dashboard' => array( 'pazhamei/account-dashboard' ),
 		'account/profile'   => array( 'pazhamei/account-profile' ),
 		'account/support'   => array( 'pazhamei/account-support' ),

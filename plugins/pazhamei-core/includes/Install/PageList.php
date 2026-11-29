@@ -73,8 +73,8 @@ final class PageList {
 
 			// Customer portal: /account/...
 			self::row( 'account', 'My account', '', $c, self::PHASE_CUSTOMER ),
-			self::row( 'meals', 'Meals', 'account', $c, self::PHASE_CUSTOMER ),
-			self::row( 'plans', 'Plans', 'account', $c, self::PHASE_CUSTOMER ),
+			self::row( 'meals', 'Meals', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
+			self::row( 'plans', 'Plans', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'profile', 'Profile', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'support', 'Support', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),

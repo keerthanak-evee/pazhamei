@@ -1,6 +1,7 @@
 /* pz/order-history: the subscriptions table and the payments card. Phone first. */
 .pz-history {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr); /* Lets the table scroll inside its box instead of widening the page. */
 	gap: 22px;
 	max-width: 1100px;
 }
