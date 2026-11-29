@@ -118,6 +118,21 @@ Step 3, migration (29 Nov 2026), built from code, no database import:
 - [x] `wp_get_environment_type()` = `production`; dev tools not allowed; no fake-time option and the clock is real time; Pazhamei Test Pay not registered; only Razorpay available at checkout (Offline never); search engines still discouraged (`blog_public` 0).
 - Not checked yet: the customer portal pages as a signed-in customer (no production customer account yet; see step 10), and each page in the block editor (needs a signed-in admin session on production).
 
+Step 3, visibility (owner, 29 Nov 2026):
+- The owner launched the site on WordPress.com: launch status `launched`, site visibility **Public**, "Discourage search engines" still on (`blog_public` 0).
+- Found: on WordPress.com Commerce, WooCommerce's Coming soon (`woocommerce_coming_soon`) is driven by WordPress.com's own site visibility (wpcomsh's `wc-calypso-bridge`): "Coming soon" there means yes, "Public" means no, and it can't be changed from WP-CLI (WordPress.com's launch API needs the owner's session). Launching switched it off. `woocommerce_store_pages_only` is set to `yes` and is respected if Coming soon is ever on again.
+- Owner decision: keep site visibility **Public** with search engines discouraged. Purchases stay closed from our side with a new **"Store open"** setting (below). Visitors can't see any store page anyway: our redirects send `/shop`, products and `/cart` to `/plans`, and an empty `/checkout` to the cart.
+- [x] **"Store open"** setting (Pazhamei → Settings, default **off**), commit `4c144e0`: while off, the cart, checkout and order-pay pages redirect to `/plans?pz_store=soon` with a notice; add-to-cart, Buy links and the classic checkout are refused; the Store API cart and checkout routes answer 403; Buy reads "Opening soon". Administrators can always test the whole flow. Registration and sign-in are unaffected. 20 tests (402 in all); checked locally as visitor, customer and admin, closed and open. **Not deployed to production yet** (owner: staging first).
+
+Steps still pending (owner, 29 Nov 2026: tonight only step 8):
+- [ ] Step 4: scheduled jobs (measure WordPress.com's cron interval; external pinger if needed; jobs in IST; last run on Settings)
+- [ ] Step 5: caching and client IP
+- [ ] Step 6: email (SPF/DKIM at Hostinger, one From address everywhere, footer email mismatch, test enquiry email)
+- [ ] Step 7: GitHub deployments (`main` → production, `uat` → staging). Until then code goes over SSH with `git archive`.
+- [ ] Step 9: backups (confirm real-time backups; restore one to staging)
+- [ ] Step 10: Razorpay KYC readiness ([EDIT]/DRAFT items, reviewer test account)
+- [ ] Deploy the "Store open" change (`4c144e0`) to production and verify it there
+
 Step 2 code check: every table name is built from `$wpdb->prefix` (`Db::table()`, `EnquiryRepository::table()`, `SchemaRepository`); the literal `wp_pz_` only appears in comments and in the test fake's copy of MySQL's error text. Production's prefix is `wp_` anyway. No change needed.
 
 ## Phase 3: Subscription engine
