@@ -333,7 +333,7 @@ Try by hand:
 Local test data (local only): customers `checkout_check`, `meena.r`, `ravi.k`, `anjali.s`, `karthik.v`, `priya.n`, `lakshmi.r`, `trial_tester` (all `@example.test`), orders #151–#190, tickets #1–#3, sample meals and menus.
 
 Later:
-- [ ] Admin action "Allow another trial" for a customer who already had one (owner, Phase 4)
+- [x] Admin action "Allow another trial" for a customer who already had one (owner, Phase 4): built in Phase 5
 - [ ] Phase 8: admin replies to support tickets; menu and meal screens (replace the sample meals); the real weekly menu on /plans
 - [ ] Phase 6: welcome email on `pz_pack_activated`; a "ticket answered" email
 - [ ] Phase 2: Razorpay on UAT; turn off `woocommerce_private_link` if it was copied there
@@ -382,8 +382,68 @@ Later:
 - [ ] Menu rotation (Week 1/2/3) (Phase 8, under the menu screens)
 - [ ] "Preview checkout" and the cutoff preview toggle: not needed; the real checkout and `wp pz time` replace them
 
-## Phase 5: Actions and manual flows
+## Phase 5: Actions and manual flows (the owner's admin tools)
+
+Prompt: `docs/prompts/phase-5-6.md`. Phase 2 is still on hold; everything is local. Plugin 0.6.0. Screenshots and the email previews are in `design/compare/phase-5-6/`.
+
+Decisions (owner, with the file plan):
+- The **Offline payment** method must never be available at customer checkout, and an order paid with it creates a pack only when `Woo\ManualOrder` made it for a user with `pz_manage_subscriptions`.
+- When an admin override or a holiday touches an **already-locked day**, that day's kitchen order is cancelled and logged, and re-running the lock job never recreates it.
+
+Built:
+- [x] **Pazhamei → Subscriptions:** list with filters (status, meal type, plan, customer search by name, email, login, phone or ID) and a CSV export; the customer view with their packs (original → revised end), pause and resume, the calendar (same data as their dashboard), profile, allergens, email opt-ins and the change log (admin name, role, reason). Actions: skip, undo skip, pause (dated or open-ended), resume, credit one meal, change meal type (unlocked days), cancel (with "Refund the customer yourself"), allow another trial.
+- [x] **Cutoff override:** `Domain\AdminAction`. Skipping a locked day as the admin needs a reason (refused without one; a customer can't use it). The skipped day's `daily_orders` row is cancelled and logged (`daily_order_cancelled`), the meal goes back to the pack and the end date moves. The same cancellation is logged for a holiday on a locked day (`Engine::cancel_daily_order`). The order row stays, so the `UNIQUE (schedule_id)` key stops the lock job from recreating it.
+- [x] **Allow another trial:** `TrialAdminService`. The claim is kept and marked revoked (`revoked_at`, `revoked_by`, `revoke_reason` on `wp_pz_trial_claims`); revoked claims no longer count by account, mobile or address; logged as `trial_allowed_again`. A trial pack with no claim row (older data) gets a revoked claim recorded. Reason required; staff only.
+- [x] **Create a pack** (Pazhamei → Create a pack): customer, plan, meal type, start date, amount (empty = the plan's price, a trial left empty is ₹0) and a payment note. `Woo\ManualOrder` makes a signed, paid order with the Offline method (`Woo\OfflineGateway`, never available; `Woo\OfflinePayment::filter_available()` removes it from every gateway list) and the normal activation runs once (checked by replaying the payment hooks).
+- [x] **Pazhamei → Holidays:** "Preview the impact" (`Services\HolidayImpact`: customers with a lunch that day, the same customers whose end date really moves), a ticked confirmation for an already-locked date (`HolidayService::add( …, $confirm_locked )`, also a REST `confirm_locked` parameter and `wp pz holiday add --confirm-locked`), upcoming holidays and Remove (unlocked dates only).
+- [x] **Pazhamei → Settings:** cutoff time, auto-mark delivered, delivery pincodes (empty = any valid pincode), the reminder numbers, **Run lock now** (safe to rerun), the last run of every scheduled job (`Cron\JobStatus`), a red warning when the lock job has not run in 24 hours, and a link to Plans & Prices for the trial switch.
+- [x] **Pazhamei → Exports:** daily orders for a date (cancelled orders left out, because the file is for the kitchen), customers, enquiries, subscriptions. `Export\CsvWriter`: UTF-8 BOM, buffers cleared, streamed from `admin-post.php` before any HTML; text cells starting with `= + - @`, tab or carriage return get a leading `'`; number columns (IDs, counts) are untouched, but a "number" column holding text is neutralised too.
+- [x] `PauseService::pause/resume` and the new `SkipService` parameters accept an optional note that is logged.
+- [x] Every screen needs `pz_manage_subscriptions` and a nonce (`admin-post.php`).
+
 ## Phase 6: Notifications
+
+Built:
+- [x] **10 emails as WooCommerce email classes** (one class, `Emails\PazhameiEmail`, registered once per email; each is switched on and off and its subject, heading and extra text edited in WooCommerce → Settings → Emails): enquiry thank-you (visitor), pack activated (all dates), change confirmed (skip, undo, pause, resume, with the new end date; admin actions too), tomorrow's lunch (18:00), renewal (09:00), pack completed (00:10 job), holiday declared, paused a while, ticket reply (the hook `pz_ticket_replied` is ready; replies are built in Phase 8) and the kitchen summary (20:05). The two existing admin emails (enquiry, support ticket) are unchanged.
+- [x] **Look:** `Emails\Template`: one 560 px column, 16 px text, inline styles only, oxblood header, gold rule, cream background, the customer's name, one big button and the kitchen's contact details. No horizontal scroll at 375 px; screenshots in `design/compare/phase-5-6/email-*.png`.
+- [x] **Never twice:** `Emails\Notifications` claims each email in `wp_pz_email_log` (`UNIQUE (event_key, customer_id, ref)`) before sending. A rerun job or a repeated event finds the claim and sends nothing; a failed send releases it.
+- [x] **Rules:** the 18:00 reminder only when tomorrow is `scheduled`, not locked and the customer opted in; the renewal reminder once per pack when 1–2 meals are left (setting), not when a next pack is queued, not for paused packs and not when switched off; paused-a-while after 14 days then every 30 (both settings; the 00:10 job's `pz_pause_ongoing`); the holiday email only to customers who lose a lunch that day; the kitchen summary counts tomorrow's orders without the cancelled ones and lists allergen alerts.
+- [x] **Events:** `change_made` (after the transaction commits, so a rolled-back change never emails), `pack_completed` (after the commit in the 00:10 job), `holiday_added` (now with the affected customers and the name), `enquiry_saved`.
+- [x] **Email guard:** `Emails\MailGuard`, one global `wp_mail` filter at priority 999. Off production, every recipient except the site admin address goes to the admin address, the subject starts with `[TEST → original@address]`, and Cc and Bcc are dropped. Admin mail is untouched, production is untouched. Checked with a real WordPress password reset.
+- [x] **Profile opt-ins:** "Remind me at 6 PM about tomorrow's lunch" (default off) and "Remind me when my plan is about to end" (default on) in the profile block and `PUT /me/profile`; columns `remind_tomorrow` and `remind_renewal` on `wp_pz_customer_profiles`.
+- [x] **Jobs:** 18:00, 09:00 and 20:05 added to `Cron\Scheduler` (IST), each recorded by `JobStatus`.
+- [x] `wp_pz_email_log` and the new profile and trial-claim columns are in `docs/DATA-MODEL.md`; plugin 0.6.0.
+
+Tests: 382 PHPUnit tests pass (297 before; 85 new): admin override and locked-day orders, allow another trial, offline payment rules, holiday impact and confirmation, CSV exports, job status, reminders and opt-ins, notifications, mail guard, email templates.
+
+Browser checks (headless Chrome, as the administrator, Phase 5 steps 1 to 7, 20 checks, all pass): offline pack created; Monday skipped after the cutoff with a reason (the reason box is required, the kitchen order is cancelled, the log shows the admin and the reason); one meal credited (6 → 7); meal type changed to Mixed; holiday preview ("7 customers affected, end dates move by one service day"), saved, listed and removed; a locked date shows the warning and a required tick; a pack cancelled with the refund note; the four CSVs download (200, `text/csv`, BOM, no HTML). Also: Settings (a bad cutoff is refused, a save works, Run lock now clears the red warning), the customer profile opt-ins (defaults, save, reload), and the ten emails listed in WooCommerce → Settings → Emails. Mailpit received the right emails with no duplicates and every recipient rewritten to the admin address.
+
+Assumptions (low-intervention mode; change any by telling me):
+- **The cutoff override applies to skip.** Pause and resume already refuse locked dates (a pause starts on an unlocked day, a resume restarts on the first unlocked day), so for those the admin only adds a note. A locked skip can't be undone, even by the admin: its kitchen order is already cancelled.
+- **The admin's name** is stored as the user ID in `change_log.actor_id` (with the role `admin`) and shown as that user's current display name.
+- **Holidays on locked dates** need confirmation in the service itself, so the REST route and the CLI ask for it too.
+- **Holiday emails** go to the customers who lose a lunch that day, once per customer and date. Removing a holiday and adding the same date again does not email the same customers a second time.
+- **The daily-orders CSV leaves out cancelled orders.** The 20:05 summary does the same.
+- **Offline payment:** the signature is an HMAC of the order and the admin with `wp_salt( 'auth' )`. WooCommerce still sends its own "new order" and "order received" emails for the recorded order.
+- **A manual pack skips the trial checks.** The owner can grant a trial (₹0 by default) at any time, even with the trial switch off and even to a customer who already had one. Use "Allow another trial" to keep the record straight.
+- **Renewal reminder:** once per pack when 1 to `renewal_reminder_meals` (default 2) meals are left. Meals count as used after the 23:30 close, so it can go out the morning after the second-to-last lunch.
+- **Scheduled emails are not sent late.** If the 18:00 job is missed, the reminder is not sent later (tomorrow's lunch may be locked by then). If the lock job was missed, the 20:05 summary says 0 lunches; the red warning on Settings is the cue to press Run lock now.
+- **A switched-off email** counts as "not sent": the claim is released, and the next run tries again (harmless).
+- **MailGuard** treats `local`, `development` and `staging` as non-production. The admin address is the WordPress admin email (here `dev-email@wpengine.local`).
+- **Kitchen contact in the emails** (`Emails\Messages::PHONE` and `EMAIL`) is [EDIT]: the footer's email text and link disagree (`support@pazhamei.in` and `care@pazhameifuelmeals.in`), so confirm which one to use.
+- The 20:05 summary goes to the admin email only; the kitchen role gets it in Phase 7.
+- The Subscriptions list shows at most 500 packs.
+
+Open decisions:
+- [ ] (8, still open) When to use "Credit one meal": the screen has the button with an optional reason; no automatic crediting.
+- [ ] Should a manual pack be refused for a customer who already had a trial unless "Allow another trial" was used first? (Now: no, the owner may grant it.)
+- [ ] Should removing a holiday and adding the same date again re-email the customers? (Now: no.)
+- [ ] The kitchen email address for the 20:05 summary (Phase 7).
+
+Not done here (later phases):
+- [ ] Support ticket replies from the admin (Phase 8) and the "ticket reply" email's trigger; the `pz_ticket_replied` hook is ready.
+- [ ] Real SMTP and the server cron for the scheduled emails (Phase 2, on hold). Locally, Mailpit catches everything.
+- [ ] Browser check of the emails in a real inbox on a phone (Phase 2, once SMTP is set up).
 ## Phase 7: Kitchen portal
 ## Phase 8: Admin portal
 

@@ -113,6 +113,9 @@ final class SettingsPage {
 			Scheduler::LOCK_HOOK   => 'Lock tomorrow (creates the kitchen orders)',
 			Scheduler::CLOSE_HOOK  => 'Close the day (23:30)',
 			Scheduler::STATUS_HOOK => 'Pack status (00:10)',
+			Scheduler::EVENING_HOOK => 'Reminders: tomorrow’s lunch (18:00)',
+			Scheduler::MORNING_HOOK => 'Reminders: renewal (09:00)',
+			Scheduler::SUMMARY_HOOK => 'Kitchen summary email (20:05)',
 		);
 		foreach ( Scheduler::jobs() as $hook => $time ) {
 			$names[ $hook ] = $names[ $hook ] ?? $hook;

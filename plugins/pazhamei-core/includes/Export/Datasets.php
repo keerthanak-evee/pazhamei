@@ -53,6 +53,9 @@ final class Datasets {
 	public static function daily_orders( array $orders, array $people ): array {
 		$rows = array();
 		foreach ( $orders as $order ) {
+			if ( 'cancelled' === ( $order['status'] ?? '' ) ) {
+				continue; // Cancelled by a holiday or an admin skip: the kitchen must not cook it, so it is not in the kitchen's file.
+			}
 			$address   = json_decode( (string) ( $order['address_json'] ?? '' ), true );
 			$address   = is_array( $address ) ? $address : array();
 			$allergens = json_decode( (string) ( $order['allergens_json'] ?? '' ), true );

@@ -80,6 +80,16 @@ final class CsvExportTest extends TestCase {
 		$this->assertSame( '600032', $row['Pincode'] );
 	}
 
+	public function test_cancelled_orders_are_not_in_the_kitchens_file(): void {
+		$orders = array(
+			array( 'id' => 1, 'service_date' => '2026-12-01', 'customer_id' => 7, 'meal_type' => 'VEG', 'quantity' => 1, 'status' => 'confirmed', 'address_json' => '{}', 'allergens_json' => '[]', 'instructions' => '' ),
+			array( 'id' => 2, 'service_date' => '2026-12-01', 'customer_id' => 8, 'meal_type' => 'VEG', 'quantity' => 1, 'status' => 'cancelled', 'address_json' => '{}', 'allergens_json' => '[]', 'instructions' => '' ),
+		);
+		$rows = Datasets::daily_orders( $orders, array() );
+
+		$this->assertSame( array( 1 ), array_column( $rows, 'order_id' ), 'A holiday- or admin-cancelled order must not reach the kitchen' );
+	}
+
 	public function test_customer_and_enquiry_exports_have_their_columns(): void {
 		$this->assertSame( array( 'Customer ID', 'Name', 'Email', 'Mobile', 'Address', 'Pincode', 'Registered', 'Packs bought', 'Current plan', 'Current status', 'Current pack ends' ), array_column( Datasets::customer_columns(), 1 ) );
 		$this->assertSame( array( 'ID', 'Received', 'Name', 'Mobile', 'Email', 'Area', 'Pincode', 'Plan', 'Meal type', 'Preferred start', 'Message', 'Status', 'Notes' ), array_column( Datasets::enquiry_columns(), 1 ) );
