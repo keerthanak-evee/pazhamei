@@ -359,6 +359,15 @@ Built (plugin 0.4.1, theme 0.6.3):
 - [x] **Checkout:** WooCommerce block checkout styled like the prototype's booking panel: paper form with serif step titles, the order summary as the deep-green panel with gold headings, wine Place Order button. Looks only (`portal.css`).
 - [x] Checked in headless Chrome as a customer at 1440 and 375 px: rail and its toggle, History, Meals (card, week switch, empty week), Plans, Dashboard, Checkout. Nothing scrolls sideways. Screenshots in `design/compare/portal-match/`. 295 PHPUnit tests pass.
 
+Customer home /account (follow-up, owner request): matched to `cust-view-home` in the prototype. Theme 0.7.1.
+- [x] **Hero:** eyebrow "Guindy Kitchen · Chennai Delivery", the green heading and paragraph, buttons, and the three feature chips between two rules. **Right side:** the tiffin photo in the wine arch with a gold border and four cream "Tier" cards. **Notes:** green "The weekly rotation", gold "Macro-calibrated portions", cream outlined "The 8 pm cutoff", with double-border frames and kolam icons; kolam ornaments at the page edges.
+- [x] Everything static is editable core blocks in the pattern `account-home` (the tier labels are groups of two paragraphs). `/account` uses the `page-landing` template (the hero holds the H1).
+- [x] **Personalised:** `pz/customer-welcome` (greeting + buttons): an active or queued pack gets "Go to my dashboard"; no pack gets "Start a 6-day plan" (→ /account/plans) and, only when the trial is on and they can have it, "Start with a trial"; everyone gets "Explore the menu". New block `pz/customer-delivery`: the "Your delivery & subscription" fold-out with the real next lunch and its lock status, the billing address (`WelcomeView::address_line`) and the pack line; open by default when the customer has a pack.
+- [x] No Workspace / Storefront / Customer / Kitchen / Admin / Visitor switcher bar.
+- [x] Checked as a customer with a pack and as a new customer (trial off and on) at 1440 and 375 px; 0 invalid blocks in the editor on /account and the other changed portal pages (this also closes the editor check listed below as not done); nothing scrolls sideways. Before/after in `design/compare/portal-match/home-*`. 297 tests pass.
+- Assumption: the prototype's kolam was a 42 px PNG that blurs at 156 px, so the ornaments and note icons use the theme's `kolam-motif.svg`, tinted with a CSS mask. Send a better ornament if you want the exact artwork. The tiffin photo is still 173×379 ([REPLACE] under Phase 4).
+- Assumption: "Vanakkam, <first name>!" (Phase 4 decision) is kept, as a small italic line above the buttons.
+
 Assumptions (change any by telling me):
 - **Sunday:** "This week" on Meals is the week shown now, which is the coming week on a Sunday (as in Phase 4); the date range is shown on each button, so it is never ambiguous.
 - **Meals table columns** come from the sample/real meal fields: name (always), description ("About"), calories, protein and allergens. The prototype's Grain / Protein / Gravy / Vegetables / Fruit columns are left out: no such data exists. Phase 8 can add them if the meal editor gets those fields.

@@ -150,3 +150,233 @@
 .wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button:hover {
 	background: #5d1a1a;
 }
+
+/* ---------- 3. Customer home (/account) ---------- */
+/* Kolam ornaments come from the theme's kolam-motif.svg, tinted with a mask (the prototype used a tiny PNG). */
+.pz-home {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: #f8f4e7;
+	color: #39271d;
+}
+
+.pz-home::before,
+.pz-home::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	width: clamp(65px, 10vw, 156px);
+	aspect-ratio: 1;
+	background: #99793e;
+	opacity: 0.34;
+	-webkit-mask: url("../images/ornaments/kolam-motif.svg") center / contain no-repeat;
+	mask: url("../images/ornaments/kolam-motif.svg") center / contain no-repeat;
+}
+
+.pz-home::before {
+	top: 4%;
+	right: -3%;
+}
+
+.pz-home::after {
+	bottom: 5%;
+	left: -3%;
+}
+
+.pz-home__feature {
+	display: grid;
+	grid-template-columns: 1.08fr 1fr;
+	align-items: center;
+	gap: 4%;
+}
+
+.pz-home__feature > * {
+	margin: 0;
+	min-width: 0;
+}
+
+.pz-home .pz-home__eyebrow {
+	margin: 0;
+	color: #806029;
+	font-size: 13px;
+	line-height: 1.4;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.055em;
+}
+
+.pz-home .pz-home__title {
+	margin: 9px 0 14px;
+	color: #1d3925;
+	font-family: var(--wp--preset--font-family--display, Georgia, serif);
+	font-size: clamp(34px, 3.4vw, 54px);
+	font-weight: 650;
+	line-height: 1.02;
+	letter-spacing: -0.04em;
+}
+
+.pz-home .pz-home__lead {
+	max-width: 49ch;
+	margin: 0;
+	font-size: clamp(15px, 1.18vw, 18px);
+	line-height: 1.48;
+}
+
+.pz-home .pz-home__highlights {
+	display: flex;
+	flex-wrap: wrap;
+	width: fit-content;
+	gap: 6px 15px;
+	margin: 0;
+	padding: 8px 0;
+	border-block: 1px solid #c9bda2;
+	list-style: none;
+	font-size: 13px;
+}
+
+.pz-home .pz-home__highlights li::before {
+	content: "✧";
+	margin-right: 5px;
+	color: #99793e;
+}
+
+/* The tiffin in its wine arch, with four tier labels around it. */
+.pz-tiffin {
+	position: relative;
+	width: min(100%, 550px);
+	aspect-ratio: 1.17;
+	justify-self: center;
+}
+
+.pz-tiffin__arch {
+	position: absolute;
+	inset: 0 15%;
+	display: flex;
+	justify-content: center;
+	align-items: flex-end;
+	padding-bottom: 3%;
+	border: 5px solid #4a1312;
+	border-radius: 52% 52% 3% 3% / 42% 42% 2% 2%;
+	background: radial-gradient(ellipse at center, #651e1b, #441210);
+	box-shadow: inset 0 0 0 1px #b58a52, 0 0 0 1px #ae8849;
+}
+
+.pz-tiffin__arch .wp-block-image {
+	display: contents;
+}
+
+.pz-tiffin__arch img {
+	display: block;
+	width: auto;
+	height: 93%;
+	max-width: 76%;
+	object-fit: contain;
+	clip-path: polygon(23% 2%, 76% 2%, 78% 10%, 89% 12%, 92% 23%, 99% 27%, 95% 37%, 91% 38%, 92% 53%, 89% 59%, 91% 74%, 89% 77%, 93% 83%, 90% 94%, 83% 97%, 61% 99%, 35% 99%, 14% 97%, 9% 94%, 8% 87%, 2% 84%, 6% 81%, 6% 33%, 3% 30%, 5% 20%, 4% 15%, 7% 12%, 22% 10%);
+}
+
+.pz-home .pz-tier {
+	position: absolute;
+	box-sizing: border-box;
+	width: 32%;
+	max-width: 156px;
+	min-height: 38px;
+	margin: 0;
+	padding: 5px 7px;
+	border: 1px solid #ae8b51;
+	border-radius: 8px;
+	background: #fff9e9;
+	color: #432a19;
+	box-shadow: 0 3px 8px #3d201522;
+	text-align: center;
+	font-size: clamp(11px, 1vw, 14px);
+	line-height: 1.25;
+	font-weight: 650;
+}
+
+.pz-home .pz-tier p {
+	margin: 0;
+}
+
+.pz-home .pz-tier__name {
+	color: #80602c;
+	font-size: 0.8em;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.pz-tiffin__labels > .pz-tier:nth-child(1) { top: 27%; left: 0; }
+.pz-tiffin__labels > .pz-tier:nth-child(2) { top: 43%; right: 0; }
+.pz-tiffin__labels > .pz-tier:nth-child(3) { top: 62%; right: 0; }
+.pz-tiffin__labels > .pz-tier:nth-child(4) { top: 76%; left: 0; }
+
+/* Three note cards: double-border frame and a kolam icon. */
+.pz-home__notes {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+	margin-top: clamp(22px, 2.6vw, 40px);
+}
+
+.pz-home .pz-note {
+	margin: 0;
+	padding: clamp(17px, 1.6vw, 26px);
+	border: 2px solid #51231c;
+	border-radius: 10px;
+	outline: 1px solid #b79c63;
+	outline-offset: -7px;
+	background: #233e27;
+	color: #fff9ea;
+}
+
+.pz-home .pz-note::before {
+	content: "";
+	display: block;
+	width: 26px;
+	height: 26px;
+	margin-bottom: 9px;
+	background: currentColor;
+	opacity: 0.75;
+	-webkit-mask: url("../images/ornaments/kolam-motif.svg") center / contain no-repeat;
+	mask: url("../images/ornaments/kolam-motif.svg") center / contain no-repeat;
+}
+
+.pz-home .pz-note--gold {
+	background: #855b1d;
+	border-color: #966d2f;
+}
+
+.pz-home .pz-note--cream {
+	background: #fbf5e9;
+	color: #47251d;
+}
+
+.pz-home .pz-note h2 {
+	margin: 0;
+	color: inherit;
+	font-family: var(--wp--preset--font-family--display, Georgia, serif);
+	font-size: clamp(22px, 1.85vw, 30px);
+	font-weight: 650;
+	line-height: 1.12;
+}
+
+.pz-home .pz-note p {
+	margin: 7px 0 0;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+	.pz-home__feature,
+	.pz-home__notes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pz-home__feature {
+		gap: 20px;
+	}
+
+	.pz-tiffin {
+		width: min(100%, 390px);
+	}
+}

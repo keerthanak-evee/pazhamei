@@ -54,4 +54,21 @@ final class WelcomeViewTest extends TestCase {
 		$this->assertSame( 'Tomorrow, Sun 29 Nov 2026: Kitchen closed.', $view['tomorrow'] );
 		$this->assertSame( 'Your next lunch: Mon 30 Nov 2026 (Vegetarian).', $view['next'] );
 	}
+
+	public function test_address_line_joins_the_filled_parts_and_puts_the_pincode_last(): void {
+		$this->assertSame( '12 Test Street, Flat 3, Chennai 600032', WelcomeView::address_line( '12 Test Street', ' Flat 3 ', 'Chennai', '600032' ) );
+		$this->assertSame( '12 Test Street, Chennai 600032', WelcomeView::address_line( '12 Test Street', '', 'Chennai', '600032' ) );
+		$this->assertSame( '600032', WelcomeView::address_line( '', '', '', '600032' ) );
+		$this->assertSame( '', WelcomeView::address_line( '', ' ', '', '' ) );
+	}
+
+	public function test_a_queued_pack_alone_still_counts_as_having_a_pack(): void {
+		$kit = new TestKit( '2026-11-27 10:00:00' );
+		$kit->buy( 7, 'D6', 'VEG', '2026-11-30' );
+		$kit->buy( 7, 'D26', 'VEG', null, 2 );
+
+		$view = WelcomeView::build( $kit->engine, 7, true );
+		$this->assertTrue( $view['hasPack'] );
+		$this->assertFalse( $view['offerTrial'], 'A customer with a pack is not offered the trial' );
+	}
 }

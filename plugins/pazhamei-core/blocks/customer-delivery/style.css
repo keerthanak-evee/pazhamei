@@ -1,0 +1,47 @@
+/* pz/customer-delivery: the "Your delivery & subscription" fold-out (prototype look). */
+.pz-delivery {
+	margin-top: 18px;
+	border-top: 1px solid #cbbea4;
+}
+
+.pz-delivery summary {
+	cursor: pointer;
+	padding: 12px 0;
+	font-weight: 650;
+	color: #523b27;
+}
+
+.pz-delivery dl {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr 1fr;
+	gap: 18px;
+	margin: 0;
+	padding: 8px 0;
+}
+
+.pz-delivery dt {
+	font-weight: 700;
+	color: #503323;
+}
+
+.pz-delivery dd {
+	margin: 4px 0 0;
+	overflow-wrap: anywhere;
+}
+
+.pz-delivery a {
+	display: inline-block;
+	min-height: 44px;
+	padding-top: 10px;
+	box-sizing: border-box;
+	font-weight: 600;
+	color: #491313;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+@media (max-width: 800px) {
+	.pz-delivery dl {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

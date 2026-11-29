@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/customer-delivery",
+	"version": "0.5.0",
+	"title": "Customer delivery and subscription",
+	"category": "widgets",
+	"icon": "location",
+	"description": "The Your delivery and subscription fold-out on /account: the next lunch with its lock status, the delivery address and the pack in one line. Open by default when the customer has a pack.",
+	"keywords": [ "account", "delivery", "subscription", "customer" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [ "wide" ]
+	},
+	"editorScript": "file:./editor.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

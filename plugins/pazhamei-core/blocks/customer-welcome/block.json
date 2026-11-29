@@ -2,20 +2,18 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "pz/customer-welcome",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"title": "Customer welcome",
 	"category": "widgets",
 	"icon": "smiley",
-	"description": "The /account landing page: a greeting, the current pack in one line, tomorrow's lunch and whether it is locked, and shortcuts. New customers see Start with a trial or Choose a plan.",
+	"description": "The greeting and the hero buttons on /account. The buttons change with the customer: Go to my dashboard with an active or queued pack; Start a 6-day plan (and a trial link, when allowed) with none.",
 	"keywords": [ "account", "welcome", "customer" ],
 	"textdomain": "pazhamei-core",
 	"supports": {
 		"html": false,
-		"multiple": false,
-		"align": [ "wide" ],
-		"spacing": { "margin": true, "padding": true }
+		"multiple": false
 	},
 	"editorScript": "file:./editor.js",
-	"style": [ "pz-portal", "file:./style.css" ],
+	"style": "file:./style.css",
 	"render": "file:./render.php"
 }

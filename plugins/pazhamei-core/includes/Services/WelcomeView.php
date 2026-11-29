@@ -74,6 +74,26 @@ final class WelcomeView {
 	}
 
 	/**
+	 * The delivery address on one line: the parts that are filled in, with
+	 * the pincode last, e.g. "12 Test Street, Chennai 600032".
+	 *
+	 * @param string $line1    Address line 1.
+	 * @param string $line2    Address line 2.
+	 * @param string $city     City.
+	 * @param string $pincode  Pincode.
+	 * @return string Empty when nothing is filled in.
+	 */
+	public static function address_line( string $line1, string $line2, string $city, string $pincode ): string {
+		$parts = array_filter( array_map( 'trim', array( $line1, $line2, $city ) ), static fn( string $part ): bool => '' !== $part );
+		$text  = implode( ', ', $parts );
+		$pin   = trim( $pincode );
+		if ( '' === $pin ) {
+			return $text;
+		}
+		return '' === $text ? $pin : $text . ' ' . $pin;
+	}
+
+	/**
 	 * One sentence about tomorrow.
 	 *
 	 * @param array<string, mixed>|null $day  Tomorrow from DashboardView (null if outside the calendar).

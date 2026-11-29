@@ -72,7 +72,7 @@ final class PageList {
 			self::row( 'delivery-policy', 'Delivery Policy', '', $s, self::PHASE_STOREFRONT ),
 
 			// Customer portal: /account/...
-			self::row( 'account', 'My account', '', $c, self::PHASE_CUSTOMER ),
+			self::row( 'account', 'My account', '', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'meals', 'Meals', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'plans', 'Plans', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
