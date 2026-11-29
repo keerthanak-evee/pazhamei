@@ -26,6 +26,17 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - Timezone: Asia/Kolkata (IST). Currency: INR. All date logic uses `wp_timezone()`, never server time or UTC.
 - Environments: `local` (LocalWP) → `staging` (UAT: the WordPress.com staging site) → `production` (WordPress.com Commerce plan, https://pazhamei.com). Hosting changed from Hostinger to WordPress.com in Phase 2; Hostinger now only registers the domain and hosts its DNS. Read the type with `wp_get_environment_type()`.
 
+## Servers (WordPress.com, Phase 2)
+
+- Production: https://pazhamei.com, `ssh cultshion.wordpress.com@ssh.wp.com` (WP-CLI on the server). Environment type `production`.
+- Staging (UAT): https://staging-6adc-cultshion.wpcomstaging.com, `ssh staging-6adc-cultshion.wordpress.com@ssh.wp.com`. WordPress.com sets `WP_ENVIRONMENT_TYPE=staging` there.
+- `wp-config.php` is managed by WordPress.com: never edit it, and never print it (`wp config list` shows secrets).
+- Until GitHub deployments are set up (Phase 2 step 7), code goes to a server only as `git archive` of committed code (theme and plugin; no tests, Composer files or `phpunit.xml.dist`) streamed over SSH into `/srv/htdocs/wp-content`.
+- Never run `wp pz seed`, `wp db reset`, `wp db import` or any other destructive or dev command on a server without a CHECKPOINT with the owner. Prove dev tools are inert by reading their guard, not by running them.
+- Data only goes production → staging (WordPress.com "Pull from production"). Never sync staging to production after launch.
+- **After every production → staging refresh**, on staging: run `wp eval 'Pazhamei\Install\Roles::install();'` (the sync does not copy roles or capabilities), turn "Store open" on, set `woocommerce_store_pages_only` to `no` and `woocommerce_private_link` to `yes`, then check the email guard.
+- On WordPress.com, WooCommerce's Coming soon is driven by the site's visibility setting in the WordPress.com dashboard; WP-CLI can't change it.
+
 ## What lives where
 
 - `themes/pazhamei-theme/` — block theme, design only: `theme.json`, templates, template parts (`parts/header.html`, `parts/footer.html`), patterns. No business logic.
