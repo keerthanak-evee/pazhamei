@@ -19,6 +19,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 
 - Local site: LocalWP, site name `pazhamei`. Start Claude Code from LocalWP's **Open site shell** so `wp`, `php` and `mysql` work.
 - Claude Code's shell is Git Bash. `MSYS_NO_PATHCONV=1` is set globally in the owner's Windows environment, so Git Bash leaves `/...` arguments alone. Never put environment-variable prefixes in front of commands; write plain `wp` commands. If `echo $MSYS_NO_PATHCONV` prints nothing, the shell was started before the variable was set: ask the owner to restart LocalWP and reopen the site shell.
+- Avoid $variables, cd prefixes and long command chains in shell commands; use plain, simple commands.
 - Claude Code already runs in wp-content. Never prefix commands with cd to the project path; use paths relative to wp-content. Prefer separate simple commands over long && chains.
 - This repo's root is the site's `wp-content` folder. Only our own code is tracked (see `.gitignore`).
 - WordPress 6.9+, WooCommerce, Razorpay for WooCommerce, FluentSMTP, Create Block Theme.
