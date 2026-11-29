@@ -23,6 +23,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use Pazhamei\Domain\Actor;
+use Pazhamei\Emails\Boot;
 use Pazhamei\Services\Engine;
 use Pazhamei\Settings;
 
@@ -45,6 +46,11 @@ final class Scheduler {
 	public const CLOSE_HOOK  = 'pz_close_day_job';
 	public const STATUS_HOOK = 'pz_pack_status_job';
 
+	/** Phase 6: 18:00 tomorrow's lunch reminder, 09:00 renewal reminders, 20:05 kitchen summary. */
+	public const EVENING_HOOK = 'pz_reminder_evening_job';
+	public const MORNING_HOOK = 'pz_reminder_morning_job';
+	public const SUMMARY_HOOK = 'pz_kitchen_summary_job';
+
 	/**
 	 * Hook the jobs up. Called from Plugin::boot().
 	 */
@@ -53,6 +59,10 @@ final class Scheduler {
 		add_action( self::LOCK_HOOK, static fn() => JobStatus::run( self::LOCK_HOOK, static fn() => Engine::live()->lock_job()->run( Actor::system() ) ) );
 		add_action( self::CLOSE_HOOK, static fn() => JobStatus::run( self::CLOSE_HOOK, static fn() => Engine::live()->close_day_job()->run( Actor::system() ) ) );
 		add_action( self::STATUS_HOOK, static fn() => JobStatus::run( self::STATUS_HOOK, static fn() => Engine::live()->pack_status_job()->run( Actor::system() ) ) );
+
+		add_action( self::EVENING_HOOK, static fn() => JobStatus::run( self::EVENING_HOOK, static fn() => Boot::notifications()->evening_reminders() ) );
+		add_action( self::MORNING_HOOK, static fn() => JobStatus::run( self::MORNING_HOOK, static fn() => Boot::notifications()->renewal_reminders() ) );
+		add_action( self::SUMMARY_HOOK, static fn() => JobStatus::run( self::SUMMARY_HOOK, static fn() => Boot::notifications()->kitchen_summary() ) );
 
 		add_action( 'action_scheduler_init', array( self::class, 'maybe_schedule' ) );
 		// A new cutoff time moves the lock job.
@@ -69,6 +79,9 @@ final class Scheduler {
 			self::LOCK_HOOK   => (string) Settings::get( 'cutoff_time' ),
 			self::CLOSE_HOOK  => CloseDayJob::CLOSE_TIME,
 			self::STATUS_HOOK => '00:10',
+			self::EVENING_HOOK => '18:00',
+			self::MORNING_HOOK => '09:00',
+			self::SUMMARY_HOOK => '20:05',
 		);
 	}
 

@@ -58,7 +58,8 @@ final class HolidayService {
 			throw new RuleViolation( 'confirm_locked', Dates::display( $date ) . ' is already locked: its lunches are already with the kitchen. Confirm to cancel them and move every end date.' );
 		}
 
-		$stores    = $this->engine->stores;
+		$stores   = $this->engine->stores;
+		$affected = HolidayImpact::preview( $this->engine, $date )['customers']; // Who loses a lunch that day: they get the holiday email.
 		$customers = $stores->transaction->run(
 			function () use ( $date, $label, $actor, $stores ) {
 				try {
@@ -83,7 +84,7 @@ final class HolidayService {
 			}
 		);
 
-		$this->engine->emit( 'holiday_added', array( $date, $customers ) );
+		$this->engine->emit( 'holiday_added', array( $date, $customers, $affected, $label ) );
 		return $customers;
 	}
 

@@ -52,7 +52,7 @@ final class SkipService {
 	public function skip( int $customer_id, string $date, Actor $actor, ?AdminAction $admin = null ): Day {
 		$this->guard_admin( $actor, $admin );
 
-		return $this->engine->customer_tx(
+		$skipped = $this->engine->customer_tx(
 			$customer_id,
 			function () use ( $customer_id, $date, $actor, $admin ) {
 				$override = null !== $admin && $admin->overrides_cutoff;
@@ -83,6 +83,9 @@ final class SkipService {
 				return $this->engine->stores->schedule->find( $day->id );
 			}
 		);
+
+		$this->engine->emit( 'change_made', array( $customer_id, 'skip', $date, $this->engine->stamp() ) ); // After the commit: the "change confirmed" email.
+		return $skipped;
 	}
 
 	/**
@@ -113,6 +116,8 @@ final class SkipService {
 				$this->engine->reflow()->run( $customer_id, $actor, null === $admin ? 'Undo skip ' . $date : $text );
 			}
 		);
+
+		$this->engine->emit( 'change_made', array( $customer_id, 'undo', $date, $this->engine->stamp() ) );
 	}
 
 	/**

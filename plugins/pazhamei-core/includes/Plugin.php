@@ -14,6 +14,7 @@ use Pazhamei\Access\AdminLockdown;
 use Pazhamei\Admin\EnquiriesPage;
 use Pazhamei\Admin\MealPostType;
 use Pazhamei\Admin\ExportsPage;
+use Pazhamei\Emails\Boot as EmailBoot;
 use Pazhamei\Admin\HolidaysPage;
 use Pazhamei\Admin\ManualPackPage;
 use Pazhamei\Admin\PlansPricesPage;
@@ -80,7 +81,8 @@ final class Plugin {
 		CheckoutFields::register();     // Start date field and plan rules at checkout.
 		OrderHooks::register();         // Paid order → pack; cancelled/refunded order → pack cancelled.
 		BuyLink::register();            // Plan card Buy button: one plan in the cart, then checkout.
-		ManualOrder::register();        // Offline payment: never at checkout, only for orders the owner records.
+		EmailBoot::register();          // Phase 6: email guard, WooCommerce email classes, event and job emails.
+		ManualOrder::register();       // Offline payment: never at checkout, only for orders the owner records.
 		TestPay::register();           // Local only: "Pazhamei Test Pay" marks orders paid, for testing.
 		Scheduler::register();          // 20:00 lock, 23:30 close day, 00:10 pack status.
 		ScheduleController::register(); // Customer REST routes: schedule, skip, pause, resume.

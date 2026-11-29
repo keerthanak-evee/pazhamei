@@ -69,9 +69,10 @@ final class PackStatusJob {
 		}
 
 		foreach ( $stores->subscriptions->customer_ids( PackStatus::OPEN ) as $customer_id ) {
+			$finished = array();
 			$summary['completed'] += (int) $this->engine->customer_tx(
 				$customer_id,
-				function () use ( $customer_id, $actor, $stores ) {
+				function () use ( $customer_id, $actor, $stores, &$finished ) {
 					$completed = 0;
 					foreach ( $stores->subscriptions->for_customer( $customer_id, PackStatus::CURRENT ) as $pack ) {
 						$this->engine->deliveries()->recount( $pack->id );
@@ -85,6 +86,7 @@ final class PackStatusJob {
 								)
 							);
 							$this->engine->log( 'subscription', $pack->id, 'completed', array( 'status' => $pack->status ), array( 'status' => PackStatus::COMPLETED ), $actor, 'All meals delivered' );
+							$finished[] = $pack->id;
 							++$completed;
 						}
 					}
@@ -92,6 +94,9 @@ final class PackStatusJob {
 					return $completed;
 				}
 			);
+			foreach ( $finished as $pack_id ) {
+				$this->engine->emit( 'pack_completed', array( $pack_id ) ); // After the commit: the "pack completed" email.
+			}
 			++$summary['customers'];
 		}
 

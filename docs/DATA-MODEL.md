@@ -17,7 +17,7 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 | `wp_pz_daily_orders` | Frozen kitchen orders (made by the 20:00 lock job) | exists (0.3.0) | `DailyOrderRepository` |
 | `wp_pz_holidays` | Kitchen closed dates | exists (0.3.0) | `HolidayRepository` |
 | `wp_pz_change_log` | Every change, with before/after values | exists (0.3.0) | `ChangeLogRepository` |
-| `wp_pz_customer_profiles` | Mobile, dietary preference, instructions, zone; also the per-customer lock row | exists (0.3.0) | `ProfileRepository` |
+| `wp_pz_customer_profiles` | Mobile, dietary preference, instructions, zone, and the two email opt-ins (0.6.0); also the per-customer lock row | exists (0.3.0), opt-ins 0.6.0 | `ProfileRepository` |
 | `wp_pz_trial_claims` | Who has had a trial, by account, mobile and address (rule 10). A claim is never deleted: "Allow another trial" revokes it (0.5.0) | exists (0.3.0), revoke columns 0.5.0 | `TrialClaimRepository` |
 | `wp_pz_email_log` | One row per email sent, UNIQUE per event, customer and reference, so reruns and repeated events never send twice (Phase 6) | exists (0.5.0) | `SentLogRepository` |
 | `wp_pz_customer_allergens` | A customer's allergens, with severity (`mild`, `moderate`, `severe`), edited on /account/profile | exists (0.3.0), used from Phase 4 | `CatalogSchema`, `AllergenRepository` |
@@ -127,7 +127,7 @@ Indexes: `KEY entity (entity_type, entity_id)`, `KEY created_at`.
 
 ## wp_pz_customer_profiles
 
-`id`, `customer_id` (**UNIQUE**), `mobile` (varchar 10, last 10 digits), `dietary_preference`, `instructions` (text), `zone`, `pincode` (varchar 6), `created_at`, `updated_at`. Every schedule change first runs `SELECT … FOR UPDATE` on the customer's profile row, so changes for one customer (a skip at 19:59 and the 20:00 lock job) never interleave.
+`id`, `customer_id` (**UNIQUE**), `mobile` (varchar 10, last 10 digits), `dietary_preference`, `instructions` (text), `zone`, `pincode` (varchar 6), `remind_tomorrow` (tinyint, default 0: the 6 PM reminder is opt-in), `remind_renewal` (tinyint, default 1: the "plan is about to end" reminder is opt-out), `created_at`, `updated_at`. Every schedule change first runs `SELECT … FOR UPDATE` on the customer's profile row, so changes for one customer (a skip at 19:59 and the 20:00 lock job) never interleave.
 
 ## wp_pz_trial_claims
 

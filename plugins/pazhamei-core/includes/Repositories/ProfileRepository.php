@@ -41,6 +41,8 @@ final class ProfileRepository implements ProfileStore {
   dietary_preference varchar(10) NOT NULL DEFAULT '',
   instructions text NULL,
   zone varchar(50) NOT NULL DEFAULT '',
+  remind_tomorrow tinyint(1) NOT NULL DEFAULT 0,
+  remind_renewal tinyint(1) NOT NULL DEFAULT 1,
   pincode varchar(6) NOT NULL DEFAULT '',
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,

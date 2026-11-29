@@ -20,6 +20,7 @@ namespace Pazhamei\Services;
 
 use Pazhamei\Clock;
 use Pazhamei\Domain\ProfileInput;
+use Pazhamei\Domain\Reminders;
 use Pazhamei\Domain\Registration;
 use Pazhamei\Domain\RuleViolation;
 use Pazhamei\Repositories\AllergenRepository;
@@ -68,6 +69,8 @@ final class ProfileService {
 			'dietary'      => (string) ( $profile['dietary_preference'] ?? '' ),
 			'instructions' => (string) ( $profile['instructions'] ?? '' ),
 			'allergens'    => $allergens,
+			'remind_tomorrow' => Reminders::wants_evening( $profile ?: null ),
+			'remind_renewal'  => Reminders::wants_renewal( $profile ?: null ),
 		);
 	}
 
@@ -122,17 +125,20 @@ final class ProfileService {
 		}
 		$customer->save();
 
-		$repo->ensure( $customer_id, $now );
-		$repo->update(
-			$customer_id,
-			array(
-				'mobile'             => $v['mobile'],
-				'pincode'            => $v['pincode'],
-				'dietary_preference' => $v['dietary'],
-				'instructions'       => $v['instructions'],
-				'updated_at'         => $now,
-			)
+		$fields = array(
+			'mobile'             => $v['mobile'],
+			'pincode'            => $v['pincode'],
+			'dietary_preference' => $v['dietary'],
+			'instructions'       => $v['instructions'],
+			'updated_at'         => $now,
 		);
+		foreach ( array( 'remind_tomorrow', 'remind_renewal' ) as $key ) {
+			if ( isset( $v[ $key ] ) ) {
+				$fields[ $key ] = $v[ $key ] ? 1 : 0;
+			}
+		}
+		$repo->ensure( $customer_id, $now );
+		$repo->update( $customer_id, $fields );
 		AllergenRepository::replace_for_customer( $customer_id, $v['allergens'], $now );
 
 		return array();

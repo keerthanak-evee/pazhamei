@@ -124,6 +124,13 @@ $pz_text = static function ( string $name, string $label, string $value, string 
 			<span class="pz-field__error" id="pz-profile-instructions-error" data-wp-text="context.errors.instructions"></span>
 		</p>
 
+		<fieldset class="pz-profile__allergens pz-profile__reminders">
+			<legend><?php esc_html_e( 'Email reminders', 'pazhamei-core' ); ?></legend>
+			<p class="pz-field__hint"><?php esc_html_e( 'We always email you when your plan starts, when you change something, when a holiday moves your dates and when your plan is complete.', 'pazhamei-core' ); ?></p>
+			<p class="pz-field"><label><input type="checkbox" name="remind_tomorrow" value="1" <?php checked( $pz_profile['remind_tomorrow'] ); ?> /> <?php esc_html_e( 'Remind me at 6 PM about tomorrow’s lunch', 'pazhamei-core' ); ?></label></p>
+			<p class="pz-field"><label><input type="checkbox" name="remind_renewal" value="1" <?php checked( $pz_profile['remind_renewal'] ); ?> /> <?php esc_html_e( 'Remind me when my plan is about to end', 'pazhamei-core' ); ?></label></p>
+		</fieldset>
+
 		<p class="pz-alert" role="alert" data-wp-bind--hidden="!context.message" data-wp-class--pz-alert--ok="context.ok" data-wp-text="context.message" hidden></p>
 		<p><button type="submit" class="pz-btn" data-wp-bind--disabled="context.busy"><?php esc_html_e( 'Save profile', 'pazhamei-core' ); ?></button></p>
 	</form>

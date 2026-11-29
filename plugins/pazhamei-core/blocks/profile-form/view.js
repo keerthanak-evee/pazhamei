@@ -50,6 +50,8 @@ store( 'pz/profile', {
 				pincode: value( 'pincode' ),
 				dietary: value( 'dietary' ),
 				instructions: value( 'instructions' ),
+				remind_tomorrow: form.elements.namedItem( 'remind_tomorrow' ).checked,
+				remind_renewal: form.elements.namedItem( 'remind_renewal' ).checked,
 				allergens: {},
 			};
 			form.querySelectorAll( 'select[data-allergen]' ).forEach( ( select ) => {

@@ -83,8 +83,9 @@ final class ProfileController {
 	 */
 	public static function save( WP_REST_Request $request ): WP_REST_Response {
 		$input = (array) $request->get_json_params();
+		$body  = $input;
 		$input = array(
-			'name'         => sanitize_text_field( (string) ( $input['name'] ?? '' ) ),
+			'name'        => sanitize_text_field( (string) ( $input['name'] ?? '' ) ),
 			'mobile'       => sanitize_text_field( (string) ( $input['mobile'] ?? '' ) ),
 			'address_1'    => sanitize_text_field( (string) ( $input['address_1'] ?? '' ) ),
 			'address_2'    => sanitize_text_field( (string) ( $input['address_2'] ?? '' ) ),
@@ -95,6 +96,11 @@ final class ProfileController {
 			'instructions' => sanitize_textarea_field( (string) ( $input['instructions'] ?? '' ) ),
 		);
 		$input['dietary'] = strtoupper( $input['dietary'] );
+		foreach ( array( 'remind_tomorrow', 'remind_renewal' ) as $key ) {
+			if ( array_key_exists( $key, $body ) ) {
+				$input[ $key ] = rest_sanitize_boolean( $body[ $key ] );
+			}
+		}
 
 		$errors = ProfileService::save( get_current_user_id(), $input );
 		if ( $errors ) {

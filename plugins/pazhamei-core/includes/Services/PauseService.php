@@ -54,7 +54,7 @@ final class PauseService {
 	public function pause( int $customer_id, string $start, ?string $end, Actor $actor, string $note = '' ): Pause {
 		self::check_dates( $start, $end );
 
-		return $this->engine->customer_tx(
+		$made = $this->engine->customer_tx(
 			$customer_id,
 			function () use ( $customer_id, $start, $end, $actor, $note ) {
 				$stores    = $this->engine->stores;
@@ -67,6 +67,9 @@ final class PauseService {
 				return $pause;
 			}
 		);
+
+		$this->engine->emit( 'change_made', array( $customer_id, 'pause', $start . '|' . ( $end ?? '' ), $this->engine->stamp() ) ); // After the commit: the "change confirmed" email.
+		return $made;
 	}
 
 	/**
@@ -165,7 +168,7 @@ final class PauseService {
 	 * @throws RuleViolation When there is nothing to resume.
 	 */
 	public function resume( int $customer_id, Actor $actor, string $note = '' ): Pause {
-		return $this->engine->customer_tx(
+		$resumed = $this->engine->customer_tx(
 			$customer_id,
 			function () use ( $customer_id, $actor, $note ) {
 				$from  = $this->engine->first_unlocked();
@@ -197,6 +200,9 @@ final class PauseService {
 				return $pause;
 			}
 		);
+
+		$this->engine->emit( 'change_made', array( $customer_id, 'resume', '', $this->engine->stamp() ) );
+		return $resumed;
 	}
 
 	/**

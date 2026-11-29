@@ -99,18 +99,26 @@ final class ProfileInput {
 			$errors['instructions'] = 'Please keep special instructions under ' . self::MAX_INSTRUCTIONS . ' characters.';
 		}
 
+		$values = array(
+			'name'         => $name,
+			'mobile'       => $mobile,
+			'address_1'    => $address_1,
+			'address_2'    => $address_2,
+			'city'         => $city,
+			'pincode'      => $pincode,
+			'dietary'      => $dietary,
+			'allergens'    => $allergens,
+			'instructions' => $instructions,
+		);
+		// Email opt-ins: saved only when the form sent them, so an older client never switches one off by accident.
+		foreach ( array( 'remind_tomorrow', 'remind_renewal' ) as $key ) {
+			if ( array_key_exists( $key, $input ) ) {
+				$values[ $key ] = filter_var( $input[ $key ], FILTER_VALIDATE_BOOLEAN );
+			}
+		}
+
 		return array(
-			'values' => array(
-				'name'         => $name,
-				'mobile'       => $mobile,
-				'address_1'    => $address_1,
-				'address_2'    => $address_2,
-				'city'         => $city,
-				'pincode'      => $pincode,
-				'dietary'      => $dietary,
-				'allergens'    => $allergens,
-				'instructions' => $instructions,
-			),
+			'values' => $values,
 			'errors' => $errors,
 		);
 	}

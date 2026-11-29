@@ -68,6 +68,7 @@ final class EnquiryService {
 
 		// The enquiry is saved even if the email fails; FluentSMTP's log shows any failure.
 		EnquiryAdminEmail::send( $id, $checked['data'] );
+		do_action( 'pz_enquiry_saved', $id, $checked['data'] ); // Phase 6: the visitor's thank-you email (only if they gave an email address).
 
 		return self::outcome( self::OK );
 	}
