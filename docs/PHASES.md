@@ -103,6 +103,21 @@ Decisions (owner, step 1 checkpoint):
 - Deactivate WooPayments when Razorpay is installed. Also deactivate TikTok, Gift Cards, Product Add-ons and MailPoet (tell the owner if WordPress.com refuses). Keep Jetpack, Akismet and Page Optimize.
 - Currency INR as part of the migration.
 
+Step 3, migration (29 Nov 2026), built from code, no database import:
+- [x] Plugins: Razorpay for WooCommerce 4.8.10 and Create Block Theme 2.10.2 installed and active. WooPayments, TikTok, Gift Cards, Product Add-ons, MailPoet and MailPoet Premium deactivated (WordPress.com allowed all six). Jetpack, Akismet and Page Optimize kept; the rest of WordPress.com's bundle left as it was.
+- [x] First deploy over SSH: `git archive` of `themes/pazhamei-theme` and `plugins/pazhamei-core` (tests, Composer files and `phpunit.xml.dist` excluded; `vendor/` isn't tracked or needed), streamed into `/srv/htdocs/wp-content`. 346 files, same count as the archive. Plugin 0.6.0 and theme activated; 21 `wp_pz_*` tables created, all InnoDB; 10 allergens seeded.
+- [x] 26 storefront photos imported with their `_pz_media_key` and alt text (the `design/` folder is never deployed), before the pages were built.
+- [x] `wp pz install-pages`: 33 pages, the 4 menus (Storefront = Home, Plans, About Us, FAQ), front page, `/sign-in` as My Account (old `/my-account` trashed), privacy page, WooCommerce settings (**INR**, India only, registration on, own password, guest checkout off, terms page), site logo from the theme. 0 warnings.
+- [x] `wp pz install-products`: Trial, 6-day and 26-day with Veg / Non-Veg / Mixed variations at the same placeholder prices as local (still [EDIT]).
+- [x] The owner's Site Editor footer copied as the `pazhamei-theme//footer` template part (identical content).
+- [x] Trashed WordPress.com's default "Hello World!" post and WooCommerce's draft "Refund and Returns Policy" (our `/refund-policy` replaces it).
+- [x] Site title set to **Pazhamei** (it was still "cultshion", which showed in the header wordmark and page titles).
+- [x] Jetpack's automatic share buttons and Like block (inserted after the page content on every block-theme template) are declined by the theme (`pz_theme_no_jetpack_share_blocks`, theme 0.7.2).
+- [x] Checked as a visitor in headless Chrome through WooCommerce's share link (switched on for the check, then off again): Home, Plans, About Us, FAQ, the four policies, Sign in and Register at 1440 and 375 px all pass (no broken images, no console errors, no sideways scroll, reveal animations run, self-hosted fonts, no external hosts). The enquiry form saved (enquiry #1, "Claude test (please ignore)", with `?plan=6-day` pre-selected); a wrong sign-in is refused; the register form shows all fields. Screenshots in `design/compare/phase-2/`.
+- [x] 0 PHP errors: `/tmp/php-errors` has had nothing new since WordPress.com created the site.
+- [x] `wp_get_environment_type()` = `production`; dev tools not allowed; no fake-time option and the clock is real time; Pazhamei Test Pay not registered; only Razorpay available at checkout (Offline never); search engines still discouraged (`blog_public` 0).
+- Not checked yet: the customer portal pages as a signed-in customer (no production customer account yet; see step 10), and each page in the block editor (needs a signed-in admin session on production).
+
 Step 2 code check: every table name is built from `$wpdb->prefix` (`Db::table()`, `EnquiryRepository::table()`, `SchemaRepository`); the literal `wp_pz_` only appears in comments and in the test fake's copy of MySQL's error text. Production's prefix is `wp_` anyway. No change needed.
 
 ## Phase 3: Subscription engine
