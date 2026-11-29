@@ -254,7 +254,7 @@ final class DashboardView {
 
 			if ( $calendar->is_sunday( $date ) ) {
 				$day['kind']  = 'off';
-				$day['label'] = 'Sunday · no delivery';
+				$day['label'] = 'Kitchen closed';
 			} elseif ( $calendar->is_holiday( $date ) && ( null === $row || DayStatus::HOLIDAY_CANCELLED === $row->status ) ) {
 				$day['kind']  = 'off';
 				$day['label'] = 'Kitchen holiday';

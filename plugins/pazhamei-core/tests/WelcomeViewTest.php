@@ -51,7 +51,7 @@ final class WelcomeViewTest extends TestCase {
 		$kit->buy( 7, 'D6', 'VEG', '2026-11-30' );
 		$view = WelcomeView::build( $kit->engine, 7, false );
 
-		$this->assertSame( 'Tomorrow, Sun 29 Nov 2026: Sunday · no delivery.', $view['tomorrow'] );
+		$this->assertSame( 'Tomorrow, Sun 29 Nov 2026: Kitchen closed.', $view['tomorrow'] );
 		$this->assertSame( 'Your next lunch: Mon 30 Nov 2026 (Vegetarian).', $view['next'] );
 	}
 }

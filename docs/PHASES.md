@@ -350,6 +350,23 @@ Decisions (owner):
 5. **/account/meals:** match the hero, the three meal-type cards and the table style. The week switch shows this week and next week from real menu data ("Menu coming soon" when empty). Columns come from data that exists; a column with no data is left out, never invented.
 6. **/account/history:** split into a subscriptions table (original → revised end date from the change log, delivered/total, status pill) and an invoices/payments card.
 
+Built (plugin 0.4.1, theme 0.6.3):
+- [x] **Left rail** (`pz/account-rail`, template `page-account`) on /account/dashboard, /profile, /history and /support: Overview & calendar, My profile, My subscriptions, Payments & invoices, Help & support, quick links. The current page is marked; on a phone it folds behind an "Account menu" button (Interactivity API).
+- [x] **History:** "My subscriptions" table (pack, plan and meal type, original → revised end date from the first `reflow` entry in the change log, delivered / total, status pill, a fold with the delivered and not-delivered days) and a "Payments & invoices" card. The Razorpay payment reference shows when the order was paid with Razorpay and has one (a column only when some pack has one; also on the payment line). `HistoryView::original_end()` + 2 tests.
+- [x] **/account/plans:** the Plans hero (same pattern as /plans) above the plan cards; `page-landing` template. Buy → checkout is unchanged.
+- [x] **/account/meals:** hero; three meal-type cards that pick the table (own type marked and picked first); "This week" / "Next week" switch with the real dates; a table with a row per service day. `MenuWeek::table()` leaves out any column with no data (About, Calories, Protein, Allergens). "Menu coming soon" for a day, or for a whole table, with no published menu. 3 tests.
+- [x] **Calendar:** Sunday tiles say "Kitchen closed" (greyed, in the Sunday column). Holidays still say "Kitchen holiday".
+- [x] **Checkout:** WooCommerce block checkout styled like the prototype's booking panel: paper form with serif step titles, the order summary as the deep-green panel with gold headings, wine Place Order button. Looks only (`portal.css`).
+- [x] Checked in headless Chrome as a customer at 1440 and 375 px: rail and its toggle, History, Meals (card, week switch, empty week), Plans, Dashboard, Checkout. Nothing scrolls sideways. Screenshots in `design/compare/portal-match/`. 295 PHPUnit tests pass.
+
+Assumptions (change any by telling me):
+- **Sunday:** "This week" on Meals is the week shown now, which is the coming week on a Sunday (as in Phase 4); the date range is shown on each button, so it is never ambiguous.
+- **Meals table columns** come from the sample/real meal fields: name (always), description ("About"), calories, protein and allergens. The prototype's Grain / Protein / Gravy / Vegetables / Fruit columns are left out: no such data exists. Phase 8 can add them if the meal editor gets those fields.
+- **Meal-type card texts** reuse the Home page wording; their photos are the Home photos from the Media Library.
+- **Revised end date** is shown only when it differs from the original; a pack with no log entry (older test data) shows its current end date alone.
+- **Coupons:** WooCommerce's own "Add coupons" row still shows at checkout (it is WooCommerce's, not the prototype's form). Say if you want it hidden until coupons are decided.
+- **Not checked:** each changed page opening in the block editor (0 invalid blocks); the checkout in classic (shortcode) mode.
+
 Later:
 - [ ] Coupons (Phase 8, with the admin screens)
 - [ ] GST invoice PDFs (before go-live, once the tax details are known)

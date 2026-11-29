@@ -35,3 +35,118 @@
 		margin-bottom: 18px;
 	}
 }
+
+/* ---------- 2. Checkout: delivery form on paper, order summary as the green panel ---------- */
+/* Looks only: WooCommerce still does the booking and the payment. */
+.wp-block-woocommerce-checkout {
+	--pz-paper: #faf3e1;
+	--pz-wine: #491313;
+	--pz-green: #263d2a;
+	--pz-gold: #ffe8b7;
+}
+
+.wp-block-woocommerce-checkout .wc-block-checkout__main {
+	padding-top: 0;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step {
+	padding-top: 22px;
+	border-top: 1px solid #cdbda4;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-step__title {
+	font-family: var(--wp--preset--font-family--display, Georgia, serif);
+	font-size: clamp(1.5rem, 2.4vw, 2rem);
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	color: var(--pz-wine);
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-text-input input,
+.wp-block-woocommerce-checkout .wc-block-components-combobox .components-combobox-control__input,
+.wp-block-woocommerce-checkout .wc-blocks-components-select__select,
+.wp-block-woocommerce-checkout .wc-block-components-textarea {
+	background: #fffcf5;
+	border: 1px solid #b6a68e;
+	border-radius: 5px;
+	color: #382b21;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-radio-control__option,
+.wp-block-woocommerce-checkout .wc-block-components-radio-control-accordion-option {
+	background: #fffcf5;
+	border-color: #d6c4a4;
+	border-radius: 8px;
+}
+
+/* The order summary: the prototype's green "order note" panel. */
+.wp-block-woocommerce-checkout .wc-block-checkout__sidebar {
+	align-self: start;
+}
+
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block {
+	padding: clamp(18px, 2.2vw, 30px);
+	background: var(--pz-green);
+	border: 0;
+	border-radius: 12px;
+	color: #fff6e3;
+}
+
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block :is(
+	.wc-block-components-order-summary__button-text,
+	.wc-block-components-product-name,
+	.wc-block-components-product-metadata,
+	.wc-block-components-product-metadata__description,
+	.wc-block-components-order-summary-item__total-price,
+	.wc-block-components-totals-item__label,
+	.wc-block-components-totals-item__value,
+	.wc-block-components-formatted-money-amount,
+	.wc-block-components-panel__button,
+	.wc-block-components-totals-coupon__button,
+	.wc-block-components-product-price
+) {
+	color: inherit;
+}
+
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block :is(
+	.wc-block-components-checkout-order-summary__title-text,
+	.wc-block-components-title
+) {
+	font-family: var(--wp--preset--font-family--display, Georgia, serif);
+	font-size: 1.6rem;
+	color: var(--pz-gold);
+}
+
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block :is(
+	.wc-block-components-totals-wrapper,
+	.wc-block-components-order-summary
+) {
+	border-color: #839078;
+}
+
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-footer-item {
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+
+.wp-block-woocommerce-checkout .wp-block-woocommerce-checkout-order-summary-block svg {
+	fill: currentColor;
+}
+
+/* Place order: wine on the paper side. */
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button {
+	background: var(--pz-wine);
+	color: #fff7e7;
+	border-radius: 999px;
+	min-height: 48px;
+	font-weight: 650;
+}
+
+.wp-block-woocommerce-checkout .wc-block-components-checkout-place-order-button:hover {
+	background: #5d1a1a;
+}

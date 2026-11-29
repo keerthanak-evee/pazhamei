@@ -51,7 +51,7 @@ final class DashboardViewTest extends TestCase {
 
 		$this->assertSame( '2026-11-27', array_key_first( $days ), 'Starts today' );
 		$this->assertSame( 'off', $days['2026-11-29']['kind'] );
-		$this->assertSame( 'Sunday · no delivery', $days['2026-11-29']['label'] );
+		$this->assertSame( 'Kitchen closed', $days['2026-11-29']['label'] );
 		$this->assertSame( 'scheduled', $days['2026-11-30']['kind'] );
 		$this->assertTrue( $days['2026-11-30']['canSkip'] );
 		$this->assertFalse( $days['2026-11-30']['canUndo'] );
