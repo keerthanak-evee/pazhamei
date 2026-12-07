@@ -180,6 +180,9 @@ Step 10, Razorpay KYC readiness (7 Dec 2026, list):
 - Terms, Privacy, Refund, Delivery: DRAFT banner on each; legal entity and registered address; contact email and phone; "last updated" dates; GST wording; liability (lawyer); the Terms still ask for "the longest pause allowed" (rule 7: no limit); Privacy names **Hostinger** as the website host (now WordPress.com / Automattic) and needs the email service, retention periods, reply time and a grievance officer; Refund needs the cancellation fee (if any), refund days, contact; Delivery needs areas, the delivery window, the wrong-address rule and delivery charges.
 - Settings: `delivery_pincodes` empty (any pincode accepted).
 - Site must be Public for the reviewers; a production customer account for them (OWNER sets its password).
+- Decisions (owner, 8 Dec): fix policy text that contradicts the rules; keep the refund cancellation fee as [EDIT] for the owner; **don't deploy policy text until the owner has reviewed it**; production stays Private until just before KYC.
+- [x] Terms: the pause-limit [EDIT] is replaced by "There is no limit on how long you can pause. A pause without an end date lasts until you resume it; we never restart your lunches for you." (rule 7). Privacy: website host is "WordPress.com (Automattic)". Refreshed on the local site only (`wp pz install-pages`; both pages were unedited starter content).
+- Policy text reaches a server only when `wp pz install-pages` runs there (no deploy runs it). [ ] OWNER: review `/terms/` and `/privacy-policy/` locally; then run `install-pages` on staging and production.
 
 Steps still pending (owner, 29 Nov 2026: tonight only step 8):
 - [ ] Step 4: scheduled jobs (measure WordPress.com's cron interval; external pinger if needed; jobs in IST; last run on Settings)

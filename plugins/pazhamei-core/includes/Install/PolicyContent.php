@@ -79,7 +79,7 @@ final class PolicyContent {
 						'You can change a day’s lunch (skip it, or start a pause from it) until 8 pm IST on the day before. After that, that day is locked.',
 						'A skipped lunch moves to the end of your plan. You can undo a skip until the same cutoff.',
 						'You can pause from any day that is not locked, until a date you choose or until you resume. Paused lunches move to the end of your plan.',
-						'[EDIT: the longest pause allowed, e.g. 30 days, and what happens after it.]',
+						'There is no limit on how long you can pause. A pause without an end date lasts until you resume it; we never restart your lunches for you.',
 					)
 				),
 				B::heading( 'Renewals' ),
@@ -126,7 +126,7 @@ final class PolicyContent {
 					)
 				),
 				B::heading( 'Who we share it with' ),
-				B::paragraph( 'Only the services we need to run Pazhamei: Razorpay (payments), our website host [EDIT: Hostinger], our email delivery service [EDIT], and our delivery staff or partners [EDIT]. We do not sell your data.' ),
+				B::paragraph( 'Only the services we need to run Pazhamei: Razorpay (payments), our website host WordPress.com (Automattic), our email delivery service [EDIT], and our delivery staff or partners [EDIT]. We do not sell your data.' ),
 				B::heading( 'How long we keep it' ),
 				B::paragraph( '[EDIT: e.g. enquiries for 12 months; account and order records for as long as your account is open, and order records for 8 years for tax law.]' ),
 				B::heading( 'Your rights' ),
