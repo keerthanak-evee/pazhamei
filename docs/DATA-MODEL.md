@@ -22,14 +22,14 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 | `wp_pz_email_log` | One row per email sent, UNIQUE per event, customer and reference, so reruns and repeated events never send twice (Phase 6) | exists (0.5.0) | `SentLogRepository` |
 | `wp_pz_customer_allergens` | A customer's allergens, with severity (`mild`, `moderate`, `severe`), edited on /account/profile | exists (0.3.0), used from Phase 4 | `CatalogSchema`, `AllergenRepository` |
 | `wp_pz_allergens` | Allergen list; the installer seeds 10 starter allergens (0.4.0) | exists (0.3.0), used from Phase 4 | `CatalogSchema`, `AllergenRepository` |
-| `wp_pz_ingredients` | Ingredient list | exists (0.3.0), used from Phase 7 | `CatalogSchema` |
-| `wp_pz_ingredient_allergens` | Ingredient → allergen map | exists (0.3.0), used from Phase 7 | `CatalogSchema` |
-| `wp_pz_meal_ingredients` | Meal → ingredient, with grams | exists (0.3.0), used from Phase 7 | `CatalogSchema` |
-| `wp_pz_menu_templates` | Weekly fixed menu: weekday × meal type → meals | exists (0.3.0), used from Phase 8 | `CatalogSchema` |
-| `wp_pz_menus`, `wp_pz_menu_items` | Menu for a real date × meal type, draft or published. Read by /account/meals (Phase 4); entered in Phase 8 (local sample data: `wp pz seed --only=menus`) | exists (0.3.0) | `CatalogSchema`, `MenuRepository` |
-| `wp_pz_substitutions` | Requested meal swaps and their approval | exists (0.3.0), used from Phase 7 | `CatalogSchema` |
+| `wp_pz_ingredients` | Ingredient list. **Not needed (owner decision, Phase 7):** kept empty, never read | exists (0.3.0), unused | `CatalogSchema` |
+| `wp_pz_ingredient_allergens` | Ingredient → allergen map. **Not needed (owner decision, Phase 7):** a meal's "contains" tags are post meta now | exists (0.3.0), unused | `CatalogSchema` |
+| `wp_pz_meal_ingredients` | Meal → ingredient, with grams. **Not needed (owner decision, Phase 7).** Older local sample rows may remain; nothing reads them | exists (0.3.0), unused | `CatalogSchema` |
+| `wp_pz_menu_templates` | Weekly template: one meal per cell, rotation week × weekday × meal type × plate slot (0.7.0) | exists (0.3.0), reshaped and used 0.7.0 | `CatalogSchema`, `MenuRepository` |
+| `wp_pz_menus`, `wp_pz_menu_items` | Menu for a real date × meal type, draft or published, one item per plate slot (`slot`, 0.7.0). Customers see published menus only (/account/meals, /plans). Entered in Pazhamei → Menus (Phase 8a; local sample data: `wp pz seed --only=menus`) | exists (0.3.0), slot 0.7.0 | `CatalogSchema`, `MenuRepository` |
+| `wp_pz_substitutions` | Requested meal swaps and their approval. **Not needed (owner decision, Phase 7):** the owner swaps meals directly (Replace a meal) | exists (0.3.0), unused | `CatalogSchema` |
 | `wp_pz_enquiries` | Storefront enquiries | exists (0.2.0) | `EnquiryRepository` |
-| `wp_pz_support_tickets`, `wp_pz_support_messages` | Customer support threads (raised on /account/support; admin replies in Phase 8) | exists (0.4.1) | `SupportRepository` |
+| `wp_pz_support_tickets`, `wp_pz_support_messages` | Customer support threads (raised on /account/support; the owner replies in Pazhamei → Support, Phase 8a) | exists (0.4.1) | `SupportRepository`, `SupportDbStore` |
 
 ## wp_pz_subscriptions (packs)
 
@@ -135,7 +135,7 @@ Indexes: `KEY entity (entity_type, entity_id)`, `KEY created_at`.
 
 
 
-## Catalogue tables (created in 0.3.0, used later)
+## Catalogue tables (created in 0.3.0; menus reshaped in 0.7.0)
 
 ```
 wp_pz_allergens (id, name UNIQUE, created_at)
@@ -143,15 +143,20 @@ wp_pz_customer_allergens (id, customer_id, allergen_id, severity, created_at, UN
 wp_pz_ingredients (id, name UNIQUE, unit, created_at)
 wp_pz_ingredient_allergens (id, ingredient_id, allergen_id, UNIQUE (ingredient_id, allergen_id))
 wp_pz_meal_ingredients (id, meal_id, ingredient_id, grams, UNIQUE (meal_id, ingredient_id))
-wp_pz_menu_templates (id, weekday 1-6, meal_type, meal_id, sort_order, UNIQUE (weekday, meal_type, meal_id))
+wp_pz_menu_templates (id, rotation_week 1-4, weekday 1-6, meal_type, slot, meal_id, sort_order,
+    UNIQUE cell (rotation_week, weekday, meal_type, slot))          -- 0.7.0; old key weekday_type_meal dropped
 wp_pz_menus (id, menu_date, meal_type, status draft|published, version, published_by, published_at,
     created_at, updated_at, UNIQUE (menu_date, meal_type))
-wp_pz_menu_items (id, menu_id, meal_id, sort_order, UNIQUE (menu_id, meal_id))
+wp_pz_menu_items (id, menu_id, meal_id, slot, sort_order, UNIQUE (menu_id, meal_id))   -- slot 0.7.0
 wp_pz_substitutions (id, menu_id, original_meal_id, replacement_meal_id, reason, status pending|approved|rejected,
     requested_by, decided_by, decided_at, created_at)
 ```
 
-`meal_id` columns hold `pz_meal` post IDs. The `pz_meal` post type exists from Phase 4 (`Admin\MealPostType`, administrators only, not public): title, excerpt, featured image, and meta `_pz_kcal` and `_pz_protein_g`. A meal's allergens come from its ingredients (`wp_pz_meal_ingredients` → `wp_pz_ingredient_allergens`). Local sample meals carry `_pz_sample`.
+Not needed (owner decision, Phase 7): `wp_pz_ingredients`, `wp_pz_ingredient_allergens`, `wp_pz_meal_ingredients` and `wp_pz_substitutions`. They stay (no destructive drop) but nothing writes or reads them.
+
+Plate slots (`slot`): `grain`, `protein`, `gravy`, `vegetables`, `finish` (`Domain\MealSlots`). Menu status: `draft` or `published` (`Domain\MenuBoard`). Every menu and template change is logged in `wp_pz_change_log` (entity `menu` or `menu_template`; actions `menu_drafted`, `menu_created`, `menu_edited`, `menu_published`, `menu_unpublished`, `meal_swapped`, `template_saved`, `template_copied`).
+
+`meal_id` columns hold `pz_meal` post IDs. The `pz_meal` post type (`Admin\MealPostType`, administrators only, not public): title, excerpt (short description), featured image (photo), and meta `_pz_slot`, `_pz_meal_types` (array of VEG/NONVEG/MIXED), `_pz_kcal`, `_pz_protein_g`, `_pz_carbs_g`, `_pz_fat_g`, `_pz_fibre_g` (all optional), `_pz_contains` (array of `wp_pz_allergens` IDs, customer information only) and `_pz_unavailable` (0/1). Local sample meals carry `_pz_sample` (`dish-<key>`).
 
 ## wp_pz_enquiries (exists, Phase 1)
 
@@ -182,18 +187,19 @@ Not stored: the visitor's IP address. The rate limit (5 per 15 minutes) keeps on
 
 ## Not tables
 
-- **Meals** are a custom post type, `pz_meal` (planned), so photos and descriptions use the media library and editor. Meta: kcal, protein, carbs, fat, fibre, suitable meal types, "unavailable" flag.
+- **Meals** are a custom post type, `pz_meal` (Phase 4, details in Phase 8a), so photos and descriptions use the media library. Meta: see the catalogue tables above.
+- **Support replies** are rows in `wp_pz_support_messages` with `author_role` = `staff` (the customer's own are `customer`).
 
 ## Options
 
 | Option | Holds |
 |---|---|
-| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (empty list). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
+| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (empty list), `store_open` (false), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
 | `pz_version` | Plugin version last installed; the installer upgrades when `PZ_VERSION` is newer |
 | `pz_nav_menus` | Portal → `wp_navigation` post ID for the four header menus |
 | `_transient_pz_rl_enquiry_<hash>` | Enquiry rate limit: recent attempt times for one hashed IP. Expires after 15 minutes (Phase 1) |
 | `pz_fake_now` | Fake IST time (`Y-m-d H:i:s`) set by `wp pz time` for testing. Used only when the environment type is `local` (a `PZ_FAKE_NOW` constant overrides it); ignored with a warning elsewhere (Phase 3) |
-| `pz_jobs_scheduled` | Signature (plugin version and job times) of the daily jobs last scheduled in Action Scheduler; a change reschedules them (Phase 3) |
+| `pz_jobs_scheduled` | Signature of the jobs last scheduled in Action Scheduler: plugin version, schedule kind (`cron`, Phase 2), the daily IST times and the weekly Saturday 10:00 drafts job (0.7.0). A change reschedules them |
 
 ## Post meta
 

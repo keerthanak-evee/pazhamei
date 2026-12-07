@@ -488,36 +488,40 @@ WhatsApp messages come later through a WhatsApp Business API provider; the same 
 
 ## Phase 7 — Kitchen portal (your Phase 5)
 
-The kitchen sees only frozen daily orders after the 20:00 lock (plus a live preview of tomorrow before it), so skipped, paused, completed and not-yet-started packs are excluded by design, not by filters.
+**Simplified (owner decision, Phases 7 and 8a, 8 Dec 2026).** The kitchen does not need "what to cook", production quantities, ingredient totals or allergen-vs-menu conflicts. It needs only the Veg / Non-Veg / Mixed counts and the list of lunches whose customer has allergies or special instructions. Allergy handling is done by the kitchen staff themselves; the system only shows what customers entered in their profile. Kitchen staff use the `/kitchen` pages, never wp-admin. Built in Phases 7 and 8a (local only).
 
-### Page 1 — Dashboard (`/kitchen`)
+The kitchen sees frozen daily orders after the 20:00 lock (plus a provisional count before it), so skipped, paused, completed and not-yet-started packs are excluded by design, not by filters.
+
+### Page 1 — Dashboard (`/kitchen`, block `pz/kitchen-counts`)
 
 | Figure | Source and rule |
 | --- | --- |
-| Today's confirmed orders | `wp_pz_daily_orders` for today |
-| Tomorrow's confirmed orders | Before 20:00: preview count from `scheduled` rows (marked "provisional"); after 20:00: locked daily orders |
-| Veg / Non-Veg / Mixed totals | Same rows grouped by meal type |
-| Meal-wise production quantities | Order count per meal type × that day's published menu items; ingredient totals in kg from `wp_pz_meal_ingredients` |
-| Skipped, paused excluded | Those days never become daily orders; shown as small "excluded" counts for reference |
-| Expired / completed excluded | Packs with no meals left have no rows |
-| Renewals included only when eligible | A queued pack has rows only from its own start date |
-| Allergen alerts | Count of tomorrow's orders with a conflict (link to Page 2) |
-| Order status board | Today's orders by status with Packed / Out for delivery / Delivered / Failed buttons |
+| Today's counts | `wp_pz_daily_orders` for today (not cancelled) |
+| Tomorrow's counts | The next service day ("Tomorrow", or "Monday" on a Saturday). **Provisional** from `wp_pz_schedule` (scheduled and locked rows) until the 20:00 lock job has run for it, then **confirmed** from its daily orders |
+| Veg / Non-Veg / Mixed and the total | Same rows grouped by meal type, shown as big numbers |
+| Skipped, paused | Never become daily orders; shown small, for reference |
+| Allergy link | "N lunches with allergies or instructions →" for each day |
+| ~~Meal-wise production quantities, ingredient totals~~ | **Not needed (owner decision)** |
+| ~~Allergen alerts from menu conflicts~~ | **Not needed (owner decision)** |
+| ~~Order status board (Packed / Out for delivery / Delivered / Failed)~~ | **Left out for now (open decision).** The 23:30 auto-mark-delivered setting keeps the counts right |
 
-### Page 2 — Allergens & special instructions (`/kitchen/allergens`)
+### Page 2 — Allergies (`/kitchen/allergens`, block `pz/kitchen-allergies`)
 
-- **Customer alerts:** every order whose customer has allergens, with name, meal type and severity.
-- **Conflicts:** the customer's allergens matched against that day's menu ingredients for their meal type (through `wp_pz_ingredient_allergens`). A match shows in red with the ingredient that causes it.
-- **Special preparation instructions:** free-text instructions from the profile, frozen at the lock.
-- **Cross-contact indicator:** severe allergies are flagged "prepare and pack separately".
-- **Request substitution** button for a conflict, which goes to the admin for approval.
+- Every lunch for today or the next service day whose customer has allergies or special instructions.
+- Columns: customer name, area, meal type, allergies with severity, special instructions. Severe allergies are highlighted.
+- Sorted by meal type, then name. Printable (A4, only the list).
+- After the lock the list is the snapshot frozen in each daily order; before it, the customer's current profile.
+- ~~Conflicts against the day's menu ingredients, cross-contact indicator, "Request substitution"~~ **Not needed (owner decision).**
 
-### Added pages
+### Removed pages
 
-- **Production sheet** (`/kitchen/production`): printable A4 for the day: meals, portions, ingredient totals.
-- **Packing labels and delivery list** (`/kitchen/dispatch`): printable labels (name, area, meal type, allergen flag) and a list grouped by area for the delivery person.
+- ~~Production sheet (`/kitchen/production`)~~ and ~~Packing labels and delivery list (`/kitchen/dispatch`)~~: **not needed (owner decision).** The installer trashes the pages if untouched; their URLs redirect to `/kitchen/` (301). The Kitchen menu is Dashboard and Allergies.
 
-**Done when:** with seeded data, tomorrow's counts match a hand count of the schedule after skips, pauses and a renewal, and an allergen conflict is flagged correctly.
+### 20:05 kitchen summary email
+
+Matches the dashboard: tomorrow's counts by meal type and the total, then the allergy list (allergies with severity and special instructions), with a link to `/kitchen/allergens/?day=next`.
+
+**Done when:** with seeded data, tomorrow's counts match a hand count of the schedule after skips, pauses and a renewal; the allergy list shows only customers with allergies or instructions, with their severity; kitchen staff can open both pages and customers cannot.
 
 ## Phase 8 — Admin portal (your Phase 6)
 
@@ -541,15 +545,22 @@ Agree these definitions before Claude builds the queries:
 
 Add a date range filter and a CSV download on every card.
 
-### Page 2 — Menu & meal management (`/manage/menu`, `/manage/meals`)
+### Page 2 — Menu & meal management (wp-admin for now; Phase 8a)
 
-- Meals: add and edit with photo (WordPress media library), description, nutrition values, suitable meal types, and an "unavailable" switch.
-- Ingredients and allergens: lists you manage, plus the ingredient → allergen map and meal → ingredient grams.
-- Weekly fixed menu: a Monday–Saturday × Veg / Non-Veg / Mixed grid of meals.
-- Dated menus: generated from the weekly grid as drafts, edited per date if needed, then published. Unpublished dates show "Menu coming soon" to customers.
-- Unavailable meals: switching a meal off lists every future date that uses it and asks for a substitute.
-- Substitutions: queue of kitchen requests with approve/reject.
-- Menu change history: every edit and publish from `wp_pz_change_log`.
+**Simplified (owner decision, Phases 7 and 8a).** Menus are for customers only: the Meals page and the Plans page show them. The menu admin stays simple and lives in wp-admin (only the administrator uses it).
+
+- **Meals** (`pz_meal`, Pazhamei → Meals): photo, short description, plate slot (grain, protein, gravy, vegetables, finish), suitable meal types, nutrition (kcal, protein, carbs, fat, fibre; all optional), "contains" allergen tags from the allergen list (customer information only), and an "Unavailable" switch.
+- **Weekly menu** (Pazhamei → Weekly menu): a grid of rotation week × Monday–Saturday × meal type × plate slot, one meal per cell; only meals suitable for that meal type and slot can be picked. "Copy week" helper.
+- **Rotation:** setting `menu_rotation_weeks` (1 to 4, default 1) with a rotation anchor date (`menu_rotation_anchor`).
+- **Dated menus** (Pazhamei → Menus): drafts for the next two weeks from the template, by a button and by the Saturday 10:00 IST job; existing menus are never overwritten. Edit any date, publish or unpublish a menu or a week. Customers see published menus only ("Menu coming soon" otherwise). Every change is in `wp_pz_change_log`, and the latest show on the Menus screen.
+- **Unavailable meals** (Pazhamei → Replace a meal): lists the future menus using a meal and swaps in another meal of the same slot and type, warning for published and locked dates.
+- ~~Ingredients and grams per meal, the ingredient → allergen map~~ **Not needed (owner decision).**
+- ~~Allergen conflict service~~ **Not needed (owner decision).**
+- ~~Substitutions queue~~ **Not needed (owner decision).**
+
+### Support replies (wp-admin for now; Phase 8a)
+
+Pazhamei → Support: ticket list filtered by status, ticket view with the thread, reply (and "Send and close"), status change (open / answered / closed). A reply fires the ticket-reply email (`pz_ticket_replied`, once) to that customer, and shows in their `/account/support`.
 
 ### Page 3 — Customer management (`/manage/customers`, `/manage/enquiries`)
 
@@ -613,7 +624,7 @@ Claude can start Phase 0 today; the items below are needed by the phase shown, a
 - [ ] Terms, privacy, refund and delivery policy texts, or approval to draft them (Phase 1)
 - [ ] Prices for each plan × meal type, and the trial price (Phase 4)
 - [ ] Delivery pincodes or areas (Phase 4)
-- [ ] Meals, ingredients, allergens and the first weekly menu (Phase 7–8)
+- [ ] Meals (with plate slot, nutrition and "contains" tags) and the first weekly menu (Phases 7–8a; ingredients not needed)
 - [ ] Business documents for Razorpay KYC, and an email domain (Phase 2)
 
 ### Decisions

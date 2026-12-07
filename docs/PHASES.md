@@ -578,6 +578,41 @@ Decisions (owner, Phase 7/8a kickoff, 8 Dec 2026):
 6. Delivery status buttons (Packed / Out for delivery / Delivered / Failed) are left out for now (open decision, below). The 23:30 auto-mark-delivered setting keeps the counts right without them.
 7. The file plan was approved ("OK"), with this left out of the prototype's Kitchen screens: meal-wise production quantities, the allergen "safety lock" with QC unlock, the Pending / Cooking / Packed figure and dispatch time, and the packing queue with Packed buttons.
 
+Built (plugin 0.7.0, theme 0.8.0; local only, not deployed):
+- [x] **Schema 0.7.0:** `wp_pz_menu_templates` holds one meal per cell (`rotation_week`, `weekday`, `meal_type`, `slot`; UNIQUE `cell`; the old key is dropped by the installer); `wp_pz_menu_items.slot`. Settings `menu_rotation_weeks` (1–4, default 1) and `menu_rotation_anchor`. `docs/DATA-MODEL.md` updated.
+- [x] **Rules (plain PHP, tested):** `MealSlots`, `MenuRotation`, `MenuDrafts` (template → drafts, never overwrites, skips Sundays and Unavailable meals), `MenuBoard` (customers see published only, plate order), `MealSwap` (same slot, suitable types, warnings for published and locked), `KitchenCounts` (confirmed from daily orders after the lock job, provisional from the schedule before it), `AllergyList` (only allergies or instructions, severity, severe flag, sorted), `MenuSample`, `PlanCardMode`.
+- [x] **Services:** `MenuService` (drafts, template week and copy, edit a day, publish/unpublish, swap; every change in `change_log`), `MealCatalog`, `MenuDisplay`, `KitchenService`, `SupportService` (+ `SupportStore`/`SupportDbStore`).
+- [x] **wp-admin (administrator only):** Meals with a "Meal details" box (slot, suitable types, nutrition, contains, Unavailable) and list columns; **Menus** (this week + 3, Generate drafts, edit a day, publish/unpublish a menu or week, latest changes); **Weekly menu** (template grid, Copy week); **Replace a meal**; **Support** (status filter, thread, reply, reply and close, status; open count in the menu); Settings: menu rotation.
+- [x] **Saturday 10:00 IST job** `pz_menu_drafts_job` (cron `30 4 * * 6`): drafts for the next two weeks. Listed in Settings and `wp pz jobs`.
+- [x] **Customer:** `pz/menu-week` shows Grain / Protein / Gravy / Vegetables / Finish columns, the day's nutrition and "contains" tags, the rotation week in the week switch; `pz/menu-sample` (new) puts the real published week in the Plans page tabs (same design, no prices; "Menu coming soon" when empty).
+- [x] **Kitchen portal:** `/kitchen` (`pz/kitchen-counts`: today and the next service day, big Veg / Non-Veg / Mixed and total, Provisional / Confirmed, skipped and paused small, link to the allergy list) and `/kitchen/allergens` (`pz/kitchen-allergies`: Today / Tomorrow, customer, area, meal type, allergies with severity, instructions; severe highlighted; Print with an A4 print layout; cards on phones). Theme patterns `kitchen-dashboard` and `kitchen-allergens` (landing template, dark kitchen band). Production sheet and Dispatch pages trashed (untouched) and redirected to `/kitchen/` (301); the Kitchen menu is Dashboard and Allergies (installer migration).
+- [x] **20:05 kitchen summary** uses `KitchenService`: all three counts and the total (provisional noted), the allergy list with severity and instructions, link to `/kitchen/allergens/?day=next`.
+- [x] **Sample data:** `wp pz seed --only=menus` makes 31 South Indian dishes (slots, types, nutrition, contains), template week 1 (90 cells), and publishes this week and next week; the pre-8a sample meals are trashed.
+- [x] **Tests:** 462 (56 new): `MenuRotationTest`, `MenuDraftsTest`, `MenuPublishTest`, `MealSwapTest`, `KitchenCountsTest`, `AllergyListTest`, `KitchenAccessTest`, `SupportReplyTest`, `PlansNoPriceTest`, plus Scheduler (weekly job), MenuWeek and kitchen summary updates.
+- [x] **Browser checks** (headless Chrome, 56/56; screenshots in `design/compare/phase-7-8a/`): as admin, created a meal with its details, put it in the weekly template (only offered for Veg/Mixed), edited next Monday's Veg menu, unpublished and published next week (18 menus), the swap page lists its menus with warnings, replied to a ticket; as the customer at 1440 and 375, the Meals page shows the slot table with the new meal, nutrition and contains, and the reply on Support; as a visitor, Plans shows three real menu tables, tabs work, no ₹ anywhere; as `test_kitchen` at 1440 and 375, counts (today confirmed 3, tomorrow provisional 4), the allergy list (2 severe, highlighted), the print layout (only the list; PDF saved), the menu is Dashboard and Allergies, `/kitchen/production` redirects; a customer opening `/kitchen` is sent to their dashboard; 0 invalid blocks in the editor on Plans, Kitchen, Allergies and Meals; nothing scrolls sideways at 375 px; no console errors. Mailpit got one "Re: Delivery" email per reply (rewritten to the admin address by the local guard). The test meal was deleted and the sample menus re-seeded afterwards; the test tickets (#4–#7, "Browser check") stay in the local database.
+
+Assumptions (change any by telling me):
+- "Tomorrow" on the kitchen pages is the **next service day** (on a Saturday it shows Monday, labelled "Monday"). The 20:05 email stays "tomorrow" (the calendar day after the lock), like the lock job.
+- A date counts as **confirmed** when its cutoff has passed and no schedule row is still `scheduled` (the lock job has run); between 20:00 and the job's run it stays provisional.
+- Area = the delivery address's second line and pincode (frozen in the daily order after the lock).
+- The kitchen sees the customer's name from the delivery (billing) address, which is what the rider uses.
+- Generate drafts covers **next Monday and the week after** (2 weeks), never this week, and never overwrites an existing menu. Holidays get no draft.
+- A meal is in exactly one plate slot; a menu holds at most one meal per slot. Old menu items without a slot still show (at the end).
+- Editing a published menu keeps it published (customers see the change at once); editing a locked day only changes what customers read, with a warning.
+- An empty menu can't be published. Unavailable meals stay on existing menus until swapped (the swap page links from the meal).
+- The Plans page shows this week's published menu, or next week's if this week has none.
+- Menu admin and support replies are wp-admin screens for now (owner = administrator); the `/manage` portal (Phase 8b) can reuse the same services.
+- The `Meals` admin page under `/manage/meals` and `/manage/menu` (placeholders) are left for Phase 8b.
+- Unused tables (ingredients, ingredient allergens, meal ingredients, substitutions) are kept, not dropped.
+- Local data quirk: user `lakshmi.r` (#13) has the name "Anjali Srinivasan" in their profile and billing, so the allergy list shows that name twice. It's test data from an earlier phase, not a bug.
+
+Left out of the prototype's Kitchen screens (owner decision): meal-wise production quantities (with kg/litres), the allergen "Safety Lock" and "Verify separate prep & unlock", the "Pending / Cooking / Packed" figure and target dispatch time, the customer-wise packing and fulfilment queue with Packed / Ready buttons, and order IDs. Kept: the Today / Tomorrow view, the count cards and the allergy list (as a plain, printable list).
+
+Later / open decisions:
+- [ ] **Open:** delivery status buttons on the kitchen portal (Packed / Out for delivery / Delivered / Failed). Left out for now; the 23:30 auto-mark-delivered setting keeps the counts right without them.
+- [ ] Menu snapshot on daily orders (`menu_id`), if the kitchen or the history should show what was served.
+- [ ] Phase 8b: the `/manage` portal pages (dashboard, customers, users) can reuse MenuService and SupportService.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):
@@ -586,7 +621,7 @@ Decision (Phase 0 review):
 - `pz_admin` staff accounts are created only after the custom `/manage` portal exists.
 
 Later:
-- [ ] Replace the "Sample menu" on `/plans` (pattern `page-plans-menu`) with the real weekly menu, `pz/menu-week` (owner, design update).
+- [x] Replace the "Sample menu" on `/plans` with the real weekly menu: done in Phase 8a with `pz/menu-sample` (same table design, published menus only, no prices).
 
 ## Phase 9: QA, security, performance
 ## Phase 10: Go-live
