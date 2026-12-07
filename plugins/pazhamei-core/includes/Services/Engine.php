@@ -277,6 +277,11 @@ final class Engine {
 		return new PackStatusJob( $this );
 	}
 
+	/** Kitchen counts and allergy list (Phase 7). */
+	public function kitchen(): KitchenService {
+		return new KitchenService( $this );
+	}
+
 	/**
 	 * JSON for the change log.
 	 *

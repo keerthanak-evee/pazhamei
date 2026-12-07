@@ -15,6 +15,7 @@ namespace Pazhamei\Install;
 use Pazhamei\Clock;
 use Pazhamei\Cron\Scheduler;
 use Pazhamei\Repositories\AllergenRepository;
+use Pazhamei\Repositories\Db;
 use Pazhamei\Repositories\EnquiryRepository;
 use Pazhamei\Repositories\SchemaRepository;
 use Pazhamei\Repositories\Stores;
@@ -92,6 +93,10 @@ final class Installer {
 	 */
 	private static function install_tables(): void {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		// 0.7.0: the weekly template holds one meal per cell (rotation week × weekday × meal type × slot).
+		// The old key (weekday, meal type, meal) is dropped first; the table was never used before 0.7.0.
+		SchemaRepository::drop_index_if_exists( Db::table( 'menu_templates' ), 'weekday_type_meal' );
 
 		dbDelta( EnquiryRepository::schema() );
 		dbDelta( Stores::schemas() );

@@ -50,6 +50,8 @@ final class Settings {
 			'renewal_reminder_meals' => 2,   // Phase 6: "N meals left" renewal reminder is sent when a pack reaches this many meals left.
 			'paused_first_days'   => 14,      // Phase 6: first "paused a while" reminder after this many days paused.
 			'paused_repeat_days'  => 30,      // Phase 6: then again every this many days.
+			'menu_rotation_weeks' => 1,       // Phase 8a: template weeks in the menu rotation, 1 to 4 (Domain\MenuRotation).
+			'menu_rotation_anchor' => '2026-11-30', // Phase 8a: a day in rotation week 1 (a Monday is clearest).
 		);
 	}
 

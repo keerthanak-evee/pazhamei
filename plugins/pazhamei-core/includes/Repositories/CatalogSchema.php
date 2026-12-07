@@ -85,12 +85,14 @@ final class CatalogSchema {
 ) {$o};",
 			"CREATE TABLE {$t['menu_templates']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  rotation_week tinyint(1) unsigned NOT NULL DEFAULT 1,
   weekday tinyint(1) unsigned NOT NULL,
   meal_type varchar(10) NOT NULL,
+  slot varchar(12) NOT NULL DEFAULT '',
   meal_id bigint(20) unsigned NOT NULL,
   sort_order smallint(5) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
-  UNIQUE KEY weekday_type_meal (weekday,meal_type,meal_id)
+  UNIQUE KEY cell (rotation_week,weekday,meal_type,slot)
 ) {$o};",
 			"CREATE TABLE {$t['menus']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -109,6 +111,7 @@ final class CatalogSchema {
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   menu_id bigint(20) unsigned NOT NULL,
   meal_id bigint(20) unsigned NOT NULL,
+  slot varchar(12) NOT NULL DEFAULT '',
   sort_order smallint(5) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY  (id),
   UNIQUE KEY menu_meal (menu_id,meal_id)

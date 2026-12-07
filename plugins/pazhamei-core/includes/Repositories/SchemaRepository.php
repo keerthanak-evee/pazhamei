@@ -46,6 +46,30 @@ final class SchemaRepository {
 	}
 
 	/**
+	 * Drop an index if the table has it (dbDelta adds indexes but never removes
+	 * or replaces them). Used when a unique key changes shape.
+	 *
+	 * @param string $table Full table name.
+	 * @param string $index Index name.
+	 * @return bool True if it was dropped.
+	 */
+	public static function drop_index_if_exists( string $table, string $index ): bool {
+		$db     = Db::wpdb();
+		$exists = (int) Db::value(
+			$db->prepare(
+				'SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s AND INDEX_NAME = %s',
+				$table,
+				$index
+			)
+		);
+		if ( ! $exists ) {
+			return false;
+		}
+		Db::query( $db->prepare( 'ALTER TABLE %i DROP INDEX %i', $table, $index ) );
+		return true;
+	}
+
+	/**
 	 * Convert any wp_pz_* table that is not InnoDB.
 	 *
 	 * @return string[] Tables that were converted.
