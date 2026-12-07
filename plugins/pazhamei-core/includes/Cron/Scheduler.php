@@ -6,10 +6,16 @@
  *   pz_close_day_job    23:30 IST                       CloseDayJob
  *   pz_pack_status_job  00:10 IST                       PackStatusJob
  *
- * Each job's first run is the next time that IST clock time comes round,
- * converted to a UTC timestamp, then repeats every 24 hours (IST has no
- * daylight saving, so it never drifts). On production a real server cron
- * triggers Action Scheduler every 5 minutes (Phase 2).
+ * Each job is an Action Scheduler *cron* action: "every day at 14:30 UTC"
+ * for 20:00 IST. After a run, the next one is the next 14:30 UTC, however
+ * late this run was. (Phase 2 found that AS's 24-hour *interval* schedule
+ * counts from the moment a job actually ran, so every late tick was added on:
+ * the 20:00 lock had drifted to 20:25 in a week.) Action Scheduler reads
+ * cron lines in UTC, so the IST time is converted with the site timezone's
+ * offset; IST has no daylight saving, so that offset never changes.
+ *
+ * WordPress.com runs WP-Cron every 2.5 to 10 minutes; an external pinger
+ * (cron-job.org) calls wp-cron.php every 5 minutes as well (Phase 2).
  *
  * Scheduling uses the real time, never the PZ_FAKE_NOW test clock; the jobs
  * themselves read Clock::now() when they run.
@@ -41,6 +47,9 @@ final class Scheduler {
 
 	/** Option remembering what was scheduled, so we only re-check when it changes. */
 	public const SIGNATURE_OPTION = 'pz_jobs_scheduled';
+
+	/** Part of the signature: changing it reschedules every job on every site. */
+	private const SCHEDULE_KIND = 'cron';
 
 	public const LOCK_HOOK   = 'pz_lock_job';
 	public const CLOSE_HOOK  = 'pz_close_day_job';
@@ -92,12 +101,20 @@ final class Scheduler {
 		if ( ! function_exists( 'as_has_scheduled_action' ) ) {
 			return;
 		}
-		$signature = PZ_VERSION . '|' . implode( ',', self::jobs() );
+		$signature = self::signature();
 		if ( get_option( self::SIGNATURE_OPTION ) === $signature && as_has_scheduled_action( self::LOCK_HOOK, array(), self::GROUP ) ) {
 			return;
 		}
 		self::schedule_all( true );
 		update_option( self::SIGNATURE_OPTION, $signature, false );
+	}
+
+	/**
+	 * What is scheduled: plugin version, schedule kind and job times.
+	 * When it changes, maybe_schedule() recreates the jobs.
+	 */
+	public static function signature(): string {
+		return PZ_VERSION . '|' . self::SCHEDULE_KIND . '|' . implode( ',', self::jobs() );
 	}
 
 	/**
@@ -114,7 +131,13 @@ final class Scheduler {
 			} elseif ( as_has_scheduled_action( $hook, array(), self::GROUP ) ) {
 				continue;
 			}
-			as_schedule_recurring_action( self::first_run( $time, $now, wp_timezone() ), DAY_IN_SECONDS, $hook, array(), self::GROUP );
+			as_schedule_cron_action(
+				self::first_run( $time, $now, wp_timezone() ),
+				self::cron_expression( $time, $now, wp_timezone() ),
+				$hook,
+				array(),
+				self::GROUP
+			);
 		}
 	}
 
@@ -129,6 +152,20 @@ final class Scheduler {
 			as_unschedule_all_actions( $hook, array(), self::GROUP );
 		}
 		delete_option( self::SIGNATURE_OPTION );
+	}
+
+	/**
+	 * Daily cron line, in UTC, for a clock time in the site timezone.
+	 * '20:00' in Asia/Kolkata (UTC+5:30) gives '30 14 * * *'.
+	 *
+	 * @param string            $time     'HH:MM' in $timezone.
+	 * @param DateTimeImmutable $now      Current time (sets which offset applies).
+	 * @param DateTimeZone      $timezone Site timezone (Asia/Kolkata).
+	 * @throws InvalidArgumentException For a bad time.
+	 */
+	public static function cron_expression( string $time, DateTimeImmutable $now, DateTimeZone $timezone ): string {
+		$utc = ( new DateTimeImmutable( '@' . self::first_run( $time, $now, $timezone ) ) )->setTimezone( new DateTimeZone( 'UTC' ) );
+		return (int) $utc->format( 'i' ) . ' ' . (int) $utc->format( 'G' ) . ' * * *';
 	}
 
 	/**

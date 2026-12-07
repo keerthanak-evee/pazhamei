@@ -164,7 +164,7 @@ final class EngineCommands {
 		}
 		if ( ! empty( $assoc_args['reschedule'] ) ) {
 			Scheduler::schedule_all( true );
-			update_option( Scheduler::SIGNATURE_OPTION, PZ_VERSION . '|' . implode( ',', Scheduler::jobs() ), false );
+			update_option( Scheduler::SIGNATURE_OPTION, Scheduler::signature(), false );
 		} else {
 			Scheduler::schedule_all( false );
 		}
