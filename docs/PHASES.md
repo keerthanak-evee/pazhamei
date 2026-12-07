@@ -146,6 +146,30 @@ Resumed 7 Dec 2026 (prompt: deploy "Store open", re-check visibility, then steps
   - Cron: `wp-cron.php` is still reachable from outside while Private (an outside ping ran a due test action within 2 seconds; step 4), so an external pinger works in this mode.
   - Razorpay: reviewers can't see anything while the site is Private. Before applying for KYC (step 10) the site must be **Public** again (purchases stay closed by "Store open"); "Coming soon" would also hide the storefront.
 
+Step 4, scheduled jobs (7 Dec 2026, findings; CHECKPOINT):
+- WordPress.com runs WP-Cron itself (`DISABLE_WP_CRON` true; Action Scheduler logs "action started via WP Cron" for 354 runs in 7 days, none needing visits; the site was Private with no traffic).
+- Measured: 10 harmless probe actions (hook with no listener, group `pz-probe`, deleted afterwards) were picked up 0 to 255 s late; runner ticks were 2.5 to 10 minutes apart (17:04, 17:10, 17:12, 17:15, 17:25, 17:30 UTC). Over 7 days our own jobs ran 0 to 601 s late. **Not reliably 5 minutes or less.**
+- External ping works: two probes were run within 2 s of an outside request to `https://pazhamei.com/wp-cron.php` (200), also while the site is Private.
+- **Bug found: the daily jobs drift.** Action Scheduler's interval schedule sets the next run to "time it actually ran + 24 h" (`ActionFactory::repeat()` → `IntervalSchedule::calculate_next()`, AS 4.1.0), so each late tick is added on. Since 29 Nov the lock job moved from 20:00 to 20:25 IST and close-day from 23:30 to 00:04 IST (the next day). The Scheduler comment "it never drifts" is wrong. Proposed fix (awaiting OK): cron-style schedules (`as_schedule_cron_action`, the IST time converted to UTC minute and hour), a new scheduling signature so every site reschedules on deploy, and tests.
+- Jobs and last-run times: `wp pz jobs` lists all six; JobStatus records last runs for the Settings screen (to check in the browser).
+
+Step 5, caching and client IP (7 Dec 2026):
+- [x] Edge cache (checked on staging, the same edge; production is Private): any `wordpress_logged_in_*` cookie → `BYPASS`. Portals (`/account`, `/kitchen`, `/manage`) send `no-store, private`; checkout `no-cache, private` (BYPASS); our REST answers `no-store` (never HIT); `/sign-in/` and its endpoints get `no-cache, private` from WooCommerce (checked locally). Visitor storefront pages are cached 60 s (`/plans/` HIT), which is fine. No code change.
+- [x] Client IP: Atomic's `/scripts/env.php` (auto-prepended) sets `REMOTE_ADDR` from `X-Forwarded-For` when it is a single valid IP, and WordPress.com's edge replaces any `X-Forwarded-For` a visitor sends: two invalid enquiry posts to staging, one with a faked `X-Forwarded-For: 203.0.113.7`, were both counted by the rate limiter against the real IP and none against the fake one. `ClientIp` keeps reading `REMOTE_ADDR` only; its comment is updated.
+
+Step 6, email (7 Dec 2026, DNS found; OWNER pending):
+- pazhamei.com DNS (Hostinger nameservers) has **two SPF records** (`include:spf.titan.email` and `include:_spf.mail.hostinger.com`), which makes SPF fail everywhere, and MX records for both Hostinger Mail and Titan. No DKIM for WordPress.com (`wpcloud1/2._domainkey` missing). DMARC `p=none`. A placeholder-looking `wordpress-verification=123456` TXT.
+- The policies and footer use `care@pazhameifuelmeals.in`, a different domain from the site (pazhamei.com): the From address decision must settle this.
+
+Step 10, Razorpay KYC readiness (7 Dec 2026, list):
+- Products: "[EDIT] Placeholder prices" on all three; trial ₹0 (trial off).
+- Home: 2 testimonials with placeholder quote, name and area.
+- About Us: kitchen address, phone/WhatsApp, hours, email, delivery areas and pincodes, Google Maps link.
+- FAQ: DRAFT banner; delivery areas; allergen wording; refund answer; hours.
+- Terms, Privacy, Refund, Delivery: DRAFT banner on each; legal entity and registered address; contact email and phone; "last updated" dates; GST wording; liability (lawyer); the Terms still ask for "the longest pause allowed" (rule 7: no limit); Privacy names **Hostinger** as the website host (now WordPress.com / Automattic) and needs the email service, retention periods, reply time and a grievance officer; Refund needs the cancellation fee (if any), refund days, contact; Delivery needs areas, the delivery window, the wrong-address rule and delivery charges.
+- Settings: `delivery_pincodes` empty (any pincode accepted).
+- Site must be Public for the reviewers; a production customer account for them (OWNER sets its password).
+
 Steps still pending (owner, 29 Nov 2026: tonight only step 8):
 - [ ] Step 4: scheduled jobs (measure WordPress.com's cron interval; external pinger if needed; jobs in IST; last run on Settings)
 - [ ] Step 5: caching and client IP

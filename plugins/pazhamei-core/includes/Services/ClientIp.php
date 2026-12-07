@@ -2,9 +2,11 @@
 /**
  * ClientIp: the one place that works out the visitor's IP address.
  *
- * For now it reads REMOTE_ADDR only. Headers like X-Forwarded-For are easy to
- * fake, so they are ignored until Phase 2, when we know Hostinger's proxy
- * setup. Then the trusted proxy header is added here, and only here.
+ * It reads REMOTE_ADDR only, and that is the real visitor IP on WordPress.com:
+ * the platform's /scripts/env.php sets REMOTE_ADDR from X-Forwarded-For before
+ * WordPress loads, and WordPress.com's edge replaces any X-Forwarded-For a
+ * visitor sends (checked in Phase 2: a faked header was ignored). Never read
+ * X-Forwarded-For or similar headers ourselves; they are easy to fake.
  *
  * Raw IPs are never stored. Callers use hash(), a keyed (salted) SHA-256,
  * so a stored key can't be turned back into an IP.
