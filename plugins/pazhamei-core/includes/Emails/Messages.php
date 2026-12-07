@@ -92,7 +92,7 @@ final class Messages {
 			),
 			'ticket_reply'    => array(
 				'title'       => 'Pazhamei: support reply (to the customer)',
-				'description' => 'Sent when the kitchen answers a support ticket. (Replies are built in a later phase; the email is ready.)',
+				'description' => 'Sent when the owner answers a support ticket in Pazhamei → Support (once per reply).',
 				'subject'     => 'Re: {ticket_subject}',
 				'heading'     => 'The kitchen replied',
 				'to'          => 'customer',

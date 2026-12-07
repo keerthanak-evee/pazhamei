@@ -132,6 +132,72 @@
 	font-weight: 500;
 }
 
+/* ---- Phones: each lunch becomes a card with labels, so nothing hides off to the side. ---- */
+@media screen and (max-width: 640px) {
+	.pz-allergies__scroll {
+		overflow: visible;
+		border: 0;
+		background: none;
+	}
+
+	.pz-allergies__table {
+		min-width: 0;
+	}
+
+	.pz-allergies__table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+
+	.pz-allergies__table,
+	.pz-allergies__table tbody,
+	.pz-allergies__table tr,
+	.pz-allergies__table th,
+	.pz-allergies__table td {
+		display: block;
+	}
+
+	.pz-allergies__table tr {
+		margin-bottom: 12px;
+		border: 1px solid var(--wp--preset--color--sandstone, #e2dad4);
+		border-radius: 12px;
+		background: #fff;
+		overflow: hidden;
+	}
+
+	.pz-allergies__table tbody th {
+		font-size: 1.05rem;
+	}
+
+	.pz-allergies__table td {
+		display: grid;
+		grid-template-columns: 7.5rem 1fr;
+		gap: 8px;
+		border-bottom: 0;
+		padding-top: 4px;
+	}
+
+	.pz-allergies__table td::before {
+		content: attr(data-label);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--wp--preset--color--espresso-light, #4a3b32);
+	}
+
+	.pz-allergies__table tr.is-severe > th {
+		box-shadow: inset 4px 0 0 #b3261e;
+	}
+
+	.pz-allergies__table tr.is-severe > td {
+		box-shadow: inset 4px 0 0 #b3261e;
+	}
+}
+
 /* ---- Print: only the list, black on white, every row kept whole. ---- */
 @media print {
 	body * {

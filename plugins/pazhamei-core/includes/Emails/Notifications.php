@@ -202,7 +202,7 @@ final class Notifications {
 	}
 
 	/**
-	 * The kitchen answered a ticket. (Replies are built later; the hook is ready.)
+	 * The owner answered a ticket (Pazhamei → Support, Services\SupportService).
 	 *
 	 * @param int    $customer_id Customer.
 	 * @param int    $ticket_id   Ticket.

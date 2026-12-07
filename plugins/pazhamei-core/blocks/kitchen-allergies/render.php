@@ -105,9 +105,9 @@ $pz_tabs = array(
 									<span class="pz-allergies__flag"><?php esc_html_e( 'Severe', 'pazhamei-core' ); ?></span>
 								<?php endif; ?>
 							</th>
-							<td><?php echo esc_html( '' !== $pz_row['area'] ? $pz_row['area'] : '—' ); ?></td>
-							<td><?php echo esc_html( $pz_row['meal_type_label'] ); ?></td>
-							<td>
+							<td data-label="<?php esc_attr_e( 'Area', 'pazhamei-core' ); ?>"><?php echo esc_html( '' !== $pz_row['area'] ? $pz_row['area'] : '—' ); ?></td>
+							<td data-label="<?php esc_attr_e( 'Meal type', 'pazhamei-core' ); ?>"><?php echo esc_html( $pz_row['meal_type_label'] ); ?></td>
+							<td data-label="<?php esc_attr_e( 'Allergies', 'pazhamei-core' ); ?>">
 								<?php if ( $pz_row['allergens'] ) : ?>
 									<ul class="pz-allergies__list">
 										<?php foreach ( $pz_row['allergens'] as $pz_allergen ) : ?>
@@ -123,7 +123,7 @@ $pz_tabs = array(
 									—
 								<?php endif; ?>
 							</td>
-							<td><?php echo '' !== $pz_row['instructions'] ? nl2br( esc_html( $pz_row['instructions'] ) ) : '—'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped, then line breaks added. ?></td>
+							<td data-label="<?php esc_attr_e( 'Instructions', 'pazhamei-core' ); ?>"><?php echo '' !== $pz_row['instructions'] ? nl2br( esc_html( $pz_row['instructions'] ) ) : '—'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped, then line breaks added. ?></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>

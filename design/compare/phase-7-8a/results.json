@@ -1,0 +1,285 @@
+{
+  "results": [
+    {
+      "name": "Admin: Add meal screen has the Meal details box",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Admin: meal published with its details",
+      "ok": true,
+      "detail": "meal #239"
+    },
+    {
+      "name": "Template: the new Veg/Mixed finish is offered for Veg, not for Non-Veg",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Template: week 1 saved",
+      "ok": true,
+      "detail": "Week 1 saved (90 dishes). New drafts will use it; existing menus are unchanged."
+    },
+    {
+      "name": "Template: Monday Veg finish kept the new meal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Menus: Monday 14 Dec Veg saved with the new meal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Menus: next week unpublished",
+      "ok": true,
+      "detail": "18 menu(s) unpublished: customers see “Menu coming soon”."
+    },
+    {
+      "name": "Menus: next week published (18 menus)",
+      "ok": true,
+      "detail": "18 menu(s) published: customers can see them."
+    },
+    {
+      "name": "Menus: latest changes list shows publishing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Replace a meal: lists the menus that use it, published flagged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Settings: menu rotation and Saturday drafts job shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Support: open ticket listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Support: reply sent, ticket answered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@1440: Meals table has the slot columns",
+      "ok": true,
+      "detail": "DAY|GRAIN|PROTEIN|GRAVY|VEGETABLES|FINISH|NUTRITION|CONTAINS"
+    },
+    {
+      "name": "Customer@1440: next week's Veg Monday shows the new meal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@1440: nutrition and contains shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@1440: Meals page has no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@1440: sees the reply on Support",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@375: Meals table has the slot columns",
+      "ok": true,
+      "detail": "DAY|GRAIN|PROTEIN|GRAVY|VEGETABLES|FINISH|NUTRITION|CONTAINS"
+    },
+    {
+      "name": "Customer@375: next week's Veg Monday shows the new meal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@375: nutrition and contains shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@375: Meals page has no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer@375: sees the reply on Support",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Visitor@1440: Plans shows three menu tables with real dishes",
+      "ok": true,
+      "detail": "3 tables"
+    },
+    {
+      "name": "Visitor@1440: Plans has no price anywhere",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Visitor@1440: Plans tabs work",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Visitor@1440: Plans has no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Visitor@375: Plans shows three menu tables with real dishes",
+      "ok": true,
+      "detail": "3 tables"
+    },
+    {
+      "name": "Visitor@375: Plans has no price anywhere",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Visitor@375: Plans tabs work",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Visitor@375: Plans has no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@1440: today and tomorrow panels",
+      "ok": true,
+      "detail": "Today / Tomorrow"
+    },
+    {
+      "name": "Kitchen@1440: today confirmed, tomorrow provisional",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@1440: totals shown",
+      "ok": true,
+      "detail": "3,4"
+    },
+    {
+      "name": "Kitchen@1440: menu is Dashboard and Allergies",
+      "ok": true,
+      "detail": "Dashboard|Allergies"
+    },
+    {
+      "name": "Kitchen@1440: no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@1440: allergy list for tomorrow, severe highlighted",
+      "ok": true,
+      "detail": "2 rows"
+    },
+    {
+      "name": "Kitchen@1440: Print button shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@1440: allergy page no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen: print layout hides the site and keeps the list",
+      "ok": true,
+      "detail": "{\"header\":\"hidden\",\"bar\":\"none\",\"table\":\"visible\"}"
+    },
+    {
+      "name": "Kitchen@1440: /kitchen/production redirects to /kitchen/",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@375: today and tomorrow panels",
+      "ok": true,
+      "detail": "Today / Tomorrow"
+    },
+    {
+      "name": "Kitchen@375: today confirmed, tomorrow provisional",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@375: totals shown",
+      "ok": true,
+      "detail": "3,4"
+    },
+    {
+      "name": "Kitchen@375: menu is Dashboard and Allergies",
+      "ok": true,
+      "detail": "Dashboard|Allergies"
+    },
+    {
+      "name": "Kitchen@375: no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@375: allergy list for tomorrow, severe highlighted",
+      "ok": true,
+      "detail": "2 rows"
+    },
+    {
+      "name": "Kitchen@375: Print button shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@375: allergy page no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Kitchen@375: /kitchen/production redirects to /kitchen/",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Customer: /kitchen is refused",
+      "ok": true,
+      "detail": "http://pazhamei.local/account/dashboard/"
+    },
+    {
+      "name": "Editor: plans has 0 invalid blocks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Editor: kitchen has 0 invalid blocks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Editor: kitchen/allergens has 0 invalid blocks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Editor: account/meals has 0 invalid blocks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No page or console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}
