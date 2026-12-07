@@ -565,7 +565,19 @@ Not done here (later phases):
 - [ ] Support ticket replies from the admin (Phase 8) and the "ticket reply" email's trigger; the `pz_ticket_replied` hook is ready.
 - [ ] Real SMTP and the server cron for the scheduled emails (Phase 2, on hold). Locally, Mailpit catches everything.
 - [ ] Browser check of the emails in a real inbox on a phone (Phase 2, once SMTP is set up).
-## Phase 7: Kitchen portal
+## Phases 7 and 8a: Kitchen portal, menus and support replies (simplified)
+
+Prompt: `docs/prompts/phase-7-8a.md`. Local only; Phase 2 is paused and nothing is deployed.
+
+Decisions (owner, Phase 7/8a kickoff, 8 Dec 2026):
+1. The kitchen does **not** need "what to cook", production quantities, ingredient totals or allergen-vs-menu conflicts. It needs only the **Veg / Non-Veg / Mixed counts** (today and tomorrow) and **a list of the orders with allergies**, showing the customer's allergies as entered in their profile. The kitchen staff handle allergies themselves; the system only shows the information.
+2. Dropped from the plan ("Not needed (owner decision)"): ingredient management and grams per meal, the ingredient → allergen map, the allergen conflict service, production sheets, ingredient totals, the substitutions queue.
+3. Menus are still needed, for customers only: the Meals page and the Plans page show the menu. The menu admin stays simple.
+4. Menu rotation is a setting, `menu_rotation_weeks` (1 to 4, default 1), with a rotation anchor date.
+5. Only the administrator uses wp-admin. Kitchen staff use the `/kitchen` portal pages.
+6. Delivery status buttons (Packed / Out for delivery / Delivered / Failed) are left out for now (open decision, below). The 23:30 auto-mark-delivered setting keeps the counts right without them.
+7. The file plan was approved ("OK"), with this left out of the prototype's Kitchen screens: meal-wise production quantities, the allergen "safety lock" with QC unlock, the Pending / Cooking / Packed figure and dispatch time, and the packing queue with Packed buttons.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):
