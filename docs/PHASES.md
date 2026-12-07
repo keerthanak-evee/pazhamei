@@ -165,6 +165,13 @@ Step 6, email (7 Dec 2026, DNS found; OWNER pending):
 - pazhamei.com DNS (Hostinger nameservers) has **two SPF records** (`include:spf.titan.email` and `include:_spf.mail.hostinger.com`), which makes SPF fail everywhere, and MX records for both Hostinger Mail and Titan. No DKIM for WordPress.com (`wpcloud1/2._domainkey` missing). DMARC `p=none`. A placeholder-looking `wordpress-verification=123456` TXT.
 - The policies and footer use `care@pazhameifuelmeals.in`, a different domain from the site (pazhamei.com): the From address decision must settle this.
 
+Step 7, GitHub deployments (8 Dec 2026):
+- Decision (owner): add the workflow and the `uat` branch. WordPress.com deploys merge files and never delete them: deleted or renamed files are removed from the servers by hand over SSH (in `CLAUDE.md`).
+- [x] `.github/workflows/wpcom.yml`: on push to `main` or `uat`, PHP 8.4, `composer install`, PHPUnit, then the `wpcom` artifact with only `themes/pazhamei-theme` and `plugins/pazhamei-core` (no tests, vendor, Composer files or `phpunit.xml.dist`), kept 1 day. Failing tests mean no artifact.
+- [x] Branch `uat` created from `main` and pushed.
+- [ ] OWNER: connect the repo in both sites' Deployments tab (production `main` manual, staging `uat` automatic, Advanced mode, existing `wpcom.yml`, destination `/wp-content`).
+- [ ] Prove it: a tiny harmless change through `uat` → staging, then `main` → production.
+
 Step 10, Razorpay KYC readiness (7 Dec 2026, list):
 - Products: "[EDIT] Placeholder prices" on all three; trial ₹0 (trial off).
 - Home: 2 testimonials with placeholder quote, name and area.

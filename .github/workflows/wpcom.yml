@@ -1,0 +1,60 @@
+# WordPress.com GitHub Deployments (Advanced mode).
+#
+# WordPress.com deploys the artifact named "wpcom" from a run started by a
+# push to the branch a site is connected to:
+#   main -> production (pazhamei.com), manual deploys
+#   uat  -> staging (UAT), automatic deploys
+# Destination directory on both sites: /wp-content
+#
+# The artifact holds ONLY our theme and plugin, without tests, Composer files
+# or phpunit.xml.dist. docs/, design/, .claude/ and .github/ are never deployed.
+# WordPress.com merges the artifact into /wp-content: it never deletes files.
+# A file removed from the repo must be removed from the servers by hand.
+#
+# The PHPUnit tests run first; if they fail, no artifact is made and nothing
+# can be deployed.
+
+name: Deploy to WordPress.com
+
+on:
+  push:
+    branches: [main, uat]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4 (same as WordPress.com)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+          coverage: none
+
+      - name: Install the test tools
+        working-directory: plugins/pazhamei-core
+        run: composer install --no-interaction --no-progress
+
+      - name: Run the tests
+        working-directory: plugins/pazhamei-core
+        run: composer test
+
+      - name: Upload the theme and plugin as the "wpcom" artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpcom
+          path: |
+            themes/pazhamei-theme
+            plugins/pazhamei-core
+            !plugins/pazhamei-core/tests
+            !plugins/pazhamei-core/vendor
+            !plugins/pazhamei-core/composer.json
+            !plugins/pazhamei-core/composer.lock
+            !plugins/pazhamei-core/phpunit.xml.dist
+            !plugins/pazhamei-core/.phpunit.result.cache
+          if-no-files-found: error
+          retention-days: 1
