@@ -32,16 +32,38 @@ final class MenuWeekTest extends TestCase {
 		$this->assertSame( '2026-12-07', MenuWeek::dates( '2026-11-29', 1 )[0], 'On Sunday the shown week is already the coming one' );
 	}
 
-	public function test_table_leaves_out_columns_with_no_data(): void {
-		$menus = array( '2026-11-30' => array( 'VEG' => array( 11 ) ) );
-		$meals = array( 11 => array( 'name' => 'Red rice and sambar', 'description' => '', 'kcal' => 540, 'protein' => 0, 'allergens' => array() ) );
+	public function test_table_has_slot_columns_and_leaves_out_empty_extras(): void {
+		$menus = array( '2026-11-30' => array( 'VEG' => array( 'gravy' => 12, 'grain' => 11 ) ) );
+		$meals = array(
+			11 => array( 'name' => 'Red rice', 'kcal' => 0, 'contains' => array() ),
+			12 => array( 'name' => 'Sambar', 'kcal' => 0, 'contains' => array() ),
+		);
 		$week  = MenuWeek::build( '2026-11-29', $menus, $meals, 'VEG' );
 		$table = MenuWeek::table( $week, 'VEG' );
 
 		$this->assertFalse( $table['empty'] );
-		$this->assertSame( array( 'description' => false, 'kcal' => true, 'protein' => false, 'allergens' => false ), $table['columns'] );
+		$this->assertSame( array( 'nutrition' => false, 'contains' => false ), $table['columns'], 'No nutrition or tags given: those columns are left out' );
 		$this->assertCount( 6, $table['rows'], 'A row for every service day' );
+		$monday = $table['rows'][0]['slots'];
+		$this->assertSame( array( 'grain', 'protein', 'gravy', 'vegetables', 'finish' ), array_keys( $monday ) );
+		$this->assertSame( 'Red rice', $monday['grain']['name'] );
+		$this->assertSame( 'Sambar', $monday['gravy']['name'] );
+		$this->assertNull( $monday['protein'] );
 		$this->assertSame( array(), $table['rows'][1]['meals'], 'Tuesday has no menu yet' );
+	}
+
+	public function test_table_sums_nutrition_and_joins_contains_tags(): void {
+		$menus = array( '2026-11-30' => array( 'VEG' => array( 'grain' => 11, 'finish' => 15 ) ) );
+		$meals = array(
+			11 => array( 'name' => 'Lemon rice', 'kcal' => 300, 'protein' => 6, 'carbs' => 52, 'fat' => 8, 'fibre' => 2, 'contains' => array( 'Peanut', 'Mustard' ) ),
+			15 => array( 'name' => 'Curd', 'kcal' => 90, 'protein' => 5, 'carbs' => 0, 'fat' => 5, 'fibre' => 0, 'contains' => array( 'Milk', 'Peanut' ) ),
+		);
+		$table = MenuWeek::table( MenuWeek::build( '2026-11-29', $menus, $meals, 'VEG' ), 'VEG' );
+		$row   = $table['rows'][0];
+
+		$this->assertSame( array( 'nutrition' => true, 'contains' => true ), $table['columns'] );
+		$this->assertSame( array( 'kcal' => 390, 'protein' => 11, 'carbs' => 52, 'fat' => 13, 'fibre' => 2 ), $row['nutrition'] );
+		$this->assertSame( array( 'Peanut', 'Mustard', 'Milk' ), $row['contains'], 'Each tag once' );
 	}
 
 	public function test_table_is_empty_when_nothing_is_published(): void {
@@ -49,7 +71,7 @@ final class MenuWeekTest extends TestCase {
 		$table = MenuWeek::table( $week, 'MIXED' );
 
 		$this->assertTrue( $table['empty'] );
-		$this->assertSame( array( false, false, false, false ), array_values( $table['columns'] ) );
+		$this->assertSame( array( false, false ), array_values( $table['columns'] ) );
 	}
 
 	public function test_published_meals_and_coming_soon(): void {

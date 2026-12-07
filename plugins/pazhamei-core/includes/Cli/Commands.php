@@ -98,7 +98,7 @@ final class Commands {
 		$only = (string) ( $assoc_args['only'] ?? '' );
 		if ( '' === $only || 'menus' === $only ) {
 			$report = SampleMenus::run();
-			WP_CLI::success( sprintf( 'Sample menus: %d meals, %d menus published (%s to %s).', $report['meals'], $report['menus'], $report['from'], $report['to'] ) );
+			WP_CLI::success( sprintf( 'Sample menus: %d meals, %d template cells (week 1), %d menus published (%s to %s).', $report['meals'], $report['cells'], $report['menus'], $report['from'], $report['to'] ) );
 		}
 		if ( 'menus' === $only ) {
 			return;

@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/menu-sample",
+	"version": "0.1.0",
+	"title": "Menu table (Plans page)",
+	"category": "widgets",
+	"icon": "food",
+	"description": "This week's published menu for one meal type, as a table: Day, Grain, Protein, Gravy, Vegetables, Finish. Shows \"Menu coming soon\" when nothing is published. No prices.",
+	"keywords": [
+		"menu",
+		"plans",
+		"week"
+	],
+	"textdomain": "pazhamei-core",
+	"attributes": {
+		"mealType": {
+			"type": "string",
+			"enum": [
+				"VEG",
+				"NONVEG",
+				"MIXED"
+			],
+			"default": "VEG"
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./editor.js",
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

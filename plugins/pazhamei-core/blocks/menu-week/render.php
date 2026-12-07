@@ -23,9 +23,10 @@ use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\MenuWeek;
 use Pazhamei\Domain\PackStatus;
 use Pazhamei\Domain\Plans;
-use Pazhamei\Repositories\MenuRepository;
+use Pazhamei\Domain\MealSlots;
 use Pazhamei\Rest\PortalState;
 use Pazhamei\Services\Engine;
+use Pazhamei\Services\MenuDisplay;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -43,10 +44,6 @@ $pz_engine = Engine::live();
 $pz_user   = get_current_user_id();
 $pz_today  = $pz_engine->today();
 
-// Two weeks: the one shown now, and the week after it.
-$pz_weeks_dates = array( MenuWeek::dates( $pz_today, 0 ), MenuWeek::dates( $pz_today, 1 ) );
-$pz_menus       = MenuRepository::published( $pz_weeks_dates[0][0], end( $pz_weeks_dates[1] ) );
-
 // The customer's meal type: current pack first, else their dietary preference.
 $pz_mine = '';
 foreach ( $pz_engine->stores->subscriptions->for_customer( $pz_user, PackStatus::CURRENT ) as $pz_pack ) {
@@ -59,40 +56,8 @@ if ( '' === $pz_mine ) {
 }
 $pz_selected = Plans::is_meal_type( $pz_mine ) ? $pz_mine : 'VEG';
 
-// Meal details for every meal on these menus.
-$pz_ids = array();
-foreach ( $pz_menus as $pz_by_type ) {
-	foreach ( $pz_by_type as $pz_list ) {
-		$pz_ids = array_merge( $pz_ids, $pz_list );
-	}
-}
-$pz_ids       = array_values( array_unique( $pz_ids ) );
-$pz_allergens = MenuRepository::allergens_for( $pz_ids );
-$pz_meals     = array();
-foreach ( $pz_ids as $pz_id ) {
-	$pz_post = get_post( $pz_id );
-	if ( ! $pz_post || 'publish' !== $pz_post->post_status ) {
-		continue;
-	}
-	$pz_meals[ $pz_id ] = array(
-		'name'        => get_the_title( $pz_post ),
-		'description' => (string) $pz_post->post_excerpt,
-		'kcal'        => (int) get_post_meta( $pz_id, '_pz_kcal', true ),
-		'protein'     => (int) get_post_meta( $pz_id, '_pz_protein_g', true ),
-		'allergens'   => $pz_allergens[ $pz_id ] ?? array(),
-	);
-}
-
-$pz_weeks = array(
-	array(
-		'label' => __( 'This week', 'pazhamei-core' ),
-		'days'  => MenuWeek::build( $pz_today, $pz_menus, $pz_meals, $pz_mine, 0 ),
-	),
-	array(
-		'label' => __( 'Next week', 'pazhamei-core' ),
-		'days'  => MenuWeek::build( $pz_today, $pz_menus, $pz_meals, $pz_mine, 1 ),
-	),
-);
+// This week and next week, published menus only, with meal details (Services\MenuDisplay).
+$pz_weeks = MenuDisplay::weeks( $pz_today, $pz_mine );
 
 // The three cards: photo (from the Media Library, by its import key), name and a line about it.
 $pz_cards = array(
@@ -164,7 +129,7 @@ $pz_image_id = static function ( string $key ): int {
 					data-wp-bind--aria-pressed="state.isWeekPicked"
 				>
 					<?php echo esc_html( $pz_week['label'] ); ?>
-					<small><?php echo esc_html( Dates::display( $pz_week['days'][0]['date'] ) . ' – ' . Dates::display( $pz_week['days'][5]['date'] ) ); ?></small>
+					<small><?php echo esc_html( Dates::display( $pz_week['days'][0]['date'] ) . ' – ' . Dates::display( $pz_week['days'][5]['date'] ) . ( '' !== $pz_week['rotation'] ? ' · ' . $pz_week['rotation'] : '' ) ); ?></small>
 				</button>
 			<?php endforeach; ?>
 		</div>
@@ -174,7 +139,7 @@ $pz_image_id = static function ( string $key ): int {
 				<?php
 				$pz_table = MenuWeek::table( $pz_week['days'], $pz_code );
 				$pz_cols  = $pz_table['columns'];
-				$pz_span  = 2 + count( array_filter( $pz_cols ) ); // Day + Lunch + the columns that have data.
+				$pz_span  = 1 + count( MealSlots::ALL ) + count( array_filter( $pz_cols ) ); // Day + five slots + the extras that have data.
 				$pz_shown = 0 === $pz_index && $pz_code === $pz_selected;
 				?>
 				<div
@@ -204,37 +169,67 @@ $pz_image_id = static function ( string $key ): int {
 								<thead>
 									<tr>
 										<th scope="col"><?php esc_html_e( 'Day', 'pazhamei-core' ); ?></th>
-										<th scope="col"><?php esc_html_e( 'Lunch', 'pazhamei-core' ); ?></th>
-										<?php if ( $pz_cols['description'] ) : ?><th scope="col"><?php esc_html_e( 'About', 'pazhamei-core' ); ?></th><?php endif; ?>
-										<?php if ( $pz_cols['kcal'] ) : ?><th scope="col"><?php esc_html_e( 'Calories', 'pazhamei-core' ); ?></th><?php endif; ?>
-										<?php if ( $pz_cols['protein'] ) : ?><th scope="col"><?php esc_html_e( 'Protein', 'pazhamei-core' ); ?></th><?php endif; ?>
-										<?php if ( $pz_cols['allergens'] ) : ?><th scope="col"><?php esc_html_e( 'Allergens', 'pazhamei-core' ); ?></th><?php endif; ?>
+										<?php foreach ( MealSlots::ALL as $pz_slot_label ) : ?>
+											<th scope="col"><?php echo esc_html( $pz_slot_label ); ?></th>
+										<?php endforeach; ?>
+										<?php if ( $pz_cols['nutrition'] ) : ?><th scope="col"><?php esc_html_e( 'Nutrition', 'pazhamei-core' ); ?></th><?php endif; ?>
+										<?php if ( $pz_cols['contains'] ) : ?><th scope="col"><?php esc_html_e( 'Contains', 'pazhamei-core' ); ?></th><?php endif; ?>
 									</tr>
 								</thead>
 								<tbody>
 									<?php foreach ( $pz_table['rows'] as $pz_row ) : ?>
-										<?php if ( ! $pz_row['meals'] ) : ?>
-											<tr>
-												<th scope="row"><?php echo esc_html( $pz_row['weekday'] ); ?> <small><?php echo esc_html( Dates::display( $pz_row['date'] ) ); ?></small></th>
+										<tr<?php echo $pz_row['isToday'] ? ' class="is-today"' : ''; ?>>
+											<th scope="row">
+												<?php echo esc_html( $pz_row['weekday'] ); ?> <small><?php echo esc_html( Dates::display( $pz_row['date'] ) ); ?></small>
+												<?php echo $pz_row['isToday'] ? '<span class="pz-menu-table__today">' . esc_html__( 'Today', 'pazhamei-core' ) . '</span>' : ''; ?>
+											</th>
+											<?php if ( ! $pz_row['meals'] ) : ?>
 												<td colspan="<?php echo esc_attr( (string) ( $pz_span - 1 ) ); ?>" class="pz-menu-table__none"><?php esc_html_e( 'Menu coming soon', 'pazhamei-core' ); ?></td>
-											</tr>
-											<?php continue; ?>
-										<?php endif; ?>
-										<?php foreach ( $pz_row['meals'] as $pz_i => $pz_meal ) : ?>
-											<tr<?php echo $pz_row['isToday'] ? ' class="is-today"' : ''; ?>>
-												<?php if ( 0 === $pz_i ) : ?>
-													<th scope="row" rowspan="<?php echo esc_attr( (string) count( $pz_row['meals'] ) ); ?>">
-														<?php echo esc_html( $pz_row['weekday'] ); ?> <small><?php echo esc_html( Dates::display( $pz_row['date'] ) ); ?></small>
-														<?php echo $pz_row['isToday'] ? '<span class="pz-menu-table__today">' . esc_html__( 'Today', 'pazhamei-core' ) . '</span>' : ''; ?>
-													</th>
+											<?php else : ?>
+												<?php foreach ( $pz_row['slots'] as $pz_slot => $pz_meal ) : ?>
+													<td class="pz-menu-table__meal" data-label="<?php echo esc_attr( MealSlots::label( $pz_slot ) ); ?>">
+														<?php if ( $pz_meal ) : ?>
+															<?php echo esc_html( $pz_meal['name'] ); ?>
+															<?php if ( '' !== trim( (string) ( $pz_meal['description'] ?? '' ) ) ) : ?>
+																<small class="pz-menu-table__about"><?php echo esc_html( $pz_meal['description'] ); ?></small>
+															<?php endif; ?>
+														<?php else : ?>
+															<span aria-label="<?php esc_attr_e( 'Nothing in this slot', 'pazhamei-core' ); ?>">—</span>
+														<?php endif; ?>
+													</td>
+												<?php endforeach; ?>
+												<?php if ( $pz_cols['nutrition'] ) : ?>
+													<td class="pz-menu-table__nutrition" data-label="<?php esc_attr_e( 'Nutrition', 'pazhamei-core' ); ?>">
+														<?php
+														$pz_n     = $pz_row['nutrition'];
+														$pz_parts = array();
+														if ( $pz_n['kcal'] > 0 ) {
+															/* translators: %d: kilocalories. */
+															$pz_parts[] = sprintf( __( '%d kcal', 'pazhamei-core' ), $pz_n['kcal'] );
+														}
+														foreach ( array( 'protein' => __( 'protein', 'pazhamei-core' ), 'carbs' => __( 'carbs', 'pazhamei-core' ), 'fat' => __( 'fat', 'pazhamei-core' ), 'fibre' => __( 'fibre', 'pazhamei-core' ) ) as $pz_key => $pz_word ) {
+															if ( $pz_n[ $pz_key ] > 0 ) {
+																/* translators: 1: grams, 2: nutrient name. */
+																$pz_parts[] = sprintf( __( '%1$d g %2$s', 'pazhamei-core' ), $pz_n[ $pz_key ], $pz_word );
+															}
+														}
+														echo esc_html( $pz_parts ? implode( ' · ', $pz_parts ) : '—' );
+														?>
+													</td>
 												<?php endif; ?>
-												<td class="pz-menu-table__meal"><?php echo esc_html( $pz_meal['name'] ); ?></td>
-												<?php if ( $pz_cols['description'] ) : ?><td><?php echo esc_html( $pz_meal['description'] ); ?></td><?php endif; ?>
-												<?php if ( $pz_cols['kcal'] ) : ?><td><?php echo $pz_meal['kcal'] > 0 ? esc_html( sprintf( /* translators: %d: kilocalories. */ __( '%d kcal', 'pazhamei-core' ), $pz_meal['kcal'] ) ) : '—'; ?></td><?php endif; ?>
-												<?php if ( $pz_cols['protein'] ) : ?><td><?php echo $pz_meal['protein'] > 0 ? esc_html( sprintf( /* translators: %d: grams of protein. */ __( '%d g', 'pazhamei-core' ), $pz_meal['protein'] ) ) : '—'; ?></td><?php endif; ?>
-												<?php if ( $pz_cols['allergens'] ) : ?><td><?php echo esc_html( $pz_meal['allergens'] ? implode( ', ', $pz_meal['allergens'] ) : __( 'None listed', 'pazhamei-core' ) ); ?></td><?php endif; ?>
-											</tr>
-										<?php endforeach; ?>
+												<?php if ( $pz_cols['contains'] ) : ?>
+													<td class="pz-menu-table__contains" data-label="<?php esc_attr_e( 'Contains', 'pazhamei-core' ); ?>">
+														<?php if ( $pz_row['contains'] ) : ?>
+															<?php foreach ( $pz_row['contains'] as $pz_tag ) : ?>
+																<span class="pz-menu-tag"><?php echo esc_html( $pz_tag ); ?></span>
+															<?php endforeach; ?>
+														<?php else : ?>
+															<?php esc_html_e( 'None listed', 'pazhamei-core' ); ?>
+														<?php endif; ?>
+													</td>
+												<?php endif; ?>
+											<?php endif; ?>
+										</tr>
 									<?php endforeach; ?>
 								</tbody>
 							</table>
@@ -243,6 +238,6 @@ $pz_image_id = static function ( string $key ): int {
 				</div>
 			<?php endforeach; ?>
 		<?php endforeach; ?>
-		<p class="pz-menu-week__note"><?php esc_html_e( 'Allergens are listed with each meal; tell us about yours in your profile. Changes for a day close at 8 pm the evening before.', 'pazhamei-core' ); ?></p>
+		<p class="pz-menu-week__note"><?php esc_html_e( '“Contains” lists common allergens in the day’s dishes, for information. Tell us about your allergies in your profile so the kitchen knows. Changes for a day close at 8 pm the evening before.', 'pazhamei-core' ); ?></p>
 	</section>
 </div>

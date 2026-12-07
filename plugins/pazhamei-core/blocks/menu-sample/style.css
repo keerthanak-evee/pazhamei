@@ -1,0 +1,10 @@
+/* pz/menu-sample: the table itself uses the theme's "Menu table" style (is-style-pz-menu-table). */
+.pz-menu-sample__soon {
+	margin: 0;
+	padding: 18px;
+	border: 1px dashed #beac8a;
+	border-radius: 8px;
+	background: #fffbf0;
+	color: #4a3b32;
+	text-align: center;
+}

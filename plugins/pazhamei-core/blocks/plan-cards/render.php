@@ -19,6 +19,7 @@
  * @package Pazhamei
  */
 
+use Pazhamei\Domain\PlanCardMode;
 use Pazhamei\Domain\Plans;
 use Pazhamei\Install\MediaImporter;
 use Pazhamei\Services\Engine;
@@ -34,8 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$pz_customer    = is_user_logged_in() && current_user_can( 'pz_customer' ) && ! wp_is_serving_rest_request();
-$pz_mode        = $pz_customer ? 'buy' : 'enquire';
+$pz_mode        = PlanCardMode::for_viewer( is_user_logged_in(), current_user_can( 'pz_customer' ), wp_is_serving_rest_request() );
+$pz_customer    = PlanCardMode::shows_prices( $pz_mode ); // Prices only for signed-in customers (Domain\PlanCardMode, tested).
 $pz_show_images = ! empty( $attributes['showImages'] );
 $pz_book        = new PriceBook( new WooPriceStore() );
 $pz_can_buy     = StoreGuard::allows_current_user(); // "Store open" off: Buy shows "Opening soon" (the server blocks checkout too).

@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class MenuWeek {
 
+	/** Nutrition keys summed per day: kcal, then grams. */
+	public const NUTRITION = array( 'kcal', 'protein', 'carbs', 'fat', 'fibre' );
+
 	/**
 	 * The six service weekdays to show.
 	 *
@@ -59,9 +62,12 @@ final class MenuWeek {
 			$types = array();
 			foreach ( Plans::MEAL_TYPES as $code => $label ) {
 				$items = array();
-				foreach ( $menus[ $date ][ $code ] ?? array() as $meal_id ) {
+				foreach ( $menus[ $date ][ $code ] ?? array() as $slot => $meal_id ) {
 					if ( isset( $meals[ $meal_id ] ) ) {
-						$items[] = $meals[ $meal_id ] + array( 'id' => $meal_id );
+						$items[] = array(
+							'id'   => $meal_id,
+							'slot' => MealSlots::is_slot( (string) $slot ) ? (string) $slot : '',
+						) + $meals[ $meal_id ];
 					}
 				}
 				$types[] = array(
@@ -84,9 +90,11 @@ final class MenuWeek {
 	}
 
 	/**
-	 * One meal type's table for a built week: a row per day, and only the
-	 * columns that have something to show. A column nobody has data for is
-	 * left out, never filled with made-up values.
+	 * One meal type's table for a built week: a row per day with the five
+	 * plate slots (Grain, Protein, Gravy, Vegetables, Finish), the day's
+	 * nutrition (the sum of the meals that give a value) and its "contains"
+	 * tags. The nutrition and contains columns are left out when no meal
+	 * has that data, never filled with made-up values.
 	 *
 	 * @param array<int, array<string, mixed>> $days Output of build().
 	 * @param string                           $code Meal type code (VEG, NONVEG, MIXED).
@@ -94,10 +102,8 @@ final class MenuWeek {
 	 */
 	public static function table( array $days, string $code ): array {
 		$columns = array(
-			'description' => false,
-			'kcal'        => false,
-			'protein'     => false,
-			'allergens'   => false,
+			'nutrition' => false,
+			'contains'  => false,
 		);
 		$rows    = array();
 		$empty   = true;
@@ -109,19 +115,33 @@ final class MenuWeek {
 					$meals = $type['meals'];
 				}
 			}
+			$slots     = array_fill_keys( array_keys( MealSlots::ALL ), null );
+			$nutrition = array_fill_keys( self::NUTRITION, 0 );
+			$contains  = array();
 			foreach ( $meals as $meal ) {
-				$empty                  = false;
-				$columns['description'] = $columns['description'] || '' !== trim( (string) ( $meal['description'] ?? '' ) );
-				$columns['kcal']        = $columns['kcal'] || (int) ( $meal['kcal'] ?? 0 ) > 0;
-				$columns['protein']     = $columns['protein'] || (int) ( $meal['protein'] ?? 0 ) > 0;
-				$columns['allergens']   = $columns['allergens'] || ! empty( $meal['allergens'] );
+				$empty = false;
+				$slot  = (string) ( $meal['slot'] ?? '' );
+				if ( array_key_exists( $slot, $slots ) && null === $slots[ $slot ] ) {
+					$slots[ $slot ] = $meal;
+				}
+				foreach ( self::NUTRITION as $key ) {
+					$nutrition[ $key ] += max( 0, (int) ( $meal[ $key ] ?? 0 ) );
+				}
+				foreach ( (array) ( $meal['contains'] ?? array() ) as $tag ) {
+					$contains[ (string) $tag ] = true;
+				}
 			}
+			$columns['nutrition'] = $columns['nutrition'] || array_sum( $nutrition ) > 0;
+			$columns['contains']  = $columns['contains'] || (bool) $contains;
 			$rows[] = array(
-				'date'    => $day['date'],
-				'weekday' => $day['weekday'],
-				'display' => $day['display'],
-				'isToday' => $day['isToday'],
-				'meals'   => $meals,
+				'date'      => $day['date'],
+				'weekday'   => $day['weekday'],
+				'display'   => $day['display'],
+				'isToday'   => $day['isToday'],
+				'meals'     => $meals,
+				'slots'     => $slots,
+				'nutrition' => $nutrition,
+				'contains'  => array_keys( $contains ),
 			);
 		}
 

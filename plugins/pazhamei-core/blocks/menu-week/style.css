@@ -206,3 +206,39 @@
 	font-size: 0.85rem;
 	color: #4a3b32;
 }
+
+/* ---- Phase 8a: slot columns, nutrition and "contains" tags ---- */
+.pz-menu-table__grid {
+	min-width: 880px; /* Day + five slots + extras; scrolls inside its box on phones. */
+}
+
+.pz-menu-table__about {
+	display: block;
+	margin-top: 2px;
+	font-size: 0.78rem;
+	font-weight: 400;
+	color: #6a5439;
+}
+
+.pz-menu-table__nutrition {
+	min-width: 9rem;
+	font-size: 0.82rem;
+	color: #4a3b32;
+}
+
+.pz-menu-table__contains {
+	min-width: 8rem;
+}
+
+.pz-menu-tag {
+	display: inline-block;
+	margin: 0 4px 4px 0;
+	padding: 1px 8px;
+	border: 1px solid #d6c4a4;
+	border-radius: 99px;
+	background: #fff;
+	color: #4a3b32;
+	font-size: 0.72rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
