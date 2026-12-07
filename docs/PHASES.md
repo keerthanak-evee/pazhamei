@@ -139,6 +139,13 @@ Step 8, staging (UAT), 29 Nov 2026:
 
 **Where Phase 2 stands (29 Nov 2026, night):** steps 1, 2, 3 and 8 are done. Production runs our code (plugin 0.6.0 without "Store open", theme 0.7.2) with the storefront public and search engines discouraged; staging runs `d173418` (with "Store open" ON). **Next session starts at step 4** (scheduled jobs), then 5, 6, 7, 9 and 10, plus deploying "Store open" to production.
 
+Resumed 7 Dec 2026 (prompt: deploy "Store open", re-check visibility, then steps 4, 5, 6, 7, 9, 10):
+- [x] **"Store open" deployed to production** (plugin only, `git archive` of `cb1bbe9`, 263 files, no tests/Composer/`phpunit.xml.dist`). Archived with `git -c core.autocrlf=false archive` so the server gets LF line endings, byte-identical to the repo; the earlier deploys had CRLF from Windows' `core.autocrlf` (harmless to PHP; the theme still has CRLF until the next theme deploy). `tar` on the server needs `--no-overwrite-dir` (WordPress.com owns `plugins/`). 402 tests passed first.
+- [x] Verified on production, read-only: `store_open` = false; StoreGuard hooked on `template_redirect`, add-to-cart validation, classic checkout and `rest_pre_dispatch`; the gate refuses a visitor and the `customer` role (no `manage_options`) and allows an administrator; a visitor's Store API `cart/add-item` answers our own `pz_store_closed` 403. Not done: a real signed-in customer over HTTP. Creating a throwaway customer and admin sign-in cookies on production was refused by the session's safety check, so that waits for a real customer account (step 10 reviewer account) or the owner's browser. Staging (same code) was checked end to end on 29 Nov.
+- [x] **Visibility now: WordPress.com "Private"** (`blog_public` = -1, launch status still `launched`, `woocommerce_coming_soon` = yes). Every page, storefront and policies included, shows WordPress.com's "Private Site" login to visitors; the REST API answers `private_site` 403 (except WooCommerce's Store API, which our gate closes). Only people added as WordPress.com site users can see the site.
+  - Cron: `wp-cron.php` is still reachable from outside while Private (an outside ping ran a due test action within 2 seconds; step 4), so an external pinger works in this mode.
+  - Razorpay: reviewers can't see anything while the site is Private. Before applying for KYC (step 10) the site must be **Public** again (purchases stay closed by "Store open"); "Coming soon" would also hide the storefront.
+
 Steps still pending (owner, 29 Nov 2026: tonight only step 8):
 - [ ] Step 4: scheduled jobs (measure WordPress.com's cron interval; external pinger if needed; jobs in IST; last run on Settings)
 - [ ] Step 5: caching and client IP
@@ -146,7 +153,7 @@ Steps still pending (owner, 29 Nov 2026: tonight only step 8):
 - [ ] Step 7: GitHub deployments (`main` → production, `uat` → staging). Until then code goes over SSH with `git archive`.
 - [ ] Step 9: backups (confirm real-time backups; restore one to staging)
 - [ ] Step 10: Razorpay KYC readiness ([EDIT]/DRAFT items, reviewer test account)
-- [ ] Deploy the "Store open" change (`4c144e0`) to production and verify it there
+- [x] Deploy the "Store open" change (`4c144e0`) to production and verify it there (7 Dec, above)
 
 Step 2 code check: every table name is built from `$wpdb->prefix` (`Db::table()`, `EnquiryRepository::table()`, `SchemaRepository`); the literal `wp_pz_` only appears in comments and in the test fake's copy of MySQL's error text. Production's prefix is `wp_` anyway. No change needed.
 
