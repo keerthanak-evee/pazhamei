@@ -26,10 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class MovedPages {
 
-	/** Old top-level slug => array( new path, fragment ('' for none) ). */
+	/** Old page path => array( new path, fragment ('' for none) ). */
 	public const MOVED = array(
-		'about-contact' => array( '/about-us/', '' ),
-		'enquire'       => array( '/about-us/', 'contact' ),
+		'about-contact'      => array( '/about-us/', '' ),
+		'enquire'            => array( '/about-us/', 'contact' ),
+		'kitchen/production' => array( '/kitchen/', '' ), // Not needed (owner decision, Phase 7).
+		'kitchen/dispatch'   => array( '/kitchen/', '' ),
 	);
 
 	/**

@@ -1,0 +1,145 @@
+/* pz/kitchen-counts: today and the next service day, big numbers first. */
+.pz-kitchen__intro {
+	margin: 0 0 16px;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+}
+
+.pz-kitchen__days {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+	gap: 20px;
+}
+
+.pz-kitchen-day {
+	padding: 20px;
+	border: 1px solid var(--wp--preset--color--sandstone, #e2dad4);
+	border-radius: 16px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(33, 27, 24, 0.06);
+}
+
+.pz-kitchen-day.is-provisional {
+	border-style: dashed;
+	background: var(--wp--preset--color--turmeric-soft, #f7f2eb);
+}
+
+.pz-kitchen-day__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px 12px;
+	margin-bottom: 12px;
+}
+
+.pz-kitchen-day__head h2 {
+	margin: 0;
+	font-size: 1.6rem;
+	line-height: 1.15;
+	color: var(--wp--preset--color--maroon, #33231d);
+}
+
+.pz-kitchen-day__head h2 small {
+	display: block;
+	margin-top: 2px;
+	font-family: system-ui, sans-serif;
+	font-size: 0.85rem;
+	font-weight: 500;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+}
+
+.pz-kitchen-badge {
+	padding: 4px 12px;
+	border-radius: 99px;
+	background: var(--wp--preset--color--sandstone, #e2dad4);
+	color: var(--wp--preset--color--espresso, #211b18);
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.pz-kitchen-badge.is-confirmed {
+	background: var(--wp--preset--color--leaf, #273d23);
+	color: #fff;
+}
+
+.pz-kitchen-badge.is-provisional {
+	background: var(--wp--preset--color--turmeric-light, #e9d9c8);
+	color: var(--wp--preset--color--terracotta-dark, #51301e);
+}
+
+.pz-kitchen-day__note {
+	margin: 0 0 12px;
+	font-size: 0.88rem;
+	color: var(--wp--preset--color--terracotta-dark, #51301e);
+}
+
+.pz-kitchen-counts {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+	margin: 0;
+}
+
+.pz-kitchen-counts__item {
+	padding: 12px 10px;
+	border-radius: 12px;
+	background: var(--wp--preset--color--kora, #fbfaf8);
+	border: 1px solid var(--wp--preset--color--sandstone, #e2dad4);
+	text-align: center;
+}
+
+.pz-kitchen-counts__item dt {
+	font-size: 0.78rem;
+	font-weight: 700;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+}
+
+.pz-kitchen-counts__item dd {
+	margin: 4px 0 0;
+	font-size: clamp(2rem, 5vw, 2.8rem);
+	font-weight: 800;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--wp--preset--color--maroon, #33231d);
+}
+
+.pz-kitchen-counts__item.is-veg dd {
+	color: var(--wp--preset--color--leaf, #273d23);
+}
+
+.pz-kitchen-counts__item.is-nonveg dd {
+	color: var(--wp--preset--color--oxblood, #5b090b);
+}
+
+.pz-kitchen-counts__item.is-total {
+	background: var(--wp--preset--color--espresso, #211b18);
+	border-color: var(--wp--preset--color--espresso, #211b18);
+}
+
+.pz-kitchen-counts__item.is-total dt,
+.pz-kitchen-counts__item.is-total dd {
+	color: #fff;
+}
+
+.pz-kitchen-day__small {
+	margin: 12px 0 0;
+	font-size: 0.82rem;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+}
+
+.pz-kitchen-day__allergies {
+	margin: 10px 0 0;
+	font-weight: 650;
+}
+
+.pz-kitchen-day__allergies.has-alerts a {
+	color: var(--wp--preset--color--oxblood, #5b090b);
+}
+
+@media (max-width: 480px) {
+	.pz-kitchen-counts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

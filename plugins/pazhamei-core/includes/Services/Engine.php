@@ -277,6 +277,11 @@ final class Engine {
 		return new PackStatusJob( $this );
 	}
 
+	/** Menu drafts, edits, publishing and meal swaps (Phase 8a). */
+	public function menus(): MenuService {
+		return new MenuService( $this );
+	}
+
 	/** Kitchen counts and allergy list (Phase 7). */
 	public function kitchen(): KitchenService {
 		return new KitchenService( $this );

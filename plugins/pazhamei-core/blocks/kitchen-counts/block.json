@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/kitchen-counts",
+	"version": "0.1.0",
+	"title": "Kitchen counts",
+	"category": "widgets",
+	"icon": "chart-bar",
+	"description": "Veg, Non-Veg and Mixed lunches for today and tomorrow, with the total. Tomorrow is provisional until the 20:00 lock. Kitchen staff and admins only.",
+	"keywords": [ "kitchen", "counts", "orders" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"style": [ "pz-portal", "file:./style.css" ],
+	"render": "file:./render.php"
+}

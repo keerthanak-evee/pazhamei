@@ -1,0 +1,192 @@
+/* pz/kitchen-allergies: the list on screen, and a clean print layout. */
+.pz-allergies__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.pz-allergies__days {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	padding: 4px;
+	border-radius: 14px;
+	background: var(--wp--preset--color--espresso, #211b18);
+}
+
+.pz-allergies__days a {
+	padding: 8px 14px;
+	border-radius: 10px;
+	color: var(--wp--preset--color--sandstone, #e2dad4);
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.pz-allergies__days a[aria-current="page"] {
+	background: var(--wp--preset--color--terracotta, #70452f);
+	color: #fff;
+}
+
+.pz-allergies__print {
+	padding: 9px 18px;
+	border: 1px solid var(--wp--preset--color--espresso, #211b18);
+	border-radius: 10px;
+	background: #fff;
+	color: var(--wp--preset--color--espresso, #211b18);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.pz-allergies__title {
+	margin: 0 0 4px;
+	font-size: 1.5rem;
+	color: var(--wp--preset--color--maroon, #33231d);
+}
+
+.pz-allergies__summary,
+.pz-allergies__note {
+	margin: 0 0 14px;
+	font-size: 0.88rem;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+}
+
+.pz-allergies__none {
+	padding: 18px;
+	border: 1px dashed var(--wp--preset--color--sandstone, #e2dad4);
+	border-radius: 12px;
+	background: var(--wp--preset--color--kora, #fbfaf8);
+}
+
+.pz-allergies__scroll {
+	overflow-x: auto;
+	border: 1px solid var(--wp--preset--color--sandstone, #e2dad4);
+	border-radius: 12px;
+	background: #fff;
+}
+
+.pz-allergies__table {
+	width: 100%;
+	min-width: 720px;
+	border-collapse: collapse;
+	font-size: 0.92rem;
+	text-align: left;
+}
+
+.pz-allergies__table th,
+.pz-allergies__table td {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--wp--preset--color--sandstone, #e2dad4);
+	vertical-align: top;
+}
+
+.pz-allergies__table thead th {
+	background: var(--wp--preset--color--maroon-soft, #efe9e4);
+	font-size: 0.75rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.pz-allergies__table tbody th {
+	font-weight: 700;
+}
+
+.pz-allergies__table tr.is-severe > * {
+	background: #fdeceb;
+}
+
+.pz-allergies__table tr.is-severe > th {
+	box-shadow: inset 4px 0 0 #b3261e;
+}
+
+.pz-allergies__flag {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 8px;
+	border-radius: 99px;
+	background: #b3261e;
+	color: #fff;
+	font-size: 0.7rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.pz-allergies__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pz-allergies__list li.is-severe {
+	color: #8c1d18;
+	font-weight: 800;
+}
+
+.pz-allergies__list span {
+	font-size: 0.8rem;
+	font-weight: 500;
+}
+
+/* ---- Print: only the list, black on white, every row kept whole. ---- */
+@media print {
+	body * {
+		visibility: hidden;
+	}
+
+	.pz-allergies,
+	.pz-allergies * {
+		visibility: visible;
+	}
+
+	.pz-allergies {
+		position: absolute;
+		inset: 0 auto auto 0;
+		width: 100%;
+	}
+
+	.pz-allergies__bar,
+	.pz-allergies__print {
+		display: none !important;
+	}
+
+	.pz-allergies__scroll {
+		overflow: visible;
+		border: 0;
+	}
+
+	.pz-allergies__table {
+		min-width: 0;
+		font-size: 10.5pt;
+	}
+
+	.pz-allergies__table th,
+	.pz-allergies__table td {
+		border: 1px solid #000;
+	}
+
+	.pz-allergies__table tr {
+		break-inside: avoid;
+	}
+
+	.pz-allergies__table tr.is-severe > * {
+		background: #eee !important;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	.pz-allergies__flag {
+		border: 1px solid #000;
+		background: #fff !important;
+		color: #000 !important;
+	}
+
+	@page {
+		size: A4;
+		margin: 12mm;
+	}
+}

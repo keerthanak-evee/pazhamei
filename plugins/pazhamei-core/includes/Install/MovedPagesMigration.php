@@ -78,8 +78,53 @@ final class MovedPagesMigration {
 		return array_merge(
 			self::retire_pages( $is_untouched ),
 			self::update_storefront_menu(),
+			self::update_kitchen_menu(),
 			self::relink_saved_content( $is_untouched )
 		);
+	}
+
+	/**
+	 * Kitchen menu (Phase 7): Dashboard and Allergies only. Links to the
+	 * retired Production sheet and Dispatch pages are removed, and the
+	 * allergens link is labelled "Allergies". Other links are kept.
+	 *
+	 * @return array<int, array{type: string, text: string}>
+	 */
+	private static function update_kitchen_menu(): array {
+		$menu_id = PortalMenus::find( Portals::KITCHEN );
+		if ( $menu_id <= 0 ) {
+			return array();
+		}
+		$menu    = get_post( $menu_id );
+		$blocks  = parse_blocks( (string) $menu->post_content );
+		$kept    = array();
+		$changed = false;
+
+		foreach ( $blocks as $block ) {
+			if ( 'core/navigation-link' === $block['blockName'] ) {
+				$path = trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' );
+				if ( in_array( $path, array( 'kitchen/production', 'kitchen/dispatch' ), true ) ) {
+					$changed = true;
+					continue;
+				}
+				if ( 'kitchen/allergens' === $path && 'Allergies' !== ( $block['attrs']['label'] ?? '' ) ) {
+					$block['attrs']['label'] = 'Allergies';
+					$changed                 = true;
+				}
+			}
+			$kept[] = $block;
+		}
+		if ( ! $changed ) {
+			return array();
+		}
+
+		wp_update_post(
+			array(
+				'ID'           => $menu_id,
+				'post_content' => wp_slash( serialize_blocks( $kept ) ),
+			)
+		);
+		return array( self::line( 'updated', "Kitchen menu (ID {$menu_id}): Dashboard and Allergies only" ) );
 	}
 
 	/**

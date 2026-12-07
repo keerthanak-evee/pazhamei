@@ -46,7 +46,7 @@ final class PageList {
 	);
 
 	/** Pages no longer needed: the installer moves them to the Trash if nobody edited them. */
-	public const RETIRED = array( 'enquire' );
+	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch' );
 
 	/**
 	 * All pages, parents listed before their children.
@@ -81,10 +81,9 @@ final class PageList {
 			self::row( 'history', 'History', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 
 			// Kitchen portal: /kitchen/...
-			self::row( 'kitchen', 'Kitchen dashboard', '', $k, self::PHASE_KITCHEN ),
-			self::row( 'allergens', 'Allergens & Instructions', 'kitchen', $k, self::PHASE_KITCHEN ),
-			self::row( 'production', 'Production sheet', 'kitchen', $k, self::PHASE_KITCHEN ),
-			self::row( 'dispatch', 'Packing & Dispatch', 'kitchen', $k, self::PHASE_KITCHEN ),
+			self::row( 'kitchen', 'Kitchen dashboard', '', $k, self::PHASE_KITCHEN, self::LANDING_TEMPLATE ),
+			self::row( 'allergens', 'Allergens & Instructions', 'kitchen', $k, self::PHASE_KITCHEN, self::LANDING_TEMPLATE ),
+			// Production sheet and Packing & Dispatch: not needed (owner decision, Phase 7); see RETIRED.
 
 			// Admin portal: /manage/...
 			self::row( 'manage', 'Admin dashboard', '', $a, self::PHASE_ADMIN ),
@@ -120,10 +119,8 @@ final class PageList {
 				'Support'   => 'account/support',
 			),
 			Portals::KITCHEN    => array(
-				'Dashboard'                => 'kitchen',
-				'Allergens & Instructions' => 'kitchen/allergens',
-				'Production sheet'         => 'kitchen/production',
-				'Dispatch'                 => 'kitchen/dispatch',
+				'Dashboard' => 'kitchen',
+				'Allergies' => 'kitchen/allergens',
 			),
 			Portals::ADMIN      => array(
 				'Dashboard'     => 'manage',

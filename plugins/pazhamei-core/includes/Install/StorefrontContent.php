@@ -77,6 +77,9 @@ final class StorefrontContent {
 		'account/profile'   => array( 'pazhamei/account-profile' ),
 		'account/support'   => array( 'pazhamei/account-support' ),
 		'account/history'   => array( 'pazhamei/account-history' ),
+		// Kitchen portal (Phase 7): counts and the allergy list.
+		'kitchen'           => array( 'pazhamei/kitchen-dashboard' ),
+		'kitchen/allergens' => array( 'pazhamei/kitchen-allergens' ),
 	);
 
 	/**

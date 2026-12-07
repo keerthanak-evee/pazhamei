@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/kitchen-allergies",
+	"version": "0.1.0",
+	"title": "Kitchen allergy list",
+	"category": "widgets",
+	"icon": "warning",
+	"description": "Today's or tomorrow's lunches whose customer has allergies or special instructions, severe ones highlighted, with a print layout. Kitchen staff and admins only.",
+	"keywords": [ "kitchen", "allergy", "allergens", "print" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"viewScript": "file:./view.js",
+	"style": [ "pz-portal", "file:./style.css" ],
+	"render": "file:./render.php"
+}
