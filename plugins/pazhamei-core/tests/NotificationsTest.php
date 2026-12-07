@@ -313,7 +313,8 @@ final class NotificationsTest extends TestCase {
 		$mail = $this->mailer->sent[0];
 		$this->assertSame( 'owner@example.test', $mail['to'] );
 		$this->assertSame( 2, $mail['data']['total'], 'The admin-skipped order is not counted' );
-		$this->assertSame( array( 'Vegetarian: 1', 'Non-vegetarian: 1' ), $mail['data']['counts'] );
+		$this->assertTrue( $mail['data']['confirmed'] );
+		$this->assertSame( array( 'Vegetarian: 1', 'Non-vegetarian: 1', 'Mixed: 0' ), $mail['data']['counts'], 'Same counts as the kitchen dashboard, every meal type' );
 	}
 
 	public function test_kitchen_summary_lists_allergen_alerts(): void {
@@ -326,7 +327,19 @@ final class NotificationsTest extends TestCase {
 
 		$this->notify->kitchen_summary();
 
-		$this->assertSame( array( 'Customer 7: Peanut (severe)' ), $this->mailer->sent[0]['data']['alerts'] );
+		$this->assertSame( array( 'SEVERE · Test Customer 7, 600001 · Vegetarian · Allergies: Peanut (Severe)' ), $this->mailer->sent[0]['data']['alerts'] );
+	}
+
+	public function test_kitchen_summary_lists_special_instructions_too(): void {
+		$this->kit->buy( 7, 'D6', 'MIXED', '2026-11-30' );
+		$this->kit->engine->stores->profiles->ensure( 7, '2026-11-27 10:00:00' );
+		$this->kit->engine->stores->profiles->update( 7, array( 'instructions' => "No onion,\nless oil" ) );
+		$this->kit->at( '2026-11-29 20:01:00' );
+		$this->kit->engine->lock_job()->run( $this->kit->admin() );
+
+		$this->notify->kitchen_summary();
+
+		$this->assertSame( array( 'Test Customer 7, 600001 · Mixed · Instructions: No onion, less oil' ), $this->mailer->sent[0]['data']['alerts'] );
 	}
 
 	/* ---------- Other ---------- */

@@ -84,7 +84,7 @@ final class Boot {
 				'dashboard_url'          => home_url( '/account/dashboard/' ),
 				'plans_url'              => home_url( '/account/plans/' ),
 				'support_url'            => home_url( '/account/support/' ),
-				'orders_url'             => admin_url( 'admin.php?page=pazhamei-exports' ),
+				'orders_url'             => home_url( '/kitchen/allergens/?day=next' ), // Phase 7: the kitchen's own list for tomorrow.
 				'site_url'               => home_url( '/plans/' ),
 			)
 		);

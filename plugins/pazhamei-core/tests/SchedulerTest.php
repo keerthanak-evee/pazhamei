@@ -96,6 +96,25 @@ final class SchedulerTest extends TestCase {
 		$this->assertSame( '2026-12-09 20:00', $next->setTimezone( $this->ist )->format( 'Y-m-d H:i' ) );
 	}
 
+	public function test_saturday_drafts_job_is_saturday_0430_utc(): void {
+		$tuesday = new DateTimeImmutable( '2026-12-08 10:00:00', $this->ist );
+		$this->assertSame( '2026-12-12 04:30', $this->utc( Scheduler::first_weekly_run( 6, '10:00', $tuesday, $this->ist ) ) );
+		$this->assertSame( '30 4 * * 6', Scheduler::weekly_cron_expression( 6, '10:00', $tuesday, $this->ist ) );
+	}
+
+	public function test_weekly_job_already_past_this_week_moves_a_week_on(): void {
+		$saturday_noon = new DateTimeImmutable( '2026-12-12 12:00:00', $this->ist );
+		$this->assertSame( '2026-12-19 04:30', $this->utc( Scheduler::first_weekly_run( 6, '10:00', $saturday_noon, $this->ist ) ) );
+		$saturday_early = new DateTimeImmutable( '2026-12-12 09:00:00', $this->ist );
+		$this->assertSame( '2026-12-12 04:30', $this->utc( Scheduler::first_weekly_run( 6, '10:00', $saturday_early, $this->ist ) ), 'Later the same day' );
+	}
+
+	public function test_weekly_cron_weekday_follows_utc(): void {
+		// Monday 02:00 IST is Sunday 20:30 UTC: the cron weekday must be Sunday (0).
+		$now = new DateTimeImmutable( '2026-12-08 10:00:00', $this->ist );
+		$this->assertSame( '30 20 * * 0', Scheduler::weekly_cron_expression( 1, '02:00', $now, $this->ist ) );
+	}
+
 	public function test_bad_time_is_refused(): void {
 		$this->expectException( InvalidArgumentException::class );
 		Scheduler::first_run( '8 pm', new DateTimeImmutable( 'now', $this->ist ), $this->ist );

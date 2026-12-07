@@ -179,6 +179,15 @@ final class EngineCommands {
 				'next run UTC' => is_int( $next ) ? gmdate( 'Y-m-d H:i', $next ) : '—',
 			);
 		}
+		foreach ( Scheduler::weekly_jobs() as $hook => $job ) {
+			$next   = as_next_scheduled_action( $hook, array(), Scheduler::GROUP );
+			$rows[] = array(
+				'job'          => $hook,
+				'daily at IST' => gmdate( 'D', strtotime( 'Sunday +' . $job[0] . ' days' ) ) . ' ' . $job[1] . ' (weekly)',
+				'next run IST' => is_int( $next ) ? wp_date( 'D j M Y H:i', $next ) : '—',
+				'next run UTC' => is_int( $next ) ? gmdate( 'Y-m-d H:i', $next ) : '—',
+			);
+		}
 		WP_CLI\Utils\format_items( 'table', $rows, array( 'job', 'daily at IST', 'next run IST', 'next run UTC' ) );
 	}
 

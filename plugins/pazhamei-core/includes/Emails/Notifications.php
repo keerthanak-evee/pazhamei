@@ -21,6 +21,7 @@
 
 namespace Pazhamei\Emails;
 
+use Pazhamei\Domain\AllergyList;
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\DayStatus;
 use Pazhamei\Domain\PackStatus;
@@ -293,7 +294,10 @@ final class Notifications {
 	}
 
 	/**
-	 * 20:05, after the lock: tomorrow's counts and allergen alerts, to the admin.
+	 * 20:05, after the lock: tomorrow's kitchen summary to the admin. It matches
+	 * the /kitchen dashboard (Services\KitchenService): Veg / Non-Veg / Mixed
+	 * counts and the total, then the allergy list (allergies with severity and
+	 * special instructions, severe first marked).
 	 */
 	public function kitchen_summary(): bool {
 		$to       = (string) $this->config['admin_email'];
@@ -302,30 +306,27 @@ final class Notifications {
 			return false;
 		}
 
-		$counts = array();
-		$alerts = array();
-		$total  = 0;
-		foreach ( $this->engine->stores->daily_orders->for_date( $tomorrow ) as $order ) {
-			if ( 'cancelled' === ( $order['status'] ?? '' ) ) {
-				continue; // Cancelled by a holiday or an admin skip: the kitchen does not cook it.
-			}
-			++$total;
-			$label            = Plans::MEAL_TYPES[ $order['meal_type'] ?? '' ] ?? (string) ( $order['meal_type'] ?? '' );
-			$counts[ $label ] = ( $counts[ $label ] ?? 0 ) + 1;
-
-			$allergens = json_decode( (string) ( $order['allergens_json'] ?? '' ), true );
-			if ( is_array( $allergens ) && $allergens ) {
-				$names = array();
-				foreach ( $allergens as $item ) {
-					$names[] = is_array( $item ) ? (string) ( $item['name'] ?? '' ) . ( isset( $item['severity'] ) ? ' (' . $item['severity'] . ')' : '' ) : (string) $item;
-				}
-				$person   = $this->person( (int) $order['customer_id'] );
-				$alerts[] = ( '' !== $person['name'] ? $person['name'] : 'Customer #' . $order['customer_id'] ) . ': ' . implode( ', ', array_filter( $names ) );
-			}
+		$kitchen = $this->engine->kitchen();
+		$counts  = $kitchen->counts( $tomorrow );
+		$lines   = array();
+		foreach ( Plans::MEAL_TYPES as $code => $label ) {
+			$lines[] = $label . ': ' . $counts['types'][ $code ];
 		}
-		$lines = array();
-		foreach ( $counts as $label => $count ) {
-			$lines[] = $label . ': ' . $count;
+
+		$alerts = array();
+		foreach ( $kitchen->allergies( $tomorrow ) as $row ) {
+			$names = array();
+			foreach ( $row['allergens'] as $item ) {
+				$names[] = $item['name'] . ( '' !== $item['severity'] ? ' (' . AllergyList::severity_label( $item['severity'] ) . ')' : '' );
+			}
+			$alert = ( $row['severe'] ? 'SEVERE · ' : '' ) . $row['name'] . ( '' !== $row['area'] ? ', ' . $row['area'] : '' ) . ' · ' . $row['meal_type_label'];
+			if ( $names ) {
+				$alert .= ' · Allergies: ' . implode( ', ', $names );
+			}
+			if ( '' !== $row['instructions'] ) {
+				$alert .= ' · Instructions: ' . preg_replace( '/\s+/', ' ', $row['instructions'] );
+			}
+			$alerts[] = $alert;
 		}
 
 		return $this->send_once(
@@ -336,7 +337,8 @@ final class Notifications {
 			array(
 				'name'       => '',
 				'date'       => Dates::weekday_name( $tomorrow ) . ' ' . Dates::display( $tomorrow ),
-				'total'      => $total,
+				'total'      => $counts['total'],
+				'confirmed'  => $counts['confirmed'],
 				'counts'     => $lines,
 				'alerts'     => $alerts,
 				'orders_url' => (string) $this->config['orders_url'],

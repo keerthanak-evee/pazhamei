@@ -60,6 +60,9 @@ final class Scheduler {
 	public const MORNING_HOOK = 'pz_reminder_morning_job';
 	public const SUMMARY_HOOK = 'pz_kitchen_summary_job';
 
+	/** Phase 8a: Saturday 10:00, draft menus for the next two weeks from the weekly template. */
+	public const DRAFTS_HOOK = 'pz_menu_drafts_job';
+
 	/**
 	 * Hook the jobs up. Called from Plugin::boot().
 	 */
@@ -72,6 +75,7 @@ final class Scheduler {
 		add_action( self::EVENING_HOOK, static fn() => JobStatus::run( self::EVENING_HOOK, static fn() => Boot::notifications()->evening_reminders() ) );
 		add_action( self::MORNING_HOOK, static fn() => JobStatus::run( self::MORNING_HOOK, static fn() => Boot::notifications()->renewal_reminders() ) );
 		add_action( self::SUMMARY_HOOK, static fn() => JobStatus::run( self::SUMMARY_HOOK, static fn() => Boot::notifications()->kitchen_summary() ) );
+		add_action( self::DRAFTS_HOOK, static fn() => JobStatus::run( self::DRAFTS_HOOK, static fn() => Engine::live()->menus()->generate_drafts( Actor::system() ) ) );
 
 		add_action( 'action_scheduler_init', array( self::class, 'maybe_schedule' ) );
 		// A new cutoff time moves the lock job.
@@ -95,6 +99,17 @@ final class Scheduler {
 	}
 
 	/**
+	 * Weekly jobs: hook => array( weekday 1 (Monday) to 7 (Sunday), IST time ).
+	 *
+	 * @return array<string, array{0: int, 1: string}>
+	 */
+	public static function weekly_jobs(): array {
+		return array(
+			self::DRAFTS_HOOK => array( 6, '10:00' ), // Saturday 10:00 IST.
+		);
+	}
+
+	/**
 	 * Schedule the jobs if they aren't, or if their times changed.
 	 */
 	public static function maybe_schedule(): void {
@@ -114,7 +129,8 @@ final class Scheduler {
 	 * When it changes, maybe_schedule() recreates the jobs.
 	 */
 	public static function signature(): string {
-		return PZ_VERSION . '|' . self::SCHEDULE_KIND . '|' . implode( ',', self::jobs() );
+		$weekly = array_map( static fn( $job ) => $job[0] . '@' . $job[1], self::weekly_jobs() );
+		return PZ_VERSION . '|' . self::SCHEDULE_KIND . '|' . implode( ',', self::jobs() ) . '|' . implode( ',', $weekly );
 	}
 
 	/**
@@ -139,6 +155,21 @@ final class Scheduler {
 				self::GROUP
 			);
 		}
+
+		foreach ( self::weekly_jobs() as $hook => $job ) {
+			if ( $replace ) {
+				as_unschedule_all_actions( $hook, array(), self::GROUP );
+			} elseif ( as_has_scheduled_action( $hook, array(), self::GROUP ) ) {
+				continue;
+			}
+			as_schedule_cron_action(
+				self::first_weekly_run( $job[0], $job[1], $now, wp_timezone() ),
+				self::weekly_cron_expression( $job[0], $job[1], $now, wp_timezone() ),
+				$hook,
+				array(),
+				self::GROUP
+			);
+		}
 	}
 
 	/**
@@ -148,7 +179,7 @@ final class Scheduler {
 		if ( ! function_exists( 'as_unschedule_all_actions' ) ) {
 			return;
 		}
-		foreach ( array_keys( self::jobs() ) as $hook ) {
+		foreach ( array_merge( array_keys( self::jobs() ), array_keys( self::weekly_jobs() ) ) as $hook ) {
 			as_unschedule_all_actions( $hook, array(), self::GROUP );
 		}
 		delete_option( self::SIGNATURE_OPTION );
@@ -187,5 +218,40 @@ final class Scheduler {
 			$run = $run->modify( '+1 day' );
 		}
 		return $run->getTimestamp();
+	}
+
+	/**
+	 * UTC timestamp of the next time it is $weekday at $time in $timezone.
+	 *
+	 * @param int               $weekday  1 (Monday) to 7 (Sunday).
+	 * @param string            $time     'HH:MM'.
+	 * @param DateTimeImmutable $now      Current time.
+	 * @param DateTimeZone      $timezone Site timezone.
+	 * @throws InvalidArgumentException For a bad time or weekday.
+	 */
+	public static function first_weekly_run( int $weekday, string $time, DateTimeImmutable $now, DateTimeZone $timezone ): int {
+		if ( $weekday < 1 || $weekday > 7 || ! preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $time, $parts ) ) {
+			throw new InvalidArgumentException( "Weekly job must be a weekday 1-7 and a time like 10:00, got {$weekday} {$time}." );
+		}
+		$local = $now->setTimezone( $timezone );
+		$run   = $local->setTime( (int) $parts[1], (int) $parts[2] );
+		$run   = $run->modify( '+' . ( ( $weekday - (int) $run->format( 'N' ) + 7 ) % 7 ) . ' days' );
+		if ( $run <= $local ) {
+			$run = $run->modify( '+7 days' );
+		}
+		return $run->getTimestamp();
+	}
+
+	/**
+	 * Weekly cron line, in UTC. Saturday 10:00 in Asia/Kolkata gives '30 4 * * 6'.
+	 *
+	 * @param int               $weekday  1 (Monday) to 7 (Sunday), site time.
+	 * @param string            $time     'HH:MM', site time.
+	 * @param DateTimeImmutable $now      Current time.
+	 * @param DateTimeZone      $timezone Site timezone.
+	 */
+	public static function weekly_cron_expression( int $weekday, string $time, DateTimeImmutable $now, DateTimeZone $timezone ): string {
+		$utc = ( new DateTimeImmutable( '@' . self::first_weekly_run( $weekday, $time, $now, $timezone ) ) )->setTimezone( new DateTimeZone( 'UTC' ) );
+		return (int) $utc->format( 'i' ) . ' ' . (int) $utc->format( 'G' ) . ' * * ' . $utc->format( 'w' ); // w: 0 = Sunday … 6 = Saturday.
 	}
 }

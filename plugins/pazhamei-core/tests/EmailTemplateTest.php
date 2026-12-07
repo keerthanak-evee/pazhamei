@@ -112,11 +112,11 @@ final class EmailTemplateTest extends TestCase {
 	public function test_the_kitchen_summary_lists_counts_and_alerts(): void {
 		$body = Messages::body( 'kitchen_summary', self::data() );
 		$this->assertSame( array( 'Vegetarian: 7', 'Non-vegetarian: 5' ), $body['lines'] );
-		$this->assertContains( 'Allergen alerts:', $body['paragraphs'] );
+		$this->assertContains( 'Allergies and special instructions:', $body['paragraphs'] );
 		$this->assertContains( '⚠ Anjali: Peanut (severe)', $body['paragraphs'] );
 
 		$none = self::data();
 		$none['alerts'] = array();
-		$this->assertContains( 'No allergen alerts.', Messages::body( 'kitchen_summary', $none )['paragraphs'] );
+		$this->assertContains( 'No allergies or special instructions.', Messages::body( 'kitchen_summary', $none )['paragraphs'] );
 	}
 }

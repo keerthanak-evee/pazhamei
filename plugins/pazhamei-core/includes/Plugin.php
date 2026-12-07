@@ -13,6 +13,10 @@ namespace Pazhamei;
 use Pazhamei\Access\AdminLockdown;
 use Pazhamei\Admin\EnquiriesPage;
 use Pazhamei\Admin\MealPostType;
+use Pazhamei\Admin\MealSwapPage;
+use Pazhamei\Admin\MenusPage;
+use Pazhamei\Admin\MenuTemplatePage;
+use Pazhamei\Admin\SupportPage;
 use Pazhamei\Admin\ExportsPage;
 use Pazhamei\Emails\Boot as EmailBoot;
 use Pazhamei\Admin\HolidaysPage;
@@ -75,7 +79,11 @@ final class Plugin {
 		HolidaysPage::register();      // wp-admin: Pazhamei > Holidays (with an impact preview).
 		SettingsPage::register();      // wp-admin: Pazhamei > Settings (cutoff, pincodes, jobs, Run lock now).
 		ExportsPage::register();       // wp-admin: Pazhamei > Exports (CSV downloads).
-		MealPostType::register();      // The pz_meal post type (menus point at meals).
+		MealPostType::register();      // The pz_meal post type (menus point at meals) with its Meal details box.
+		MenusPage::register();         // wp-admin: Pazhamei > Menus (dated menus: generate, edit, publish).
+		MenuTemplatePage::register();  // wp-admin: Pazhamei > Weekly menu (the rotation template).
+		MealSwapPage::register();      // wp-admin: Pazhamei > Replace a meal (unavailable meals).
+		SupportPage::register();       // wp-admin: Pazhamei > Support (ticket replies).
 
 		// Subscription engine (Phase 3).
 		PlanProducts::register();       // The trial switch on the plan products.

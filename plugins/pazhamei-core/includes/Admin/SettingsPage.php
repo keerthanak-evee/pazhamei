@@ -14,6 +14,8 @@
 
 namespace Pazhamei\Admin;
 
+use Pazhamei\Domain\Dates;
+use Pazhamei\Domain\MenuRotation;
 use DateTimeImmutable;
 use Pazhamei\Cron\JobStatus;
 use Pazhamei\Cron\Scheduler;
@@ -75,6 +77,12 @@ final class SettingsPage {
 			AdminUi::back( self::SLUG, array(), '', 'The reminder numbers must be whole numbers: meals left 1 to 10, days 1 to 365.' );
 		}
 
+		$rotation = (int) AdminUi::post( 'menu_rotation_weeks' );
+		$anchor   = AdminUi::post( 'menu_rotation_anchor' );
+		if ( $rotation < MenuRotation::MIN_WEEKS || $rotation > MenuRotation::MAX_WEEKS || ! Dates::is_valid( $anchor ) ) {
+			AdminUi::back( self::SLUG, array(), '', 'Menu rotation: pick 1 to 4 weeks and a start date.' );
+		}
+
 		$pincodes = preg_split( '/[\s,]+/', AdminUi::post( 'delivery_pincodes' ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 
 		Settings::set( 'store_open', '' !== AdminUi::post( 'store_open' ) );
@@ -84,6 +92,8 @@ final class SettingsPage {
 		Settings::set( 'renewal_reminder_meals', $meals );
 		Settings::set( 'paused_first_days', $first );
 		Settings::set( 'paused_repeat_days', $repeat );
+		Settings::set( 'menu_rotation_weeks', $rotation );
+		Settings::set( 'menu_rotation_anchor', $anchor );
 		AdminUi::back( self::SLUG, array(), 'Settings saved.' );
 	}
 
@@ -117,6 +127,7 @@ final class SettingsPage {
 			Scheduler::EVENING_HOOK => 'Reminders: tomorrow’s lunch (18:00)',
 			Scheduler::MORNING_HOOK => 'Reminders: renewal (09:00)',
 			Scheduler::SUMMARY_HOOK => 'Kitchen summary email (20:05)',
+			Scheduler::DRAFTS_HOOK  => 'Draft menus for the next 2 weeks (Saturdays)',
 		);
 		foreach ( Scheduler::jobs() as $hook => $time ) {
 			$names[ $hook ] = $names[ $hook ] ?? $hook;
@@ -139,6 +150,15 @@ final class SettingsPage {
 					<tr><th><label for="pz-pins">Delivery pincodes</label></th><td><textarea id="pz-pins" name="delivery_pincodes" rows="3" cols="50"><?php echo esc_textarea( $pincodes ); ?></textarea><p class="description">Six-digit pincodes, separated by commas or spaces. <strong>While this list is empty, any valid pincode is accepted.</strong></p></td></tr>
 					<tr><th><label for="pz-meals">Renewal reminder</label></th><td>Send when <input type="number" min="1" max="10" id="pz-meals" name="renewal_reminder_meals" value="<?php echo esc_attr( (string) Settings::get( 'renewal_reminder_meals' ) ); ?>" size="3"> meals are left (09:00 IST).</td></tr>
 					<tr><th>Paused-a-while reminder</th><td>First after <input type="number" min="1" max="365" name="paused_first_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_first_days' ) ); ?>"> days paused, then every <input type="number" min="1" max="365" name="paused_repeat_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_repeat_days' ) ); ?>"> days.</td></tr>
+					<tr><th><label for="pz-rotation">Menu rotation</label></th><td>
+						<select id="pz-rotation" name="menu_rotation_weeks">
+							<?php for ( $w = MenuRotation::MIN_WEEKS; $w <= MenuRotation::MAX_WEEKS; $w++ ) : ?>
+								<option value="<?php echo esc_attr( (string) $w ); ?>" <?php selected( MenuRotation::clamp_weeks( Settings::get( 'menu_rotation_weeks' ) ), $w ); ?>><?php echo esc_html( 1 === $w ? '1 week (the same menu every week)' : $w . ' weeks' ); ?></option>
+							<?php endfor; ?>
+						</select>
+						starting the week of <input type="date" name="menu_rotation_anchor" value="<?php echo esc_attr( (string) Settings::get( 'menu_rotation_anchor' ) ); ?>" aria-label="Rotation start date">
+						<p class="description">The week holding this date is week 1 of the <a href="<?php echo esc_url( AdminUi::url( MenuTemplatePage::SLUG ) ); ?>">weekly menu</a>; then week 2, and so on, starting again after the last week.</p>
+					</td></tr>
 					<tr><th>Trial</th><td>The trial on/off switch and prices are on <a href="<?php echo esc_url( AdminUi::url( PlansPricesPage::SLUG ) ); ?>">Plans &amp; Prices</a>.</td></tr>
 				</tbody></table>
 				<?php submit_button( 'Save settings' ); ?>
@@ -152,7 +172,7 @@ final class SettingsPage {
 					<?php $run = $runs[ $hook ] ?? null; ?>
 					<tr>
 						<td><?php echo esc_html( $label ); ?></td>
-						<td><?php echo esc_html( Scheduler::jobs()[ $hook ] ?? '—' ); ?></td>
+						<td><?php echo esc_html( Scheduler::jobs()[ $hook ] ?? ( isset( Scheduler::weekly_jobs()[ $hook ] ) ? 'Sat ' . Scheduler::weekly_jobs()[ $hook ][1] : '—' ) ); ?></td>
 						<td><?php echo esc_html( $run ? $run['at'] : 'Never' ); ?></td>
 						<td><?php echo esc_html( $run ? ( $run['ok'] ? 'OK' : 'Failed: ' . $run['note'] ) : '—' ); ?></td>
 					</tr>

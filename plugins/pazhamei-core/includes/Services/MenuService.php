@@ -161,7 +161,7 @@ final class MenuService {
 		$from = MenuRotation::clamp_weeks( $from );
 		$to   = MenuRotation::clamp_weeks( $to );
 		if ( $from === $to ) {
-			throw new RuleViolation( 'Pick two different weeks.' );
+			throw new RuleViolation( 'menu', 'Pick two different weeks.' );
 		}
 		$cells = MenuRepository::template_cells( $from );
 		MenuRepository::replace_template_week( $to, $cells );
@@ -182,10 +182,10 @@ final class MenuService {
 	 */
 	public function save_day( string $date, string $meal_type, array $items, Actor $actor ): int {
 		if ( ! Dates::is_valid( $date ) || 7 === Dates::weekday( $date ) ) {
-			throw new RuleViolation( 'Pick a date from Monday to Saturday.' );
+			throw new RuleViolation( 'menu', 'Pick a date from Monday to Saturday.' );
 		}
 		if ( ! Plans::is_meal_type( $meal_type ) ) {
-			throw new RuleViolation( 'Unknown meal type.' );
+			throw new RuleViolation( 'menu', 'Unknown meal type.' );
 		}
 		$meals = MealCatalog::all();
 		$clean = array();
@@ -247,7 +247,7 @@ final class MenuService {
 		$meal        = $meals[ $meal_id ] ?? null;
 		$replacement = $meals[ $replacement_id ] ?? null;
 		if ( ! $meal || ! $replacement ) {
-			throw new RuleViolation( 'Pick the meal and its replacement.' );
+			throw new RuleViolation( 'menu', 'Pick the meal and its replacement.' );
 		}
 
 		$chosen = array_map( 'intval', $menu_ids );
@@ -256,11 +256,11 @@ final class MenuService {
 			static fn( $use ) => in_array( $use['menu_id'], $chosen, true ) && ! $use['has_replacement']
 		);
 		if ( ! $uses ) {
-			throw new RuleViolation( 'Tick at least one menu to change.' );
+			throw new RuleViolation( 'menu', 'Tick at least one menu to change.' );
 		}
 		$refusal = MealSwap::refusal( self::swap_view( $meal ), self::swap_view( $replacement ), array_column( $uses, 'meal_type' ) );
 		if ( '' !== $refusal ) {
-			throw new RuleViolation( $refusal );
+			throw new RuleViolation( 'menu', $refusal );
 		}
 
 		$changed = 0;
@@ -298,13 +298,13 @@ final class MenuService {
 	 */
 	private function check_meal( ?array $meal, string $slot, string $meal_type ): void {
 		if ( ! $meal ) {
-			throw new RuleViolation( 'A chosen meal no longer exists.' );
+			throw new RuleViolation( 'menu', 'A chosen meal no longer exists.' );
 		}
 		if ( $meal['slot'] !== $slot ) {
-			throw new RuleViolation( sprintf( '%s is not a %s dish.', $meal['name'], strtolower( MealSlots::label( $slot ) ) ) );
+			throw new RuleViolation( 'menu', sprintf( '%s is not a %s dish.', $meal['name'], strtolower( MealSlots::label( $slot ) ) ) );
 		}
 		if ( ! in_array( $meal_type, $meal['types'], true ) ) {
-			throw new RuleViolation( sprintf( '%s is not marked suitable for %s.', $meal['name'], Plans::MEAL_TYPES[ $meal_type ] ) );
+			throw new RuleViolation( 'menu', sprintf( '%s is not marked suitable for %s.', $meal['name'], Plans::MEAL_TYPES[ $meal_type ] ) );
 		}
 	}
 

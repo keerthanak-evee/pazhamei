@@ -127,6 +127,103 @@ final class SupportRepository {
 	}
 
 	/**
+	 * One ticket with its messages (oldest first), or null.
+	 *
+	 * @param int $ticket_id Ticket ID.
+	 * @return array<string, mixed>|null
+	 */
+	public static function find( int $ticket_id ): ?array {
+		$ticket = Db::row( Db::wpdb()->prepare( 'SELECT * FROM %i WHERE id = %d', Db::table( 'support_tickets' ), $ticket_id ) );
+		if ( ! $ticket ) {
+			return null;
+		}
+		$ticket['messages'] = Db::results( Db::wpdb()->prepare( 'SELECT * FROM %i WHERE ticket_id = %d ORDER BY created_at, id', Db::table( 'support_messages' ), $ticket_id ) );
+		return $ticket;
+	}
+
+	/**
+	 * Tickets for the admin list, newest activity first, with a message count.
+	 *
+	 * @param string $status open, answered, closed, or '' for all.
+	 * @param int    $limit  How many.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function list_tickets( string $status, int $limit = 100 ): array {
+		return Db::results(
+			Db::wpdb()->prepare(
+				'SELECT t.*, (SELECT COUNT(*) FROM %i m WHERE m.ticket_id = t.id) AS message_count
+				FROM %i t WHERE (%s = %s OR t.status = %s) ORDER BY t.updated_at DESC, t.id DESC LIMIT %d',
+				Db::table( 'support_messages' ),
+				Db::table( 'support_tickets' ),
+				$status,
+				'',
+				$status,
+				$limit
+			)
+		);
+	}
+
+	/**
+	 * Tickets per status, for the filter links.
+	 *
+	 * @return array<string, int>
+	 */
+	public static function counts(): array {
+		$out = array();
+		foreach ( Db::results( Db::wpdb()->prepare( 'SELECT status, COUNT(*) AS n FROM %i GROUP BY status', Db::table( 'support_tickets' ) ) ) as $row ) {
+			$out[ (string) $row['status'] ] = (int) $row['n'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Add a message to a ticket and touch the ticket.
+	 *
+	 * @param int    $ticket_id   Ticket.
+	 * @param int    $author_id   User ID.
+	 * @param string $author_role 'customer' or 'staff'.
+	 * @param string $body        Text.
+	 * @param string $now         'Y-m-d H:i:s' IST.
+	 * @return int Message ID.
+	 */
+	public static function add_message( int $ticket_id, int $author_id, string $author_role, string $body, string $now ): int {
+		return (int) ( new WpdbTransaction() )->run(
+			static function () use ( $ticket_id, $author_id, $author_role, $body, $now ) {
+				$id = Db::insert(
+					Db::table( 'support_messages' ),
+					array(
+						'ticket_id'   => $ticket_id,
+						'author_id'   => $author_id,
+						'author_role' => $author_role,
+						'body'        => $body,
+						'created_at'  => $now,
+					)
+				);
+				Db::update( Db::table( 'support_tickets' ), array( 'updated_at' => $now ), array( 'id' => $ticket_id ) );
+				return $id;
+			}
+		);
+	}
+
+	/**
+	 * Change a ticket's status.
+	 *
+	 * @param int    $ticket_id Ticket.
+	 * @param string $status    open, answered or closed.
+	 * @param string $now       'Y-m-d H:i:s' IST.
+	 */
+	public static function set_status( int $ticket_id, string $status, string $now ): void {
+		Db::update(
+			Db::table( 'support_tickets' ),
+			array(
+				'status'     => $status,
+				'updated_at' => $now,
+			),
+			array( 'id' => $ticket_id )
+		);
+	}
+
+	/**
 	 * How many tickets the customer raised since a time (a simple flood guard).
 	 *
 	 * @param int    $customer_id Customer.

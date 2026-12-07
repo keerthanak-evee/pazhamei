@@ -99,7 +99,7 @@ final class Messages {
 			),
 			'kitchen_summary' => array(
 				'title'       => 'Pazhamei: tomorrow’s kitchen summary (to the admin)',
-				'description' => 'Sent at 20:05 IST after the lock: counts by meal type and allergen alerts for tomorrow.',
+				'description' => 'Sent at 20:05 IST after the lock: tomorrow’s Veg / Non-Veg / Mixed counts and the allergy list (allergies with severity and special instructions), the same as the kitchen dashboard.',
 				'subject'     => 'Kitchen summary for {summary_date}',
 				'heading'     => 'Tomorrow in the kitchen',
 				'to'          => 'admin',
@@ -233,17 +233,17 @@ final class Messages {
 				break;
 
 			case 'kitchen_summary':
-				$p[]   = 'Tomorrow, ' . ( $data['date'] ?? '' ) . ': ' . ( $data['total'] ?? 0 ) . ' lunches.';
+				$p[]   = 'Tomorrow, ' . ( $data['date'] ?? '' ) . ': ' . ( $data['total'] ?? 0 ) . ' lunches' . ( isset( $data['confirmed'] ) && ! $data['confirmed'] ? ' (provisional: the lock has not run yet).' : '.' );
 				$lines = array_map( 'strval', (array) ( $data['counts'] ?? array() ) );
 				if ( ! empty( $data['alerts'] ) ) {
-					$p[] = 'Allergen alerts:';
+					$p[] = 'Allergies and special instructions:';
 					foreach ( (array) $data['alerts'] as $alert ) {
 						$p[] = '⚠ ' . $alert;
 					}
 				} else {
-					$p[] = 'No allergen alerts.';
+					$p[] = 'No allergies or special instructions.';
 				}
-				$label = 'Open the daily orders';
+				$label = 'Open the kitchen allergy list';
 				$url   = (string) ( $data['orders_url'] ?? '' );
 				break;
 		}
