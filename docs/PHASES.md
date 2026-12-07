@@ -164,6 +164,7 @@ Step 5, caching and client IP (7 Dec 2026):
 Step 6, email (7 Dec 2026, DNS found; OWNER pending):
 - pazhamei.com DNS (Hostinger nameservers) has **two SPF records** (`include:spf.titan.email` and `include:_spf.mail.hostinger.com`), which makes SPF fail everywhere, and MX records for both Hostinger Mail and Titan. No DKIM for WordPress.com (`wpcloud1/2._domainkey` missing). DMARC `p=none`. A placeholder-looking `wordpress-verification=123456` TXT.
 - The policies and footer use `care@pazhameifuelmeals.in`, a different domain from the site (pazhamei.com): the From address decision must settle this.
+- Decision (owner, 8 Dec): the mailbox service is **Titan**. So at Hostinger: delete both SPF TXT records and add one, `v=spf1 include:spf.titan.email include:_spf.wpcloud.com ~all`; delete the Hostinger Mail MX records (`mx1.hostinger.com`, `mx2.hostinger.com`) and keep Titan's; add CNAMEs `wpcloud1._domainkey` → `wpcloud1._domainkey.wpcloud.com` and `wpcloud2._domainkey` → `wpcloud2._domainkey.wpcloud.com` (TTL 3600). Also check Titan's own DKIM in Titan's admin panel. From address: still to decide.
 
 Step 7, GitHub deployments (8 Dec 2026):
 - Decision (owner): add the workflow and the `uat` branch. WordPress.com deploys merge files and never delete them: deleted or renamed files are removed from the servers by hand over SSH (in `CLAUDE.md`).
@@ -183,6 +184,14 @@ Step 10, Razorpay KYC readiness (7 Dec 2026, list):
 - Decisions (owner, 8 Dec): fix policy text that contradicts the rules; keep the refund cancellation fee as [EDIT] for the owner; **don't deploy policy text until the owner has reviewed it**; production stays Private until just before KYC.
 - [x] Terms: the pause-limit [EDIT] is replaced by "There is no limit on how long you can pause. A pause without an end date lasts until you resume it; we never restart your lunches for you." (rule 7). Privacy: website host is "WordPress.com (Automattic)". Refreshed on the local site only (`wp pz install-pages`; both pages were unedited starter content).
 - Policy text reaches a server only when `wp pz install-pages` runs there (no deploy runs it). [ ] OWNER: review `/terms/` and `/privacy-policy/` locally; then run `install-pages` on staging and production.
+
+**Where Phase 2 stopped (8 Dec 2026, ~01:00 IST; paused by the owner):** steps 1, 2, 3, 5 and 8 are done; step 4's drift fix is deployed; step 7's workflow and `uat` branch are pushed. Production runs plugin `aa1c1c5` (Store open off, cron-style jobs) and is **Private**; staging runs the same plugin. `uat` is 2 commits behind `main` (docs and the unreviewed policy text). Next session starts with these, in any order:
+- [ ] **Check the jobs after 20:00 IST on 8 Dec:** the lock and kitchen summary ran at 20:00 to 20:10 (`wp pz jobs`, Action Scheduler `last_attempt_gmt`), and the next lock is 9 Dec 20:00, not later. Same on staging.
+- [ ] **OWNER, step 4:** the cron-job.org pinger (`https://pazhamei.com/wp-cron.php`, GET, every 5 minutes, timeout 30 s, no auth, notify on failure). Then confirm in the Action Scheduler logs that runs come about every 5 minutes.
+- [ ] **OWNER, step 7:** the "Connect repository" clicks (production `main` manual, staging `uat` automatic, Advanced, existing `wpcom.yml`, destination `/wp-content`; stop if WordPress.com refuses the same repo on a second site) and check the GitHub Actions runs are green (`gh` isn't installed locally). Then prove a tiny change via `uat` → staging and `main` → production.
+- [ ] **OWNER, step 6:** email DNS at Hostinger for **Titan** (records in Step 6 above) and the From address decision; then one address everywhere and a test enquiry email.
+- [ ] **OWNER, step 9:** check the Backups page (real-time backups listed). The restore to staging can wait; after it, redo the post-refresh staging steps in `CLAUDE.md`.
+- [ ] **OWNER, step 10:** review `/terms/` and `/privacy-policy/` on the local site; then Claude runs `wp pz install-pages` on staging and production. The rest of the [EDIT] list (step 10 above) stays with the owner; production goes Public just before the Razorpay KYC application.
 
 Steps still pending (owner, 29 Nov 2026: tonight only step 8):
 - [ ] Step 4: scheduled jobs (measure WordPress.com's cron interval; external pinger if needed; jobs in IST; last run on Settings)
