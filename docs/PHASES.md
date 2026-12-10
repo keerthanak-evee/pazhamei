@@ -688,6 +688,16 @@ To do on production (owner):
 Follow-up (owner, 10 Dec evening):
 - [x] About Us "Call or WhatsApp": a link removed because its setting is empty no longer leaves a stray "·" (`SiteText::tidy_separators()`, run only when a link was removed; 2 tests, 496 in all).
 - [x] The Enquire popup has no Area field (Pincode stays). The About Us form keeps Area (optional).
+- Jobs before the deploy (20:16 IST, read-only): 10 Dec lock and summary finished OK on both sites (production 20:01:59 / 20:09:54, staging 20:04:14 / 20:09:08); nothing in progress.
+- Mail (read-only): production and staging have no FluentSMTP; they send through WordPress.com's own mail (core `wp_mail`). With plugin 0.8.0 the From is support@pazhamei.com, so the DNS that matters for site email is SPF `include:_spf.wpcloud.com` and the `wpcloud1`/`wpcloud2._domainkey` CNAMEs (both missing on 10 Dec), plus DMARC. Titan's SPF and MX are for the mailbox itself.
+
+Deployed to staging only, 10 Dec ~20:20 IST: `f5c143b` (theme 0.9.0, plugin 0.8.0, 423 files: 88 theme, 335 plugin; same `git archive` → `tar -x --no-overwrite-dir` method; nothing deleted or renamed since `fc60178`). `uat` fast-forwarded to `f5c143b`.
+- `wp pz install-pages --skip=terms,privacy-policy,refund-policy,delivery-policy`: `/register` created (ID 108); Home, Plans, About Us and FAQ refreshed (never edited); footer (ID 96) migrated to the settings; Woo email From = Pazhamei <support@pazhamei.com>.
+- Comments: default comment and ping status already closed; no page or post had comments open. Jetpack `comments` and `likes` deactivated (`comment-likes` left on).
+- Checks (headless Chrome, private-link cookie): sign-up form shown; unverified sign-in refused with Resend; Resend sends (sent log has both emails); link confirms once, then says "already confirmed"; the account signs in to `/account/dashboard`; Plans Enquire opens the popup with 6-day, focus inside, Esc closes, no Area; `/?enquire=6-day` opens it on load (375 px); About Us has no stray "·"; no JS errors. Store API `/wc/store` (products, cart, batch) and `/wc/v3/products` answer 401 to anonymous visitors. `/tmp/php-errors` unchanged since 29 Nov.
+- Found: WordPress.com shows a CAPTCHA ("Confirm you are human") and its Akismet sign-up check refuses accounts from automated browsers, so the test account was made from WP-CLI the same way the form does (`wc_create_new_customer` + `EmailVerificationService::start`), and the link was taken from the Resend path with the email captured, not sent. The `/register` form submission itself still needs a person in a real browser.
+- Found: staging's page cache can serve a cached "Coming soon" page to a visitor with the private-link cookie; adding any query string gets the real page.
+- Test accounts left on staging: `staging.check.781385@example.test` (#286277386) and `staging.check.866972@example.test` (#286277387).
 
 ## Phase 8: Admin portal
 
