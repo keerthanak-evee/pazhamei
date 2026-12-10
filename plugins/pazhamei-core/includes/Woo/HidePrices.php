@@ -7,10 +7,17 @@
  * the product structured data that search engines read. This removes both for
  * visitors. Signed-in customers see prices (Phase 4).
  *
+ * WooCommerce's Store API (/wp-json/wc/store/...) also lists products with
+ * their prices, so it answers 401 to anonymous visitors (Domain\StoreApiAccess).
+ * Anyone signed in (customers, kitchen, staff, administrators) still gets it.
+ *
  * @package Pazhamei
  */
 
 namespace Pazhamei\Woo;
+
+use Pazhamei\Domain\StoreApiAccess;
+use WP_Error;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,6 +34,25 @@ final class HidePrices {
 	public static function register(): void {
 		add_filter( 'woocommerce_get_price_html', array( self::class, 'price_html' ), 100 );
 		add_filter( 'woocommerce_structured_data_product', array( self::class, 'structured_data' ), 100 );
+		add_filter( 'rest_pre_dispatch', array( self::class, 'guard_store_api' ), 4, 3 );
+	}
+
+	/**
+	 * Refuse every Store API request from an anonymous visitor.
+	 *
+	 * @param mixed            $result  Response so far (null = carry on).
+	 * @param \WP_REST_Server  $server  Server.
+	 * @param \WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public static function guard_store_api( $result, $server, $request ) {
+		if ( null !== $result || ! $request instanceof \WP_REST_Request ) {
+			return $result;
+		}
+		if ( StoreApiAccess::blocks( $request->get_route(), is_user_logged_in() ) ) {
+			return new WP_Error( 'pz_sign_in_required', StoreApiAccess::MESSAGE, array( 'status' => 401 ) );
+		}
+		return $result;
 	}
 
 	/**
