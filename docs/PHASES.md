@@ -699,6 +699,38 @@ Deployed to staging only, 10 Dec ~20:20 IST: `f5c143b` (theme 0.9.0, plugin 0.8.
 - Found: staging's page cache can serve a cached "Coming soon" page to a visitor with the private-link cookie; adding any query string gets the real page.
 - Test accounts left on staging: `staging.check.781385@example.test` (#286277386) and `staging.check.866972@example.test` (#286277387).
 
+## Sign-in restyle: Login | Register | Reset tabs (10 Dec 2026)
+
+Prototype: the "#login" view of `design/prototype-login-tabs.html` (copy of the owner's `Fuel-Meals-Premium-Prototype.html`; the "v3" copy throws a JS error before that view draws). Screenshots: `design/compare/sign-in/` (`prototype-*`, `site-*` = local, `staging-*`).
+
+Owner decisions (10 Dec 2026):
+1. **One page, `/sign-in/`, three tabs** as plain links: `?view=login` (default), `?view=register`, `?view=reset`. Each works without JavaScript and can be linked to. `/register` → 301 `/sign-in/?view=register` (query kept).
+2. **Layout from the prototype**, same theme colours and fonts: left maroon panel (tag "Your lunch, on your terms", "Welcome back to better lunch days.", short line, food illustration), right white card ("Pazhamei account" label, heading per tab: "Sign in to continue" / "Create an account" / "Reset your password", the tabs). Both editable in the block editor. On phones the panel is a short banner above the card (no illustration).
+3. **Same fields and logic**; no "Demo role" dropdown, no "simulated sign-in" note.
+   - Login: email, password, Sign in, "Forgot password?" → Reset tab, "Didn't get the confirmation email? Resend" opens the resend form.
+   - Register: name, email, mobile, pincode, password, confirm password, plus a **required "I accept the terms and privacy policy"** tick (links to `/terms/` and `/privacy-policy/`, checked on the server too), "Create account".
+   - Reset: email, "Send reset link"; WooCommerce's reset flow; **the same reply whether or not the email has an account**.
+   - Messages (wrong password, unverified, link sent, confirmed) show inside the card.
+4. **Header: one "Sign in" button** for visitors ("Sign up" removed); signed-in users keep their account link.
+
+Done:
+- [x] `Domain/AuthView` (which tab, tab URLs, which blocks show), block `pz/auth-tabs`, `pz/account-form` 0.5.0 (new labels, terms tick, Reset form, generic reset reply), `Woo/AccountForms` (leaves the other tabs' blocks out of the page; unknown reset emails get the same "sent" page), `Domain/Registration` (terms required), `Access/MovedPages` (`/register`), `pz/portal-nav` 0.2.0 (one button). Pattern `page-sign-in` rewritten; `page-register` deleted; `/register` page retired by the installer (trashed; its URL redirects). Theme 0.10.0, plugin 0.8.0 (no schema change).
+- [x] Blocks marked `pz-auth__only-<view>` (one dash) show only on that tab. **No `--` in block attributes:** the block editor stores `--` as `--`, and an unslashed save turns that into `u002du002d`.
+- [x] **Installer fix** (`Install/ContentFingerprint`): new pages were created without `wp_slash()`, so `wp_insert_post()` stripped the backslash of `-`. Those pages never matched their starter fingerprint again (production `/sign-in` and staging `/register` were seen as "edited"). New pages are now slashed; the fingerprint check puts the backslash back before comparing, so such pages count as untouched and the next refresh saves them correctly. Read-only check on production: `/sign-in` now matches its fingerprint, so `install-pages` will refresh it.
+- [x] Tests: 513 (AuthView 9, ContentFingerprint 5, `/register` redirect and link rewrite, terms required).
+- [x] Local browser checks (1440 and 375 px): tabs, headings, fields, terms refused without the tick, errors in the card, sign-up → link sent → unverified refused with Resend → confirmed, reset reply identical for unknown and known email, signed-in customer goes to the dashboard, account pages have no tabs or panel, header one button, no JS errors, no sideways scroll. Editor: `/sign-in` 19 blocks, 0 invalid.
+
+Deployed to staging only, 10 Dec ~21:40 IST: `524cf6d`, then `03ef3ec` (429 files; same `git archive` → `tar -x --no-overwrite-dir` method).
+- `themes/pazhamei-theme/patterns/page-register.php` **removed by hand** over SSH (WordPress.com deploys don't delete). Remove it the same way on production after its deploy.
+- `wp pz install-pages --skip=terms,privacy-policy,refund-policy,delivery-policy`: `/register` (ID 108) moved to Trash, its URL redirects.
+- `/sign-in` (ID 49) did not match its stored fingerprint even with the escapes repaired (cause not found; production's copy does match), so it was refreshed **once by hand** with the current starter content (`wp_update_post`, staging-only guard, only if it still had the old `pz-auth__view` layout; a revision keeps the old content). It had been checked first: identical to the 27 Nov starter apart from the site address, media IDs and stripped escapes.
+- Checks (headless Chrome, private-link cookie, 1440 and 375 px): 20/20. Login, Register and Reset tabs (one heading, right fields and buttons); header one "Sign in"; `/register/?utm_source=flyer` → 301 `/sign-in/?view=register&utm_source=flyer`; wrong password and unverified (with Resend link) in the card; terms not ticked refused; reset reply identical for unknown and known email; verified account signs in to `/account/dashboard`, header shows "My account, Sign out"; account pages "Your account" with no tabs or panel; no JS errors. `/tmp/php-errors`: nothing from the site since 29 Nov (6 warnings at 16:08 UTC came from a read-only check script of mine, not site code).
+- Test account added on staging: `staging.unverified.919862@example.test` (#286277389, left unverified on purpose).
+- Not changed (pre-existing): WooCommerce's own privacy text still shows under the Register form; a wrong password for a known email says so (WordPress core message), which tells whether an account exists. Real sign-up through the form still needs a person (WordPress.com CAPTCHA / Akismet sign-up check).
+
+On production (when the owner says go):
+- [ ] Deploy, remove `patterns/page-register.php` by hand, run `install-pages` with the same `--skip`. Production has no `/register` page; `/sign-in` should refresh by itself (fingerprint now matches).
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):
