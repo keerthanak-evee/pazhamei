@@ -153,7 +153,7 @@ Step 4, scheduled jobs (7 Dec 2026, findings; CHECKPOINT):
 - **Bug found: the daily jobs drift.** Action Scheduler's interval schedule sets the next run to "time it actually ran + 24 h" (`ActionFactory::repeat()` → `IntervalSchedule::calculate_next()`, AS 4.1.0), so each late tick is added on. Since 29 Nov the lock job moved from 20:00 to 20:25 IST and close-day from 23:30 to 00:04 IST (the next day). The Scheduler comment "it never drifts" is wrong. Proposed fix (awaiting OK): cron-style schedules (`as_schedule_cron_action`, the IST time converted to UTC minute and hour), a new scheduling signature so every site reschedules on deploy, and tests.
 - [x] **Fix (owner OK, 8 Dec):** all six jobs are Action Scheduler cron actions (`Scheduler::cron_expression()`: the IST time as a UTC cron line, e.g. 20:00 → `30 14 * * *`); the schedule signature now includes `cron`, so every site recreates its jobs once after the deploy (`Scheduler::signature()`, also used by `wp pz jobs --reschedule`). 3 new tests, including one that runs Action Scheduler's own cron parser on a run 25 minutes late and gets the next day's 20:00 (405 tests). Checked locally: 6 pending jobs, all `ActionScheduler_CronSchedule`, at 20:00, 20:05, 23:30, 00:10, 18:00 and 09:00 IST.
 - [x] Deployed `aa1c1c5` (plugin only, LF, 263 files) to staging, then production, 8 Dec 00:30 IST. On both, `wp pz jobs` recreated the six jobs, all `ActionScheduler_CronSchedule` at the exact IST times (next lock Tue 8 Dec 20:00). Rescheduling replaced tonight's drifted 00:44 pack-status run with tomorrow's 00:10, so `wp pz run-status` was run by hand on both (safe to rerun; nothing to change). Close day had already run at 00:05.
-- [ ] Check after 8 Dec 20:00 IST: the lock and summary ran at 20:00 to 20:10, and the next lock is 9 Dec 20:00 (not later).
+- [x] Checked 10 Dec (see "Deployed 10 Dec" under Phases 7 and 8a): on 8 and 9 Dec the lock and the summary ran on time on both sites; the next lock is 10 Dec 20:00. No drift.
 - [ ] OWNER: cron-job.org pinger (`https://pazhamei.com/wp-cron.php`, GET, every 5 minutes, timeout 30 s, no auth, notify on failure).
 - Jobs and last-run times: `wp pz jobs` lists all six; JobStatus records last runs for the Settings screen (to check in the browser).
 
@@ -186,7 +186,7 @@ Step 10, Razorpay KYC readiness (7 Dec 2026, list):
 - Policy text reaches a server only when `wp pz install-pages` runs there (no deploy runs it). [ ] OWNER: review `/terms/` and `/privacy-policy/` locally; then run `install-pages` on staging and production.
 
 **Where Phase 2 stopped (8 Dec 2026, ~01:00 IST; paused by the owner):** steps 1, 2, 3, 5 and 8 are done; step 4's drift fix is deployed; step 7's workflow and `uat` branch are pushed. Production runs plugin `aa1c1c5` (Store open off, cron-style jobs) and is **Private**; staging runs the same plugin. `uat` is 2 commits behind `main` (docs and the unreviewed policy text). Next session starts with these, in any order:
-- [ ] **Check the jobs after 20:00 IST on 8 Dec:** the lock and kitchen summary ran at 20:00 to 20:10 (`wp pz jobs`, Action Scheduler `last_attempt_gmt`), and the next lock is 9 Dec 20:00, not later. Same on staging.
+- [x] **Check the jobs after 20:00 IST on 8 Dec:** done 10 Dec, all on time (details under Phases 7 and 8a, "Deployed 10 Dec").
 - [ ] **OWNER, step 4:** the cron-job.org pinger (`https://pazhamei.com/wp-cron.php`, GET, every 5 minutes, timeout 30 s, no auth, notify on failure). Then confirm in the Action Scheduler logs that runs come about every 5 minutes.
 - [ ] **OWNER, step 7:** the "Connect repository" clicks (production `main` manual, staging `uat` automatic, Advanced, existing `wpcom.yml`, destination `/wp-content`; stop if WordPress.com refuses the same repo on a second site) and check the GitHub Actions runs are green (`gh` isn't installed locally). Then prove a tiny change via `uat` → staging and `main` → production.
 - [ ] **OWNER, step 6:** email DNS at Hostinger for **Titan** (records in Step 6 above) and the From address decision; then one address everywhere and a test enquiry email.
@@ -567,7 +567,7 @@ Not done here (later phases):
 - [ ] Browser check of the emails in a real inbox on a phone (Phase 2, once SMTP is set up).
 ## Phases 7 and 8a: Kitchen portal, menus and support replies (simplified)
 
-Prompt: `docs/prompts/phase-7-8a.md`. Local only; Phase 2 is paused and nothing is deployed.
+Prompt: `docs/prompts/phase-7-8a.md`. Built locally; deployed to staging and production on 10 Dec 2026 (see "Deployed 10 Dec" below).
 
 Decisions (owner, Phase 7/8a kickoff, 8 Dec 2026):
 1. The kitchen does **not** need "what to cook", production quantities, ingredient totals or allergen-vs-menu conflicts. It needs only the **Veg / Non-Veg / Mixed counts** (today and tomorrow) and **a list of the orders with allergies**, showing the customer's allergies as entered in their profile. The kitchen staff handle allergies themselves; the system only shows the information.
@@ -578,7 +578,7 @@ Decisions (owner, Phase 7/8a kickoff, 8 Dec 2026):
 6. Delivery status buttons (Packed / Out for delivery / Delivered / Failed) are left out for now (open decision, below). The 23:30 auto-mark-delivered setting keeps the counts right without them.
 7. The file plan was approved ("OK"), with this left out of the prototype's Kitchen screens: meal-wise production quantities, the allergen "safety lock" with QC unlock, the Pending / Cooking / Packed figure and dispatch time, and the packing queue with Packed buttons.
 
-Built (plugin 0.7.0, theme 0.8.0; local only, not deployed):
+Built (plugin 0.7.0, theme 0.8.0; deployed 10 Dec 2026):
 - [x] **Schema 0.7.0:** `wp_pz_menu_templates` holds one meal per cell (`rotation_week`, `weekday`, `meal_type`, `slot`; UNIQUE `cell`; the old key is dropped by the installer); `wp_pz_menu_items.slot`. Settings `menu_rotation_weeks` (1–4, default 1) and `menu_rotation_anchor`. `docs/DATA-MODEL.md` updated.
 - [x] **Rules (plain PHP, tested):** `MealSlots`, `MenuRotation`, `MenuDrafts` (template → drafts, never overwrites, skips Sundays and Unavailable meals), `MenuBoard` (customers see published only, plate order), `MealSwap` (same slot, suitable types, warnings for published and locked), `KitchenCounts` (confirmed from daily orders after the lock job, provisional from the schedule before it), `AllergyList` (only allergies or instructions, severity, severe flag, sorted), `MenuSample`, `PlanCardMode`.
 - [x] **Services:** `MenuService` (drafts, template week and copy, edit a day, publish/unpublish, swap; every change in `change_log`), `MealCatalog`, `MenuDisplay`, `KitchenService`, `SupportService` (+ `SupportStore`/`SupportDbStore`).
@@ -607,6 +607,36 @@ Assumptions (change any by telling me):
 - Local data quirk: user `lakshmi.r` (#13) has the name "Anjali Srinivasan" in their profile and billing, so the allergy list shows that name twice. It's test data from an earlier phase, not a bug.
 
 Left out of the prototype's Kitchen screens (owner decision): meal-wise production quantities (with kg/litres), the allergen "Safety Lock" and "Verify separate prep & unlock", the "Pending / Cooking / Packed" figure and target dispatch time, the customer-wise packing and fulfilment queue with Packed / Ready buttons, and order IDs. Kept: the Today / Tomorrow view, the count cards and the allergy list (as a plain, printable list).
+
+Deployed 10 Dec 2026 (prompt: check last night's jobs, deploy 7/8a staging first, bring `uat` up to date; finish before 19:45 IST):
+
+Decisions (owner, 10 Dec):
+- Don't refresh the policy pages (terms, privacy-policy, refund-policy, delivery-policy) on the servers yet: the owner hasn't reviewed the text.
+- Don't seed sample menus on staging or production.
+- Production stays Private, with Store open off.
+
+Jobs (checked 14:45 IST, read-only, `pz_job_runs` and Action Scheduler `last_attempt_gmt`):
+- Production: lock 8 Dec 20:00:15 and 9 Dec 20:00:03; summary 8 Dec 20:05:09 and 9 Dec 20:05:02. All other jobs ran on time too (close day 23:30:00, pack status 00:15, reminders 18:00 and 09:05).
+- Staging: lock 8 Dec 20:03:58 and 9 Dec 20:04:21; summary 8 Dec 20:09:30 and 9 Dec 20:09:19. These are inside the 20:00 to 20:10 window but up to 4.5 minutes late (no outside pinger on staging; production has none yet either, so its promptness is luck). The drift fix holds: each run is based on the 20:00 schedule, not on the last run.
+- Both sites: the next lock is **Thu 10 Dec 20:00**, the summary 20:05.
+
+Code deployed: `fc60178` (theme 0.8.0 and plugin 0.7.0, 387 files: 87 theme and 300 plugin; LF; no tests, Composer files or `phpunit.xml.dist`), the same `git archive` → `tar -x --no-overwrite-dir` method. No files were deleted or renamed since the last deploys, so nothing needs removing by hand. `tar` reports "Cannot change mode" on WordPress.com's own `plugins/` and `themes/` folders and exits 2; every file is written.
+- [x] **New: `wp pz install-pages --skip=<paths>`** (commit `fc60178`, 4 tests, 466 in all): pages named there are left exactly as they are (no starter refresh, template change, retiring or relinking). This is how the kitchen and Plans changes went out without the unreviewed policy text. Run on both sites: `wp pz install-pages --skip=terms,privacy-policy,refund-policy,delivery-policy`.
+- Staging, 14:47 to 15:00 IST:
+  - [x] Version check upgraded the tables to 0.7.0: `wp_pz_menu_templates` has `rotation_week` and `slot`, UNIQUE `cell`, and the old `weekday_type_meal` key is dropped; `wp_pz_menu_items.slot` is added. The weekly `pz_menu_drafts_job` is scheduled (Sat 12 Dec 10:00); the six daily jobs are unchanged.
+  - [x] `install-pages --skip=…`: `/kitchen/` and `/kitchen/allergens/` refreshed (template `page-landing`); Production sheet (66) and Dispatch (67) moved to Trash (301 to `/kitchen/`); Kitchen menu (78) is Dashboard and Allergies. The four policy pages: content hashes and modified dates unchanged.
+  - Found: **staging's Plans page wasn't refreshed** because WordPress.com's "Pull from production" swaps `pazhamei.com` for the staging domain in page content, so the starter fingerprint no longer matched. Confirmed that the content with the production URL put back matched the stored fingerprint exactly (nobody had edited it), then set the fingerprint to the current content and reran the same command: Plans now has the three `pz/menu-sample` tabs. Any storefront page refreshed after a future pull will hit the same thing; the fix is the same check.
+  - [x] Kitchen user **`uat_kitchen`** (`uat.kitchen@example.test`, ID 286277385, role `pz_kitchen`) with a random password nobody has seen; WordPress's reset email sent (the guard delivers it to the admin address). **[ ] OWNER:** set its password from that email.
+  - [x] Browser checks (headless Chrome, short-lived sessions made over SSH and destroyed afterwards; 22/22; screenshots in `design/compare/phase-7-8a/staging/`): as `uat_kitchen` at 1440 and 375, `/kitchen/` shows Today (Confirmed) and Tomorrow (Provisional) with 8 count cards (all 0: no packs on staging), `/kitchen/allergens/` shows the empty message and the Print button, the menu is Dashboard and Allergies, `/kitchen/production/` and `/kitchen/dispatch/` redirect 301 to `/kitchen/`, and wp-admin and `/manage` send them to `/kitchen/`. As a visitor (share link), Plans at 1440 and 375 shows the three tabs with "Menu coming soon" (no menus published) and no old sample menu; `/kitchen` goes to sign-in. As `uat_customer`, `/account/meals/` shows "Menu coming soon" at 1440 and 375, and `/kitchen` goes to their dashboard. As the administrator, Meals, Menus, Weekly menu, Replace a meal, Support and Settings (with the "Draft menus" job) open, and the kitchen dashboard works. No console errors and no sideways scroll at 375 px.
+  - [x] 0 PHP errors: `/tmp/php-errors` (the PHP `error_log`) unchanged, 47 lines, last written 29 Nov.
+- Production, 15:00 to 15:05 IST:
+  - [x] Tables upgraded to 0.7.0; `SHOW CREATE TABLE` for both menu tables is identical to staging. The weekly drafts job is scheduled; the daily jobs are unchanged (next lock 10 Dec 20:00).
+  - Found: the 0.6.0 → 0.7.0 upgrade **ran twice at the same moment** (a web or cron request and a WP-CLI call both saw 0.6.0), so the second run's `ALTER TABLE`s logged 4 "Duplicate column/key" database notices in `/tmp/php-errors` (09:29:58 UTC). Harmless: the first run had already made the changes, and the end state matches staging. Possible later fix: a short lock (transient) around `Installer::maybe_upgrade()`.
+  - [x] `install-pages --skip=…`: Plans refreshed (fingerprints matched on production), `/kitchen/` and `/kitchen/allergens/` refreshed, Production sheet and Dispatch trashed, Kitchen menu is Dashboard and Allergies. The four policy pages: hashes and modified dates unchanged.
+  - [x] Checked on the server (the site is Private, and sign-in sessions on production are not made by Claude): rendered `/kitchen/`, `/kitchen/allergens/`, `/plans/` and `/account/meals/` as the administrator with a PHP error handler (no warnings; the kitchen counts, the Print button and "Menu coming soon" are present; no old sample menu); the Menus, Weekly menu, Replace a meal and Support screens and the `pz_meal` type are loaded. Store open is off, `blog_public` -1 (Private), environment `production`, 0 menus and 0 meals (not seeded). Visitors get WordPress.com's "Private Site" page.
+  - [x] No PHP errors from our code: `/tmp/php-errors` gained only the 4 notices above and Claude's own mistaken `wp eval` at 09:14 UTC (an undefined constant typed in the CLI, not site code).
+  - Not done on production: a browser check as a kitchen user (no kitchen account there; create one when the kitchen starts).
+- [x] `uat` fast-forwarded to `main`, so both branches match what is on the servers.
 
 Later / open decisions:
 - [ ] **Open:** delivery status buttons on the kitchen portal (Packed / Out for delivery / Delivered / Failed). Left out for now; the 23:30 auto-mark-delivered setting keeps the counts right without them.
