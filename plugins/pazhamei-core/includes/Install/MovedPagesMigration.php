@@ -72,14 +72,15 @@ final class MovedPagesMigration {
 	 * After the pages and menus are installed: retire pages, fix the Storefront menu, relink old URLs.
 	 *
 	 * @param callable $is_untouched fn( \WP_Post $page ): bool, true if nobody edited the page's starter content.
+	 * @param string[] $skip         Page paths to leave exactly as they are (`--skip`).
 	 * @return array<int, array{type: string, text: string}> Report lines.
 	 */
-	public static function tidy_up( callable $is_untouched ): array {
+	public static function tidy_up( callable $is_untouched, array $skip = array() ): array {
 		return array_merge(
-			self::retire_pages( $is_untouched ),
+			self::retire_pages( $is_untouched, $skip ),
 			self::update_storefront_menu(),
 			self::update_kitchen_menu(),
-			self::relink_saved_content( $is_untouched )
+			self::relink_saved_content( $is_untouched, $skip )
 		);
 	}
 
@@ -131,14 +132,15 @@ final class MovedPagesMigration {
 	 * Move retired pages to the Trash (recoverable), unless someone edited them.
 	 *
 	 * @param callable $is_untouched See tidy_up().
+	 * @param string[] $skip         See tidy_up().
 	 * @return array<int, array{type: string, text: string}>
 	 */
-	private static function retire_pages( callable $is_untouched ): array {
+	private static function retire_pages( callable $is_untouched, array $skip ): array {
 		$report = array();
 
 		foreach ( PageList::RETIRED as $slug ) {
 			$page = get_page_by_path( $slug, OBJECT, 'page' );
-			if ( ! $page || 'trash' === $page->post_status ) {
+			if ( ! $page || 'trash' === $page->post_status || in_array( $slug, $skip, true ) ) {
 				continue;
 			}
 			if ( ! $is_untouched( $page ) ) {
@@ -215,9 +217,10 @@ final class MovedPagesMigration {
 	 * template parts, Navigation menus, and pages. Only the links change.
 	 *
 	 * @param callable $is_untouched See tidy_up(). An untouched page keeps counting as untouched.
+	 * @param string[] $skip         See tidy_up(): these pages are not relinked.
 	 * @return array<int, array{type: string, text: string}>
 	 */
-	private static function relink_saved_content( callable $is_untouched ): array {
+	private static function relink_saved_content( callable $is_untouched, array $skip ): array {
 		$report = array();
 		$posts  = get_posts(
 			array(
@@ -228,6 +231,9 @@ final class MovedPagesMigration {
 		);
 
 		foreach ( $posts as $post ) {
+			if ( 'page' === $post->post_type && in_array( get_page_uri( $post ), $skip, true ) ) {
+				continue;
+			}
 			$content = MovedPages::rewrite_links( (string) $post->post_content, home_url() );
 			if ( in_array( $post->post_type, array( 'wp_template_part', 'wp_template' ), true ) ) {
 				$content = str_replace( self::OLD_FOOTER_LABEL, '>About Us</a>', $content );

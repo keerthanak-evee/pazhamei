@@ -46,6 +46,37 @@ final class PageInstaller {
 	private array $report = array();
 
 	/**
+	 * Paths of pages to leave exactly as they are this run (`--skip`), e.g. 'terms'.
+	 *
+	 * @var string[]
+	 */
+	private array $skip;
+
+	/**
+	 * @param string[] $skip Page paths to leave alone (see skip_paths()).
+	 */
+	public function __construct( array $skip = array() ) {
+		$this->skip = $skip;
+	}
+
+	/**
+	 * Turn the `--skip` text into page paths: "/terms/, privacy-policy" → ['terms', 'privacy-policy'].
+	 *
+	 * @param string $list Comma-separated page paths.
+	 * @return string[]
+	 */
+	public static function skip_paths( string $list ): array {
+		$paths = array();
+		foreach ( explode( ',', $list ) as $path ) {
+			$path = strtolower( trim( trim( $path ), '/' ) );
+			if ( '' !== $path && ! in_array( $path, $paths, true ) ) {
+				$paths[] = $path;
+			}
+		}
+		return $paths;
+	}
+
+	/**
 	 * Run every step and return the report.
 	 *
 	 * @return array<int, array{type: string, text: string}>
@@ -58,7 +89,7 @@ final class PageInstaller {
 		$this->install_pages();
 		$this->link_privacy_page();
 		$this->install_menus();
-		$this->report = array_merge( $this->report, MovedPagesMigration::tidy_up( array( self::class, 'is_untouched' ) ) );
+		$this->report = array_merge( $this->report, MovedPagesMigration::tidy_up( array( self::class, 'is_untouched' ), $this->skip ) );
 		$this->set_front_page();
 		$this->set_woocommerce_account_page();
 		$this->report = array_merge( $this->report, WooAccountSettings::apply() ); // Registration on, guest checkout off.
@@ -75,6 +106,10 @@ final class PageInstaller {
 			$path     = self::path( $page );
 			$existing = get_page_by_path( $path, OBJECT, 'page' );
 
+			if ( $existing && in_array( $path, $this->skip, true ) ) {
+				$this->note( 'exists', "Page /{$path}/ (ID {$existing->ID}) left as it is (--skip)" );
+				continue;
+			}
 			if ( $existing ) {
 				$this->note( 'exists', "Page /{$path}/ (ID {$existing->ID})" );
 				$this->tidy_existing_page( $existing, $page, $path );

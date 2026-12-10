@@ -36,14 +36,26 @@ final class Commands {
 	 * Existing pages and menus are never changed. Also sets Home as the
 	 * front page and /sign-in as WooCommerce's My Account page.
 	 *
+	 * ## OPTIONS
+	 *
+	 * [--skip=<paths>]
+	 * : Comma-separated page paths to leave exactly as they are this run
+	 * (no starter-content refresh, template change, retiring or relinking),
+	 * e.g. policy pages the owner has not reviewed yet.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp pz install-pages
+	 *     wp pz install-pages --skip=terms,privacy-policy,refund-policy,delivery-policy
 	 *
 	 * @subcommand install-pages
+	 *
+	 * @param array<int, string>    $args       Unused.
+	 * @param array<string, string> $assoc_args --skip.
 	 */
-	public function install_pages(): void {
-		$report = ( new PageInstaller() )->run();
+	public function install_pages( array $args = array(), array $assoc_args = array() ): void {
+		$skip   = PageInstaller::skip_paths( (string) ( $assoc_args['skip'] ?? '' ) );
+		$report = ( new PageInstaller( $skip ) )->run();
 
 		$counts = array();
 		foreach ( $report as $line ) {
