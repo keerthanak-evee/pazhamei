@@ -2,11 +2,11 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "pz/account-form",
-	"version": "0.4.0",
+	"version": "0.5.0",
 	"title": "Account form",
 	"category": "widgets",
 	"icon": "admin-users",
-	"description": "One form of the sign-in page: Sign in, Register, Forgot password, or the WooCommerce account pages (orders). Shown only when the page is in that view.",
+	"description": "One form of the sign-in page: the Login, Register or Reset tab, or the WooCommerce account pages (orders). Shown only when the page is on that tab.",
 	"keywords": [ "sign in", "login", "register", "password" ],
 	"textdomain": "pazhamei-core",
 	"attributes": {

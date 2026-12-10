@@ -4,6 +4,7 @@
  *
  * - /about-contact/  -> /about-us/            (the page was renamed "About Us")
  * - /enquire/        -> /about-us/#contact    (the enquiry form lives on About Us now)
+ * - /register/       -> /sign-in/?view=register (Sign up is the Register tab of /sign-in, 10 Dec 2026)
  *
  * Any query string is kept, so /enquire/?plan=6-day lands on
  * /about-us/?plan=6-day#contact with the plan pre-selected.
@@ -30,6 +31,7 @@ final class MovedPages {
 	public const MOVED = array(
 		'about-contact'      => array( '/about-us/', '' ),
 		'enquire'            => array( '/about-us/', 'contact' ),
+		'register'           => array( '/sign-in/?view=register', '' ), // A new path may carry its own query.
 		'kitchen/production' => array( '/kitchen/', '' ), // Not needed (owner decision, Phase 7).
 		'kitchen/dispatch'   => array( '/kitchen/', '' ),
 	);
@@ -119,6 +121,8 @@ final class MovedPages {
 	private static function build( string $slug, string $query ): string {
 		list( $path, $fragment ) = self::MOVED[ $slug ];
 
-		return $path . ( '' !== $query ? '?' . $query : '' ) . ( '' !== $fragment ? '#' . $fragment : '' );
+		$join = false === strpos( $path, '?' ) ? '?' : '&';
+
+		return $path . ( '' !== $query ? $join . $query : '' ) . ( '' !== $fragment ? '#' . $fragment : '' );
 	}
 }

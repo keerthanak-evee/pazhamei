@@ -66,6 +66,7 @@ final class EnquiryPopupTest extends TestCase {
 			'pz_pincode'   => '600001',
 			'password'     => 'Banana-Leaf-2026',
 			'pz_password2' => 'Banana-Leaf-2026',
+			'pz_terms'     => '1',
 		);
 		$nobody = static fn( string $mobile ) => false;
 

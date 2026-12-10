@@ -13,23 +13,6 @@
 	gap: 0.5rem;
 }
 
-/* "Sign in · Sign up" for visitors: two links inside one button. */
-.pz-portal-nav__auth .wp-block-button__link {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.45em;
-}
-
-.pz-portal-nav__auth a {
-	color: inherit;
-	text-decoration: none;
-}
-
-.pz-portal-nav__auth a:hover,
-.pz-portal-nav__auth a:focus-visible {
-	text-decoration: underline;
-}
-
 /* Tap-to-call: phones only. */
 .pz-portal-nav__call {
 	display: none;
@@ -48,7 +31,7 @@
 	}
 }
 
-/* Small phones: keep logo, menu, call and "Sign in · Sign up" on one row. */
+/* Small phones: keep logo, menu, call and "Sign in" on one row. */
 @media (max-width: 480px) {
 	.pz-portal-nav {
 		gap: 0.4rem;
@@ -60,8 +43,7 @@
 	}
 
 	.pz-portal-nav__auth .wp-block-button__link {
-		gap: 0.3em;
-		padding: 0.45rem 0.7rem;
+		padding: 0.45rem 0.8rem;
 		font-size: 0.8rem;
 	}
 }

@@ -17,7 +17,6 @@ use Pazhamei\Access\Portals;
 use Pazhamei\Domain\SiteInfo;
 use Pazhamei\Settings;
 use Pazhamei\Storefront\Icons;
-use Pazhamei\Woo\SignUp;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -58,11 +57,7 @@ $pz_tel = Portals::STOREFRONT === PagePortal::current() ? SiteInfo::tel_href( Se
 	<div class="pz-portal-nav__account wp-block-buttons">
 		<?php if ( ! is_user_logged_in() ) : ?>
 			<div class="wp-block-button pz-portal-nav__auth">
-				<span class="wp-block-button__link wp-element-button">
-					<a href="<?php echo esc_url( home_url( '/sign-in/' ) ); ?>"><?php esc_html_e( 'Sign in', 'pazhamei-core' ); ?></a>
-					<span aria-hidden="true">·</span>
-					<a href="<?php echo esc_url( home_url( SignUp::PATH ) ); ?>"><?php esc_html_e( 'Sign up', 'pazhamei-core' ); ?></a>
-				</span>
+				<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( home_url( '/sign-in/' ) ); ?>"><?php esc_html_e( 'Sign in', 'pazhamei-core' ); ?></a>
 			</div>
 		<?php endif; ?>
 		<?php foreach ( $pz_links as $pz_link ) : ?>

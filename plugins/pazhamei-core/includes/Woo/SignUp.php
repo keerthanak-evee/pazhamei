@@ -1,6 +1,6 @@
 <?php
 /**
- * SignUp: the /register page, email verification and "Resend link".
+ * SignUp: sign-up (the Register tab of /sign-in), email verification and "Resend link".
  *
  * The sign-up form (pz/account-form, mode "register") posts to WooCommerce's
  * own registration handler, so WordPress core still creates the account and
@@ -10,15 +10,14 @@
  *   signing the person in (Services\EmailVerificationService);
  * - refuses to sign in an unverified account, with a "send a new link" link;
  * - opens the emailed link (?pz_verify=…) and shows the result on /sign-in;
- * - handles the "Resend link" form on /sign-in;
- * - sends /sign-in/?view=register to /register/ and signed-in people away from /register.
+ * - handles the "Resend link" form on /sign-in.
+ * The old /register page redirects to /sign-in/?view=register (Access\MovedPages).
  *
  * @package Pazhamei
  */
 
 namespace Pazhamei\Woo;
 
-use Pazhamei\Access\Portals;
 use Pazhamei\Clock;
 use Pazhamei\Domain\EmailVerification;
 use Pazhamei\Services\ClientIp;
@@ -37,9 +36,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Sign-up and email verification hooks.
  */
 final class SignUp {
-
-	/** The sign-up page's path. */
-	public const PATH = '/register/';
 
 	/** Query argument on /sign-in that carries a verification result. */
 	public const RESULT_ARG = 'pz_verified';
@@ -159,7 +155,7 @@ final class SignUp {
 	}
 
 	/**
-	 * The verification link, the Resend form and the /register redirects.
+	 * The verification link and the Resend form.
 	 */
 	public static function handle_requests(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- The link's own secret is the check.
@@ -174,23 +170,6 @@ final class SignUp {
 			$email = isset( $_POST['pz_resend_email'] ) ? sanitize_email( wp_unslash( (string) $_POST['pz_resend_email'] ) ) : '';
 			self::back_to_sign_in( EmailVerificationService::resend( $email ) ? self::RESENT : self::LIMITED );
 		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a page.
-		if ( is_page( 'sign-in' ) && isset( $_GET['view'] ) && 'register' === $_GET['view'] && ! is_user_logged_in() && empty( $_POST ) ) {
-			wp_safe_redirect( home_url( self::PATH ), 301 );
-			exit;
-		}
-		if ( is_page( 'register' ) && is_user_logged_in() ) {
-			wp_safe_redirect( home_url( Portals::landing_path( (array) wp_get_current_user()->roles ) ) );
-			exit;
-		}
-	}
-
-	/**
-	 * Is the current page the sign-up page?
-	 */
-	public static function is_register_page(): bool {
-		return is_page( 'register' );
 	}
 
 	/**

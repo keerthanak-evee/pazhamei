@@ -27,9 +27,9 @@
 							label: 'Form',
 							value: props.attributes.mode,
 							options: [
-								{ label: 'Sign in', value: 'sign-in' },
+								{ label: 'Login', value: 'sign-in' },
 								{ label: 'Register', value: 'register' },
-								{ label: 'Forgot password', value: 'lost-password' },
+								{ label: 'Reset password', value: 'lost-password' },
 								{ label: 'Account pages (orders)', value: 'account' },
 							],
 							onChange: function ( value ) {

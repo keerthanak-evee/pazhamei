@@ -613,6 +613,7 @@ Built between Phases 8a and 8b (details and decisions in `docs/PHASES.md`):
 - Settings for the delivery window, support email, phone, WhatsApp, FSSAI, social links, share image and description, and served pincodes; one value used everywhere, optional ones hidden when empty. Pincode checker on the Home hero while served pincodes are set.
 - One domain (pazhamei.com) and one email (support@pazhamei.com), also the site's email From and Reply-To.
 - Floating WhatsApp button, tap-to-call on phones, veg/non-veg marks, share tags, "What's cooking" from the published menu, comments closed.
+- Sign-in restyle (same day): `/sign-in` follows the prototype's login screen, a maroon welcome panel and a white card with Login | Register | Reset tabs (`?view=login|register|reset`, plain links). Sign up is the Register tab with an "I accept the terms and privacy policy" tick; `/register` redirects there (301). The header shows one "Sign in" button.
 
 ## Later, and migration readiness
 

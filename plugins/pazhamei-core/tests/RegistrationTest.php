@@ -31,6 +31,7 @@ final class RegistrationTest extends TestCase {
 			'pz_pincode'   => '600032',
 			'password'     => 'Banana-Leaf-2026',
 			'pz_password2' => 'Banana-Leaf-2026',
+			'pz_terms'     => '1',
 		);
 	}
 
@@ -54,7 +55,18 @@ final class RegistrationTest extends TestCase {
 			self::nobody_has_it()
 		);
 
-		$this->assertSame( array( 'pz_full_name', 'pz_mobile', 'pz_pincode', 'password' ), array_keys( $errors ) );
+		$this->assertSame( array( 'pz_full_name', 'pz_mobile', 'pz_pincode', 'password', 'pz_terms' ), array_keys( $errors ) );
+	}
+
+	public function test_terms_must_be_accepted(): void {
+		$form = self::form();
+		unset( $form['pz_terms'] );
+		$errors = Registration::errors( $form, self::nobody_has_it() );
+		$this->assertSame( array( 'pz_terms' ), array_keys( $errors ) );
+		$this->assertSame( 'Please accept the terms and privacy policy.', $errors['pz_terms'] );
+
+		$form['pz_terms'] = '  ';
+		$this->assertArrayHasKey( 'pz_terms', Registration::errors( $form, self::nobody_has_it() ) );
 	}
 
 	public function test_passwords_must_match(): void {

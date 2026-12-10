@@ -10,6 +10,7 @@
  *   leading 0 are dropped). Each mobile belongs to one account.
  * - Delivery pincode: 6 digits, not starting with 0.
  * - Password: at least 8 characters; Confirm must match.
+ * - "I accept the terms and privacy policy" ticked (owner decision, 10 Dec 2026).
  *
  * Plain PHP, unit-tested. Messages are shown to the customer as they are.
  *
@@ -72,6 +73,10 @@ final class Registration {
 			$errors['password'] = 'Please choose a password of at least ' . self::MIN_PASSWORD . ' characters.';
 		} elseif ( (string) ( $input['pz_password2'] ?? '' ) !== $password ) {
 			$errors['pz_password2'] = 'The two passwords don’t match.';
+		}
+
+		if ( '' === self::text( $input, 'pz_terms' ) ) {
+			$errors['pz_terms'] = 'Please accept the terms and privacy policy.';
 		}
 
 		return $errors;

@@ -1,7 +1,7 @@
 /*
- * pz/account-form: the fields and button of the sign-in, register and
- * forgot-password forms (Login&RegisterPAgeReference.jpg). The card and the
- * wine panel around them are theme block styles (pages.css).
+ * pz/account-form: the fields and button of the Login, Register and Reset
+ * tabs (the prototype's login screen). The card and the maroon panel around
+ * them are theme block styles (pages.css); the tabs are pz/auth-tabs.
  */
 .pz-auth-form form {
 	margin: 0;
@@ -11,14 +11,14 @@
 .pz-auth-form .woocommerce-form-row {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
-	margin: 0 0 0.85rem;
+	gap: 0.4rem;
+	margin: 0 0 1rem;
 }
 
 .pz-auth-form label {
 	margin: 0;
-	font-weight: 500;
-	font-size: 1.05rem;
+	font-weight: 700;
+	font-size: 0.9rem;
 	color: var(--wp--preset--color--espresso, #211b18);
 }
 
@@ -32,7 +32,8 @@
 
 .pz-auth-form__forgot {
 	color: var(--wp--preset--color--oxblood, #5b090b);
-	font-size: 1rem;
+	font-size: 0.9rem;
+	font-weight: 600;
 	text-decoration: none;
 }
 
@@ -43,12 +44,12 @@
 
 .pz-auth-form input:is([type="text"], [type="email"], [type="tel"], [type="password"]) {
 	font: inherit;
-	font-size: 1.05rem;
+	font-size: 1rem;
 	width: 100%;
 	box-sizing: border-box;
-	padding: 0.5em 0.85em;
-	border: 1px solid #d9cdb8;
-	border-radius: 7px;
+	padding: 0.75em 0.95em;
+	border: 1px solid var(--wp--preset--color--sandstone, #e2dad4);
+	border-radius: 10px;
 	background: #fff;
 	color: var(--wp--preset--color--espresso, #211b18);
 }
@@ -62,18 +63,19 @@
 	outline-offset: 1px;
 }
 
-/* Oxblood pill button with an arrow. */
+/* Full-width maroon button with an arrow. */
 .pz-auth-form :is(.pz-auth-form__submit, .woocommerce-Button) {
 	display: block;
 	width: 100%;
-	margin-top: 0.4rem;
-	padding: 0.75em 1.2em;
+	margin-top: 0.5rem;
+	padding: 0.85em 1.2em;
 	border: 0;
-	border-radius: 999px;
+	border-radius: 8px;
 	background: var(--wp--preset--color--hero-maroon, #470d0d);
 	color: #fff8e9;
 	font: inherit;
-	font-size: 1.1rem;
+	font-size: 1rem;
+	font-weight: 700;
 	cursor: pointer;
 }
 
@@ -123,7 +125,7 @@
 	color: var(--wp--preset--color--espresso-light, #4a3b32);
 }
 
-/* WooCommerce's own forgot-password form: show its fields like ours. */
+/* WooCommerce's choose-a-new-password form (from the reset email): fields like ours. */
 .pz-auth-form .lost_reset_password > p:first-of-type {
 	margin-top: 0;
 }
@@ -153,21 +155,78 @@
 	color: #8a1c14;
 }
 
-/* "Resend link" fold under the sign-in form. */
+/* "Didn't get the confirmation email? Resend": a small link under Sign in that opens the Resend form. */
 .pz-auth-form__resend {
-	margin-top: 1.1rem;
-	padding-top: 0.9rem;
-	border-top: 1px solid #e6dac1;
+	margin-top: 1rem;
+	text-align: center;
 }
 
 .pz-auth-form__resend summary {
+	display: inline;
+	list-style: none;
 	cursor: pointer;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+	font-size: 0.88rem;
+}
+
+.pz-auth-form__resend summary::-webkit-details-marker {
+	display: none;
+}
+
+.pz-auth-form__resend-link {
 	color: var(--wp--preset--color--oxblood, #5b090b);
-	font-size: 1rem;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.pz-auth-form__resend summary:focus-visible {
+	outline: 2px solid var(--wp--preset--color--turmeric, #ab815f);
+	outline-offset: 2px;
+}
+
+.pz-auth-form__resend[open] {
+	text-align: left;
 }
 
 .pz-auth-form__resend[open] summary {
+	display: block;
 	margin-bottom: 0.8rem;
+	text-align: center;
+}
+
+/* Register: "I accept the terms and privacy policy". */
+.pz-auth-form__check {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.55rem;
+	margin: 0.2rem 0 1rem;
+}
+
+.pz-auth-form__check input {
+	flex: none;
+	width: 1.05rem;
+	height: 1.05rem;
+	margin: 0.15rem 0 0;
+	accent-color: var(--wp--preset--color--hero-maroon, #470d0d);
+}
+
+.pz-auth-form .pz-auth-form__check label {
+	font-weight: 400;
+	font-size: 0.92rem;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
+}
+
+.pz-auth-form__check a {
+	color: var(--wp--preset--color--oxblood, #5b090b);
+	font-weight: 700;
+}
+
+/* Reset: one line above the email field. */
+.pz-auth-form__hint {
+	margin: 0 0 1rem;
+	font-size: 0.95rem;
+	color: var(--wp--preset--color--espresso-light, #4a3b32);
 }
 
 .pz-auth-form__submit--secondary {

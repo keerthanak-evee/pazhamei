@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/auth-tabs",
+	"version": "0.1.0",
+	"title": "Sign-in tabs",
+	"category": "widgets",
+	"icon": "index-card",
+	"description": "The Login | Register | Reset tabs of the sign-in page. Each tab is a link (/sign-in/?view=login|register|reset), so it works without JavaScript. Hidden for signed-in customers.",
+	"keywords": [ "sign in", "login", "register", "reset", "tabs" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

@@ -11,8 +11,10 @@
  *   billing details and wp_pz_customer_profiles.
  * - Sign in with a phone number: "Email or phone number" also accepts the
  *   mobile on the customer's profile (last 10 digits).
- * - The current view of /sign-in (sign-in, register, lost-password or
- *   account) as a body class, so the page shows one view at a time.
+ * - The current view of /sign-in (Domain\AuthView: the Login, Register and
+ *   Reset tabs, ?view=login|register|reset, or the account pages) as a body
+ *   class, and only the blocks of that view (class pz-auth__only--<view>).
+ * - Reset: the same reply whether or not the email belongs to an account.
  *
  * @package Pazhamei
  */
@@ -20,6 +22,7 @@
 namespace Pazhamei\Woo;
 
 use Pazhamei\Clock;
+use Pazhamei\Domain\AuthView;
 use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\Registration;
 use Pazhamei\Settings;
@@ -37,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class AccountForms {
 
 	/** The four views of /sign-in. */
-	public const VIEWS = array( 'sign-in', 'register', 'lost-password', 'account' );
+	public const VIEWS = AuthView::VIEWS;
 
 	/**
 	 * Add the hooks.
@@ -48,27 +51,38 @@ final class AccountForms {
 		add_filter( 'woocommerce_registration_redirect', array( self::class, 'after_registration' ) );
 		add_filter( 'authenticate', array( self::class, 'phone_sign_in' ), 30, 3 ); // After WordPress's own checks (20).
 		add_filter( 'body_class', array( self::class, 'body_class' ) );
+		add_filter( 'render_block', array( self::class, 'only_this_view' ), 10, 2 );
+		add_action( 'wp_loaded', array( self::class, 'reset_unknown_email' ), 19 ); // Just before WooCommerce's handler (20).
 	}
 
 	/**
 	 * Which view of /sign-in to show for this request.
 	 */
 	public static function view(): string {
-		if ( is_user_logged_in() ) {
-			return 'account'; // Order pages and other WooCommerce endpoints under /sign-in/.
-		}
-		if ( SignUp::is_register_page() ) {
-			return 'register'; // The /register page shows only the sign-up form.
-		}
-		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'lost-password' ) ) {
-			return 'lost-password';
-		}
 		// phpcs:disable WordPress.Security.NonceVerification -- Only chooses which form to show.
-		if ( isset( $_POST['register'] ) || ( isset( $_GET['view'] ) && 'register' === $_GET['view'] ) ) {
-			return 'register';
-		}
+		return AuthView::from_request(
+			is_user_logged_in(), // Order pages and other WooCommerce endpoints under /sign-in/.
+			function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'lost-password' ),
+			wp_unslash( $_GET ),
+			wp_unslash( $_POST )
+		);
 		// phpcs:enable
-		return 'sign-in';
+	}
+
+	/**
+	 * The sign-in page's address.
+	 */
+	public static function page_url(): string {
+		return function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/sign-in/' );
+	}
+
+	/**
+	 * The address of one tab of the sign-in page (login, register or reset).
+	 *
+	 * @param string $tab Tab key.
+	 */
+	public static function tab_url( string $tab ): string {
+		return AuthView::url( $tab, self::page_url() );
 	}
 
 	/**
@@ -78,7 +92,7 @@ final class AccountForms {
 	 * @return string[]
 	 */
 	public static function body_class( $classes ) {
-		if ( ( function_exists( 'is_account_page' ) && is_account_page() ) || SignUp::is_register_page() ) {
+		if ( function_exists( 'is_account_page' ) && is_account_page() ) {
 			$classes[] = 'pz-auth-view--' . self::view();
 		}
 		return $classes;
@@ -154,6 +168,45 @@ final class AccountForms {
 	}
 
 	/**
+	 * On the sign-in page, drop blocks meant for another view (class
+	 * pz-auth__only--<view>), so only one heading and one form are in the page.
+	 * The editor (a REST request) shows them all.
+	 *
+	 * @param string               $html  Block HTML.
+	 * @param array<string, mixed> $block Block.
+	 */
+	public static function only_this_view( $html, $block ) {
+		$classes = (string) ( $block['attrs']['className'] ?? '' );
+		if ( '' === $classes || false === strpos( $classes, 'pz-auth__only--' ) || wp_is_serving_rest_request() ) {
+			return $html;
+		}
+		return AuthView::block_shows( $classes, self::view() ) ? $html : '';
+	}
+
+	/**
+	 * Reset: when no account has this email (or username), go to the same
+	 * "link sent" page WooCommerce shows after sending one, so the reply never
+	 * tells anyone whether an email has an account. Known accounts are left
+	 * to WooCommerce, which emails the reset link.
+	 */
+	public static function reset_unknown_email(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked just below.
+		if ( ! isset( $_POST['wc_reset_password'], $_POST['user_login'], $_POST['woocommerce-lost-password-nonce'] ) || ! function_exists( 'wc_get_account_endpoint_url' ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['woocommerce-lost-password-nonce'] ) ), 'lost_password' ) ) {
+			return;
+		}
+		$login = trim( sanitize_user( wp_unslash( (string) $_POST['user_login'] ) ) );
+		// phpcs:enable
+		if ( '' === $login || get_user_by( 'login', $login ) || ( is_email( $login ) && get_user_by( 'email', $login ) ) ) {
+			return;
+		}
+		wp_safe_redirect( add_query_arg( 'reset-link-sent', 'true', wc_get_account_endpoint_url( 'lost-password' ) ) );
+		exit;
+	}
+
+	/**
 	 * After registering, a new customer goes to their dashboard.
 	 */
 	public static function after_registration(): string {
@@ -198,7 +251,7 @@ final class AccountForms {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verified woocommerce-register-nonce before these hooks.
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$out = array();
-		foreach ( array( 'pz_full_name', 'pz_mobile', 'pz_pincode' ) as $key ) {
+		foreach ( array( 'pz_full_name', 'pz_mobile', 'pz_pincode', 'pz_terms' ) as $key ) {
 			if ( isset( $_POST[ $key ] ) ) {
 				$out[ $key ] = sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) );
 			}

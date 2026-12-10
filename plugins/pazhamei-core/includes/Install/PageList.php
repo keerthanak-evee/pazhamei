@@ -46,7 +46,7 @@ final class PageList {
 	);
 
 	/** Pages no longer needed: the installer moves them to the Trash if nobody edited them. */
-	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch' );
+	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch', 'register' ); // register: now the Register tab of /sign-in (10 Dec 2026).
 
 	/**
 	 * All pages, parents listed before their children.
@@ -62,8 +62,7 @@ final class PageList {
 		return array(
 			// Storefront: top-level pages, open to everyone.
 			self::row( 'home', 'Home', '', $s, self::PHASE_STOREFRONT ),
-			self::row( 'sign-in', 'Sign in', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // WooCommerce My Account page; views: sign in (with Resend link), forgot password, account.
-			self::row( 'register', 'Sign up', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // Sign up with email verification (Woo/SignUp).
+			self::row( 'sign-in', 'Sign in', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // WooCommerce My Account page; tabs Login (with Resend link), Register, Reset (?view=login|register|reset), and the account view.
 			self::row( 'plans', 'Plans', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ),
 			self::row( 'about-us', 'About Us', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // Was /about-contact; holds the enquiry form (#contact).
 			self::row( 'faq', 'FAQ', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ),
