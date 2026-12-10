@@ -21,6 +21,7 @@ use Pazhamei\Cron\JobStatus;
 use Pazhamei\Cron\Scheduler;
 use Pazhamei\Domain\Actor;
 use Pazhamei\Domain\Pincodes;
+use Pazhamei\Domain\SiteInfo;
 use Pazhamei\Services\Engine;
 use Pazhamei\Settings;
 use Throwable;
@@ -85,6 +86,29 @@ final class SettingsPage {
 
 		$pincodes = preg_split( '/[\s,]+/', AdminUi::post( 'delivery_pincodes' ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
 
+		// Contact details: each is optional; SiteInfo hides anything empty or invalid.
+		$site = array();
+		foreach ( SiteInfo::KEYS as $key ) {
+			$site[ $key ] = sanitize_text_field( AdminUi::post( $key ) );
+		}
+		$site['support_email']  = sanitize_email( $site['support_email'] );
+		$site['instagram_url']  = esc_url_raw( $site['instagram_url'], array( 'https', 'http' ) );
+		$site['facebook_url']   = esc_url_raw( $site['facebook_url'], array( 'https', 'http' ) );
+		$clean                  = SiteInfo::from( $site );
+		foreach ( array( 'phone', 'whatsapp', 'fssai', 'instagram_url', 'facebook_url' ) as $key ) {
+			if ( '' !== $site[ $key ] && '' === $clean[ $key ] ) {
+				AdminUi::back( self::SLUG, array(), '', 'Contact details: "' . $site[ $key ] . '" doesn’t look right. Phone numbers need 10 digits (or +91 and 10 digits); links must start with https://.' );
+			}
+		}
+		$share_image = absint( AdminUi::post( 'share_image_id' ) );
+		if ( $share_image && ! wp_attachment_is_image( $share_image ) ) {
+			AdminUi::back( self::SLUG, array(), '', 'Share image: that Media Library ID is not an image.' );
+		}
+		foreach ( $site as $key => $value ) {
+			Settings::set( $key, $value );
+		}
+		Settings::set( 'share_image_id', $share_image );
+
 		Settings::set( 'store_open', '' !== AdminUi::post( 'store_open' ) );
 		Settings::set( 'cutoff_time', $cutoff );
 		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
@@ -147,7 +171,7 @@ final class SettingsPage {
 					<tr><th>Store open</th><td><label><input type="checkbox" name="store_open" value="1" <?php checked( (bool) Settings::get( 'store_open' ) ); ?>> Customers can buy plans.</label><p class="description"><strong>Leave this off until go-live.</strong> While it is off, Buy shows "Opening soon" and the cart and checkout are closed to everyone except administrators (you can still test the whole flow). Registration and sign-in still work.</p></td></tr>
 					<tr><th><label for="pz-cutoff">Cutoff time (IST)</label></th><td><input type="text" id="pz-cutoff" name="cutoff_time" value="<?php echo esc_attr( (string) Settings::get( 'cutoff_time' ) ); ?>" size="6"> <span class="description">Changes for a day close at this time on the day before.</span></td></tr>
 					<tr><th>Auto-mark delivered</th><td><label><input type="checkbox" name="auto_mark_delivered" value="1" <?php checked( (bool) Settings::get( 'auto_mark_delivered' ) ); ?>> At 23:30, locked days not marked failed count as delivered.</label></td></tr>
-					<tr><th><label for="pz-pins">Delivery pincodes</label></th><td><textarea id="pz-pins" name="delivery_pincodes" rows="3" cols="50"><?php echo esc_textarea( $pincodes ); ?></textarea><p class="description">Six-digit pincodes, separated by commas or spaces. <strong>While this list is empty, any valid pincode is accepted.</strong></p></td></tr>
+					<tr><th><label for="pz-pins">Served pincodes</label></th><td><textarea id="pz-pins" name="delivery_pincodes" rows="3" cols="50"><?php echo esc_textarea( $pincodes ); ?></textarea><p class="description">Six-digit pincodes, separated by commas or spaces. Register, checkout and the profile refuse other pincodes, and the Home page shows a "Do we deliver to you?" checker. <strong>While this list is empty, the checker is hidden and any valid pincode is accepted.</strong></p></td></tr>
 					<tr><th><label for="pz-meals">Renewal reminder</label></th><td>Send when <input type="number" min="1" max="10" id="pz-meals" name="renewal_reminder_meals" value="<?php echo esc_attr( (string) Settings::get( 'renewal_reminder_meals' ) ); ?>" size="3"> meals are left (09:00 IST).</td></tr>
 					<tr><th>Paused-a-while reminder</th><td>First after <input type="number" min="1" max="365" name="paused_first_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_first_days' ) ); ?>"> days paused, then every <input type="number" min="1" max="365" name="paused_repeat_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_repeat_days' ) ); ?>"> days.</td></tr>
 					<tr><th><label for="pz-rotation">Menu rotation</label></th><td>
@@ -160,6 +184,30 @@ final class SettingsPage {
 						<p class="description">The week holding this date is week 1 of the <a href="<?php echo esc_url( AdminUi::url( MenuTemplatePage::SLUG ) ); ?>">weekly menu</a>; then week 2, and so on, starting again after the last week.</p>
 					</td></tr>
 					<tr><th>Trial</th><td>The trial on/off switch and prices are on <a href="<?php echo esc_url( AdminUi::url( PlansPricesPage::SLUG ) ); ?>">Plans &amp; Prices</a>.</td></tr>
+				</tbody></table>
+
+				<h2>Contact details and sharing</h2>
+				<p>Shown in the footer, the header, the Home page, the FAQ and the emails. <strong>Leave a box empty to hide that item.</strong></p>
+				<?php
+				$pz_text = static function ( string $key, string $label, string $hint, string $type = 'text' ): void {
+					?>
+					<tr><th><label for="pz-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th><td><input type="<?php echo esc_attr( $type ); ?>" class="regular-text" id="pz-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( $key ); ?>" value="<?php echo esc_attr( (string) Settings::get( $key ) ); ?>"><p class="description"><?php echo esc_html( $hint ); ?></p></td></tr>
+					<?php
+				};
+				?>
+				<table class="form-table"><tbody>
+					<?php
+					$pz_text( 'delivery_window', 'Delivery window', 'e.g. 12:00–1:00 pm. Empty = ' . SiteInfo::DEFAULT_WINDOW . '. Used everywhere the delivery time appears.' );
+					$pz_text( 'support_email', 'Support email', 'Footer, emails, and the From / Reply-To of site emails. Empty = ' . SiteInfo::DEFAULT_EMAIL . '.', 'email' );
+					$pz_text( 'phone', 'Phone', 'e.g. +91 98409 72110. Footer and the call icon on phones.' );
+					$pz_text( 'whatsapp', 'WhatsApp number', 'e.g. +91 98409 72110. Footer and the floating WhatsApp button on storefront pages.' );
+					$pz_text( 'fssai', 'FSSAI licence number', 'Shown as "FSSAI Lic. No. …" in the footer.' );
+					$pz_text( 'instagram_url', 'Instagram URL', 'https://www.instagram.com/…', 'url' );
+					$pz_text( 'facebook_url', 'Facebook URL', 'https://www.facebook.com/…', 'url' );
+					$pz_text( 'share_description', 'Share description', 'The text under the link when someone shares the site. Empty = "' . SiteInfo::DEFAULT_DESCRIPTION . '"' );
+					$pz_image = (int) Settings::get( 'share_image_id' );
+					?>
+					<tr><th><label for="pz-share_image_id">Share image (Media Library ID)</label></th><td><input type="number" min="0" id="pz-share_image_id" name="share_image_id" value="<?php echo esc_attr( $pz_image ? (string) $pz_image : '' ); ?>"> <?php echo $pz_image ? wp_get_attachment_image( $pz_image, array( 80, 80 ) ) : ''; ?><p class="description">The picture shown when someone shares a link (open the image in Media → Library; the ID is in the address bar). Empty = the Home hero photo.</p></td></tr>
 				</tbody></table>
 				<?php submit_button( 'Save settings' ); ?>
 			</form>

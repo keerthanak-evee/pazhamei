@@ -15,8 +15,8 @@ $pz_tabs = array(
 	'Mixed'          => 'MIXED',
 );
 ?>
-<!-- wp:group {"align":"full","className":"pz-paper-section","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignfull pz-paper-section" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:heading {"textAlign":"center","align":"wide","className":"pz-section-title"} -->
+<!-- wp:group {"anchor":"menu","align":"full","className":"pz-paper-section","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"layout":{"type":"constrained"}} -->
+<div id="menu" class="wp-block-group alignfull pz-paper-section" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:heading {"textAlign":"center","align":"wide","className":"pz-section-title"} -->
 <h2 class="wp-block-heading alignwide has-text-align-center pz-section-title">Select your dietary preference &amp; explore the menu</h2>
 <!-- /wp:heading -->
 

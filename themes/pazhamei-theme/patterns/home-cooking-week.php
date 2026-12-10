@@ -31,7 +31,8 @@ $pz_days = array(
 <!-- /wp:column -->
 
 <!-- wp:column {"verticalAlignment":"center","width":"76%"} -->
-<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:76%"><!-- wp:group {"className":"pz-day-grid pz-reveal-stagger","style":{"spacing":{"blockGap":"0.6rem"}},"layout":{"type":"grid","columnCount":6,"minimumColumnWidth":null}} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:76%"><!-- wp:pz/cooking-week -->
+<!-- wp:group {"className":"pz-day-grid pz-reveal-stagger","style":{"spacing":{"blockGap":"0.6rem"}},"layout":{"type":"grid","columnCount":6,"minimumColumnWidth":null}} -->
 <div class="wp-block-group pz-day-grid pz-reveal-stagger"><?php foreach ( $pz_days as $pz_day ) : ?><!-- wp:group {"className":"pz-day-card pz-hover-lift","style":{"spacing":{"blockGap":"0.35rem","padding":{"top":"0.7rem"}}},"layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->
 <div class="wp-block-group pz-day-card pz-hover-lift" style="padding-top:0.7rem"><!-- wp:paragraph {"style":{"typography":{"fontWeight":"700"},"color":{"text":"#674a2c"}},"fontSize":"small"} -->
 <p class="has-text-color has-small-font-size" style="color:#674a2c;font-weight:700"><?php echo esc_html( $pz_day[0] ); ?></p>
@@ -41,11 +42,12 @@ $pz_days = array(
 <p class="has-heading-font-family has-large-font-size" style="font-weight:700;line-height:1.05"><?php echo esc_html( $pz_day[1] ); ?></p>
 <!-- /wp:paragraph -->
 
-<?php echo pz_theme_image_block( $pz_day[2], '', '-' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?></div>
+<?php echo pz_theme_image_block( $pz_day[2], '', $pz_day[1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?></div>
 <!-- /wp:group -->
 
 <?php endforeach; ?></div>
-<!-- /wp:group --></div>
+<!-- /wp:group -->
+<!-- /wp:pz/cooking-week --></div>
 <!-- /wp:column --></div>
 <!-- /wp:columns --></div>
 <!-- /wp:group -->

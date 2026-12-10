@@ -38,9 +38,10 @@ final class Registration {
 	 *
 	 * @param array<string, mixed> $input        Posted fields: pz_full_name, email, pz_mobile, pz_pincode, password, pz_password2.
 	 * @param callable             $mobile_taken fn( string $mobile10 ): bool. Is this mobile on another account?
+	 * @param string[]             $served       Served pincodes (the setting); empty = every valid pincode.
 	 * @return array<string, string>
 	 */
-	public static function errors( array $input, callable $mobile_taken ): array {
+	public static function errors( array $input, callable $mobile_taken, array $served = array() ): array {
 		$errors = array();
 
 		$name = self::text( $input, 'pz_full_name' );
@@ -59,6 +60,11 @@ final class Registration {
 
 		if ( ! self::is_pincode( self::text( $input, 'pz_pincode' ) ) ) {
 			$errors['pz_pincode'] = 'Please enter your 6-digit delivery pincode, like 600032.';
+		} else {
+			$refusal = Pincodes::refusal( self::text( $input, 'pz_pincode' ), $served );
+			if ( null !== $refusal ) {
+				$errors['pz_pincode'] = $refusal;
+			}
 		}
 
 		$password = (string) ( $input['password'] ?? '' );

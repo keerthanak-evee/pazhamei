@@ -30,6 +30,7 @@ use Pazhamei\Woo\BuyLink;
 use Pazhamei\Woo\StoreGuard;
 use Pazhamei\Woo\PlanProducts;
 use Pazhamei\Woo\WooPriceStore;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -116,7 +117,7 @@ if ( $pz_customer ) {
 					<?php foreach ( array_keys( $pz_context['prices'] ) as $pz_type ) : ?>
 						<label class="pz-plan-card__type">
 							<input type="radio" name="<?php echo esc_attr( 'pz-type-' . $pz_slug ); ?>" value="<?php echo esc_attr( $pz_type ); ?>" <?php checked( $pz_context['type'], $pz_type ); ?> data-wp-on--change="actions.choose" />
-							<span><?php echo esc_html( PlanProducts::OPTIONS[ $pz_type ] ); ?></span>
+							<span><?php echo Icons::diet_mark( $pz_type, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?> <?php echo esc_html( PlanProducts::OPTIONS[ $pz_type ] ); ?></span>
 						</label>
 					<?php endforeach; ?>
 				</fieldset>

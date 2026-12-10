@@ -68,6 +68,11 @@ final class StorefrontContent {
 		'pazhamei/page-sign-in',
 	);
 
+	/** Sign up (feedback fixes, 10 Dec 2026): the Register view on its own page. */
+	public const REGISTER_PATTERNS = array(
+		'pazhamei/page-register',
+	);
+
 	/** Customer portal pages (Phase 4): page path => theme patterns. */
 	public const ACCOUNT_PATTERNS = array(
 		'account'           => array( 'pazhamei/account-home' ),
@@ -100,6 +105,8 @@ final class StorefrontContent {
 				return self::from_patterns( self::FAQ_PATTERNS );
 			case 'sign-in':
 				return self::from_patterns( self::SIGN_IN_PATTERNS );
+			case 'register':
+				return self::from_patterns( self::REGISTER_PATTERNS );
 			default:
 				if ( isset( self::ACCOUNT_PATTERNS[ $path ] ) ) {
 					return self::from_patterns( self::ACCOUNT_PATTERNS[ $path ] );
@@ -114,7 +121,7 @@ final class StorefrontContent {
 	 * @param string $path Page path.
 	 */
 	public static function uses_patterns( string $path ): bool {
-		return in_array( $path, array( 'home', 'plans', 'about-us', 'faq', 'sign-in' ), true ) || isset( self::ACCOUNT_PATTERNS[ $path ] );
+		return in_array( $path, array( 'home', 'plans', 'about-us', 'faq', 'sign-in', 'register' ), true ) || isset( self::ACCOUNT_PATTERNS[ $path ] );
 	}
 
 	/**

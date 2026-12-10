@@ -10,7 +10,7 @@
  */
 
 $pz_parts = array(
-	array( 'Grains', 'Rice, millet or chapathi', 'grains' ),
+	array( 'Grains', 'Rice, millet or chapati', 'grains' ),
 	array( 'Protein', 'Pulses, paneer, fish or chicken', 'protein' ),
 	array( 'Vegetables', 'Poriyal or salad', 'vegetables' ),
 	array( 'Gravy', 'Kuzhambu, kootu or kurma', 'gravy' ),

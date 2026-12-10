@@ -20,7 +20,9 @@
 namespace Pazhamei\Woo;
 
 use Pazhamei\Clock;
+use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\Registration;
+use Pazhamei\Settings;
 use Pazhamei\Repositories\ProfileRepository;
 use WP_Error;
 use WP_User;
@@ -55,6 +57,9 @@ final class AccountForms {
 		if ( is_user_logged_in() ) {
 			return 'account'; // Order pages and other WooCommerce endpoints under /sign-in/.
 		}
+		if ( SignUp::is_register_page() ) {
+			return 'register'; // The /register page shows only the sign-up form.
+		}
 		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'lost-password' ) ) {
 			return 'lost-password';
 		}
@@ -73,7 +78,7 @@ final class AccountForms {
 	 * @return string[]
 	 */
 	public static function body_class( $classes ) {
-		if ( function_exists( 'is_account_page' ) && is_account_page() ) {
+		if ( ( function_exists( 'is_account_page' ) && is_account_page() ) || SignUp::is_register_page() ) {
 			$classes[] = 'pz-auth-view--' . self::view();
 		}
 		return $classes;
@@ -92,7 +97,8 @@ final class AccountForms {
 		$input = self::posted();
 		$repo  = new ProfileRepository();
 
-		foreach ( Registration::errors( $input, static fn( string $mobile ) => $repo->customer_by_mobile( $mobile ) > 0 ) as $field => $message ) {
+		$served = Pincodes::clean( (array) Settings::get( 'delivery_pincodes' ) );
+		foreach ( Registration::errors( $input, static fn( string $mobile ) => $repo->customer_by_mobile( $mobile ) > 0, $served ) as $field => $message ) {
 			$errors->add( 'pz_' . $field, $message );
 		}
 		return $errors;
@@ -151,7 +157,7 @@ final class AccountForms {
 	 * After registering, a new customer goes to their dashboard.
 	 */
 	public static function after_registration(): string {
-		return home_url( '/account/dashboard/' );
+		return SignUp::after_registration_url(); // Our sign-ups confirm their email before they can sign in.
 	}
 
 	/**

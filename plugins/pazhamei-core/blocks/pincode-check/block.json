@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/pincode-check",
+	"version": "0.1.0",
+	"title": "Do we deliver to you? (pincode checker)",
+	"category": "widgets",
+	"icon": "location",
+	"description": "A small pincode checker for the Home hero. Uses the Served pincodes setting; hidden while that list is empty. If a pincode isn't served, it opens the enquiry popup with the pincode filled in.",
+	"keywords": [ "pincode", "delivery", "area" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "file:./view.js",
+	"render": "file:./render.php"
+}

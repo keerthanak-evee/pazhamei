@@ -29,6 +29,7 @@ namespace Pazhamei\Woo;
 use Automattic\WooCommerce\StoreApi\Exceptions\RouteException;
 use Pazhamei\Domain\Dates;
 use Pazhamei\Services\CheckoutCheck;
+use Pazhamei\Services\EmailVerificationService;
 use Pazhamei\Services\Engine;
 use WC_Order;
 use WP_Error;
@@ -203,7 +204,8 @@ final class CheckoutFields {
 			self::start_date( $order ),
 			$order->get_billing_phone(),
 			'' !== $order->get_shipping_postcode() ? $order->get_shipping_postcode() : $order->get_billing_postcode(),
-			'' !== $order->get_shipping_address_1() ? $order->get_shipping_address_1() : $order->get_billing_address_1()
+			'' !== $order->get_shipping_address_1() ? $order->get_shipping_address_1() : $order->get_billing_address_1(),
+			EmailVerificationService::is_verified( (int) $order->get_customer_id() )
 		);
 		if ( $errors ) {
 			throw new RouteException( 'pz_checkout_rules', esc_html( implode( ' ', $errors ) ), 400 );
@@ -260,7 +262,8 @@ final class CheckoutFields {
 			sanitize_text_field( (string) ( $data[ self::CLASSIC_FIELD ] ?? '' ) ),
 			(string) ( $data['billing_phone'] ?? '' ),
 			(string) ( ! empty( $data['shipping_postcode'] ) ? $data['shipping_postcode'] : ( $data['billing_postcode'] ?? '' ) ),
-			(string) ( ! empty( $data['shipping_address_1'] ) ? $data['shipping_address_1'] : ( $data['billing_address_1'] ?? '' ) )
+			(string) ( ! empty( $data['shipping_address_1'] ) ? $data['shipping_address_1'] : ( $data['billing_address_1'] ?? '' ) ),
+			EmailVerificationService::is_verified( get_current_user_id() )
 		);
 		foreach ( $messages as $message ) {
 			$errors->add( 'pz_checkout_rules', esc_html( $message ) );

@@ -2,7 +2,7 @@
 /**
  * CheckoutCheck: the business rules a plan order must pass before payment.
  *
- *  - Only signed-in customers can buy (guest checkout is off).
+ *  - Only signed-in customers with a confirmed email can buy (guest checkout is off).
  *  - One plan per order.
  *  - A valid start date (rule 4).
  *  - A delivery pincode we serve (the delivery_pincodes setting; all while empty).
@@ -32,6 +32,9 @@ final class CheckoutCheck {
 	/** Shown when the customer's current plan is on an open-ended pause (decision 10, Phase 4 UI). */
 	public const PAUSED_NOTICE = 'Your plan is paused. Resume it to start your new pack.';
 
+	/** Shown when the account's email is not confirmed yet (sign up with email verification). */
+	public const UNVERIFIED = 'Please confirm your email address first: open the link we emailed you, or ask for a new link on the sign-in page.';
+
 	/**
 	 * Every problem with this checkout, as customer-facing messages.
 	 *
@@ -42,14 +45,18 @@ final class CheckoutCheck {
 	 * @param string   $mobile      Billing phone.
 	 * @param string   $pincode     Delivery pincode.
 	 * @param string   $address     Delivery address line 1.
+	 * @param bool     $verified    The account's email is confirmed (Domain\EmailVerification).
 	 * @return string[]
 	 */
-	public static function errors( Engine $engine, int $customer_id, array $plan_codes, string $start_date, string $mobile, string $pincode, string $address ): array {
+	public static function errors( Engine $engine, int $customer_id, array $plan_codes, string $start_date, string $mobile, string $pincode, string $address, bool $verified = true ): array {
 		if ( ! $plan_codes ) {
 			return array(); // Not a plan order.
 		}
 		if ( $customer_id <= 0 ) {
 			return array( 'Please sign in or create an account to buy a plan.' );
+		}
+		if ( ! $verified ) {
+			return array( self::UNVERIFIED );
 		}
 
 		$errors = array();

@@ -14,6 +14,8 @@
 
 namespace Pazhamei\Emails;
 
+use Pazhamei\Domain\SiteInfo;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -23,9 +25,50 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Messages {
 
-	/** Kitchen contact shown at the bottom of every email. [EDIT] confirm before launch. */
-	public const PHONE = '+91 98409 72110';
-	public const EMAIL = 'support@pazhamei.in';
+	/**
+	 * Kitchen contact shown in every email: phone ('' = left out), support email and
+	 * delivery window. Set from Pazhamei → Settings by Emails\Boot; the defaults are
+	 * Domain\SiteInfo's.
+	 *
+	 * @var array{phone: string, email: string, window: string}
+	 */
+	private static array $contact = array(
+		'phone'  => '',
+		'email'  => SiteInfo::DEFAULT_EMAIL,
+		'window' => SiteInfo::DEFAULT_WINDOW,
+	);
+
+	/**
+	 * Use these contact details in emails.
+	 *
+	 * @param string $phone  Phone ('' = none).
+	 * @param string $email  Support email.
+	 * @param string $window Delivery window.
+	 */
+	public static function set_contact( string $phone, string $email, string $window ): void {
+		self::$contact = array(
+			'phone'  => $phone,
+			'email'  => '' !== $email ? $email : SiteInfo::DEFAULT_EMAIL,
+			'window' => '' !== $window ? $window : SiteInfo::DEFAULT_WINDOW,
+		);
+	}
+
+	/**
+	 * The contact details in use.
+	 *
+	 * @return array{phone: string, email: string, window: string}
+	 */
+	public static function contact(): array {
+		return self::$contact;
+	}
+
+	/**
+	 * The one-line kitchen contact for the bottom of an email (plain text).
+	 */
+	public static function contact_line(): string {
+		$c = self::$contact;
+		return '' !== $c['phone'] ? 'Call us on ' . $c['phone'] . ' or write to ' . $c['email'] : 'Write to us at ' . $c['email'];
+	}
 
 	/**
 	 * The emails: key => title, description, default subject, default heading, who gets it.
@@ -34,6 +77,13 @@ final class Messages {
 	 */
 	public static function catalogue(): array {
 		return array(
+			'verify_email'    => array(
+				'title'       => 'Pazhamei: confirm your email (to a new customer)',
+				'description' => 'Sent when someone signs up, and when they ask for a new link. The link works once, for 24 hours.',
+				'subject'     => 'Confirm your email for Pazhamei',
+				'heading'     => 'One last step',
+				'to'          => 'customer',
+			),
 			'enquiry_thanks'  => array(
 				'title'       => 'Pazhamei: enquiry received (to the visitor)',
 				'description' => 'A thank-you sent to a visitor who left an email address in the enquiry form.',
@@ -176,9 +226,16 @@ final class Messages {
 		$url   = $dash;
 
 		switch ( $key ) {
+			case 'verify_email':
+				$p[]   = 'Thank you for signing up. Please confirm your email address to finish creating your Pazhamei account.';
+				$p[]   = 'The button works once and expires in 24 hours. If you did not sign up, you can ignore this email.';
+				$label = 'Confirm my email';
+				$url   = (string) ( $data['verify_url'] ?? '' );
+				break;
+
 			case 'enquiry_thanks':
 				$p[]   = 'Thank you for asking about Pazhamei lunches. Our kitchen will call you on ' . ( $data['mobile'] ?? 'your number' ) . ' to help you choose a plan.';
-				$p[]   = 'Lunches are cooked fresh each morning in Guindy and delivered Monday to Saturday.';
+				$p[]   = 'Lunches are cooked fresh each morning in Guindy and delivered Monday to Saturday (delivery window: ' . self::$contact['window'] . ').';
 				$label = 'See our plans';
 				$url   = (string) ( $data['site_url'] ?? '' );
 				break;
@@ -186,7 +243,7 @@ final class Messages {
 			case 'pack_activated':
 				$p[]   = 'Your ' . ( $data['plan'] ?? 'pack' ) . ' (' . ( $data['meal_type'] ?? '' ) . ') is confirmed. First lunch: ' . ( $data['start'] ?? '' ) . '. Last lunch: ' . ( $data['end'] ?? '' ) . '.';
 				$lines = array_map( 'strval', (array) ( $data['dates'] ?? array() ) );
-				$p[]   = 'You can skip or pause any lunch until 8 pm the evening before. Skipped days move to the end of your pack.';
+				$p[]   = 'Delivery window: ' . self::$contact['window'] . '. You can skip or pause any lunch until 8 pm the evening before. Skipped days move to the end of your pack.';
 				break;
 
 			case 'change_confirmed':

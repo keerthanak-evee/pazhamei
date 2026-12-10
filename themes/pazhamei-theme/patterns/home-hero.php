@@ -47,7 +47,7 @@ if ( $pz_hero['id'] > 0 ) {
 <!-- /wp:separator -->
 
 <!-- wp:paragraph {"style":{"color":{"text":"#f6e7d6"}}} -->
-<p class="has-text-color" style="color:#f6e7d6">From traditional Tamil kitchens to your everyday lunch table. Prepared each morning in Guindy and delivered across Chennai.</p>
+<p class="has-text-color" style="color:#f6e7d6">From traditional Tamil kitchens to your everyday lunch table. Prepared each morning in Guindy and delivered across Chennai, Monday to Saturday, <span data-pz="delivery_window">12:00–1:00 pm</span>.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
@@ -58,6 +58,8 @@ if ( $pz_hero['id'] > 0 ) {
 <!-- wp:button {"className":"is-style-pz-ghost-light"} -->
 <div class="wp-block-button is-style-pz-ghost-light"><a class="wp-block-button__link wp-element-button" href="/about-us/">Discover our story</a></div>
 <!-- /wp:button --></div>
-<!-- /wp:buttons --></div>
+<!-- /wp:buttons -->
+
+<!-- wp:pz/pincode-check {"style":{"spacing":{"margin":{"top":"var:preset|spacing|40"}}}} /--></div>
 <!-- /wp:group --></div></div>
 <!-- /wp:cover -->

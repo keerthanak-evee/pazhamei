@@ -17,13 +17,13 @@ $pz_steps = array(
 ?>
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}},"color":{"background":"#faf2df"}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull has-background" style="background-color:#faf2df;padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)"><!-- wp:group {"align":"wide","className":"is-style-pz-journey-sheet pz-reveal","style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50","left":"var:preset|spacing|50","right":"var:preset|spacing|50"}}},"layout":{"type":"constrained","contentSize":"1100px"}} -->
-<div class="wp-block-group alignwide is-style-pz-journey-sheet pz-reveal" style="padding-top:var(--wp--preset--spacing--50);padding-right:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50);padding-left:var(--wp--preset--spacing--50)"><!-- wp:heading {"textAlign":"center","textColor":"oxblood","style":{"typography":{"fontSize":"clamp(2rem, 3.4vw, 3.4rem)"}}} -->
-<h2 class="wp-block-heading has-text-align-center has-oxblood-color has-text-color" style="font-size:clamp(2rem, 3.4vw, 3.4rem)">❧ How the plans work ❧</h2>
+<div class="wp-block-group alignwide is-style-pz-journey-sheet pz-reveal" style="padding-top:var(--wp--preset--spacing--50);padding-right:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50);padding-left:var(--wp--preset--spacing--50)"><!-- wp:heading {"textAlign":"center","className":"pz-fleurons","textColor":"oxblood","style":{"typography":{"fontSize":"clamp(2rem, 3.4vw, 3.4rem)"}}} -->
+<h2 class="wp-block-heading has-text-align-center pz-fleurons has-oxblood-color has-text-color" style="font-size:clamp(2rem, 3.4vw, 3.4rem)">How the plans work</h2>
 <!-- /wp:heading -->
 
 <!-- wp:columns {"className":"is-style-pz-journey pz-reveal-stagger"} -->
 <div class="wp-block-columns is-style-pz-journey pz-reveal-stagger"><?php foreach ( $pz_steps as $pz_step ) : ?><!-- wp:column -->
-<div class="wp-block-column"><?php echo pz_theme_image_block( $pz_step[0], 'is-style-pz-seal', '-' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?>
+<div class="wp-block-column"><?php echo pz_theme_image_block( $pz_step[0], 'is-style-pz-seal' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?>
 
 <!-- wp:heading {"textAlign":"center","level":3,"style":{"color":{"text":"#581c11"},"typography":{"fontSize":"clamp(1.4rem, 2.1vw, 2rem)"}}} -->
 <h3 class="wp-block-heading has-text-align-center has-text-color" style="color:#581c11;font-size:clamp(1.4rem, 2.1vw, 2rem)"><?php echo esc_html( $pz_step[1] ); ?></h3>

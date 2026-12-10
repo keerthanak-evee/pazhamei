@@ -19,7 +19,9 @@
  * @package Pazhamei
  */
 
+use Pazhamei\Services\Honeypot;
 use Pazhamei\Woo\AccountForms;
+use Pazhamei\Woo\SignUp;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -73,6 +75,16 @@ $pz_field = static function ( string $id, string $name, string $label, string $t
 		woocommerce_output_all_notices();
 	}
 
+	// Sign-up and email-confirmation results (?pz_verified=…), set by Woo\SignUp.
+	$pz_result = ( ! $pz_preview && 'sign-in' === $pz_mode && isset( $_GET[ SignUp::RESULT_ARG ] ) && is_string( $_GET[ SignUp::RESULT_ARG ] ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		? SignUp::result_message( sanitize_key( wp_unslash( $_GET[ SignUp::RESULT_ARG ] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		: null;
+	if ( $pz_result ) :
+		?>
+		<p class="pz-auth-form__result <?php echo $pz_result[1] ? 'is-success' : 'is-error'; ?>" role="status"><?php echo esc_html( $pz_result[0] ); ?></p>
+		<?php
+	endif;
+
 	if ( 'sign-in' === $pz_mode ) :
 		?>
 		<form class="woocommerce-form woocommerce-form-login login" method="post" action="<?php echo esc_url( $pz_action ); ?>">
@@ -91,9 +103,22 @@ $pz_field = static function ( string $id, string $name, string $label, string $t
 			<?php do_action( 'woocommerce_login_form_end' ); ?>
 		</form>
 		<?php
+		// "Resend link": open when asked for (?view=resend) or after a bad link.
+		$pz_resend_open  = isset( $_GET['view'] ) && 'resend' === $_GET['view']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		$pz_resend_email = isset( $_GET['email'] ) && is_string( $_GET['email'] ) ? sanitize_email( wp_unslash( $_GET['email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		?>
+		<details class="pz-auth-form__resend" id="resend"<?php echo $pz_resend_open ? ' open' : ''; ?>>
+			<summary><?php esc_html_e( 'Didn’t get the confirmation email? Resend link', 'pazhamei-core' ); ?></summary>
+			<form method="post" action="<?php echo esc_url( $pz_action ); ?>">
+				<?php $pz_field( 'pz_resend_email', 'pz_resend_email', __( 'Email Address', 'pazhamei-core' ), 'email', $pz_resend_email, 'e.g. arun.k@email.com', 'autocomplete="email"' ); ?>
+				<?php wp_nonce_field( SignUp::RESEND_NONCE, SignUp::RESEND_NONCE ); ?>
+				<button type="submit" class="pz-auth-form__submit pz-auth-form__submit--secondary wp-element-button"><?php esc_html_e( 'Send a new link', 'pazhamei-core' ); ?></button>
+			</form>
+		</details>
+		<?php
 	elseif ( 'register' === $pz_mode ) :
 		?>
-		<form class="woocommerce-form woocommerce-form-register register" method="post" action="<?php echo esc_url( add_query_arg( 'view', 'register', $pz_action ) ); ?>">
+		<form class="woocommerce-form woocommerce-form-register register" method="post" action="<?php echo esc_url( home_url( SignUp::PATH ) ); ?>">
 			<?php do_action( 'woocommerce_register_form_start' ); ?>
 			<?php $pz_field( 'pz_full_name', 'pz_full_name', __( 'Full Name', 'pazhamei-core' ), 'text', $pz_old( 'pz_full_name' ), 'e.g. Arun Kumar', 'autocomplete="name" maxlength="100"' ); ?>
 			<?php $pz_field( 'reg_email', 'email', __( 'Email Address', 'pazhamei-core' ), 'email', $pz_old( 'email' ), 'e.g. arun.k@email.com', 'autocomplete="email"' ); ?>
@@ -101,6 +126,11 @@ $pz_field = static function ( string $id, string $name, string $label, string $t
 			<?php $pz_field( 'pz_pincode', 'pz_pincode', __( 'Delivery Pincode', 'pazhamei-core' ), 'text', $pz_old( 'pz_pincode' ), 'e.g. 600032', 'autocomplete="postal-code" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6"' ); ?>
 			<?php $pz_field( 'reg_password', 'password', __( 'Password', 'pazhamei-core' ), 'password', '', '', 'autocomplete="new-password" minlength="8"' ); ?>
 			<?php $pz_field( 'pz_password2', 'pz_password2', __( 'Confirm Password', 'pazhamei-core' ), 'password', '', '', 'autocomplete="new-password" minlength="8"' ); ?>
+			<?php // Honeypot: hidden from people and screen readers. Bots fill it in. ?>
+			<p class="pz-auth-form__hp" aria-hidden="true">
+				<label for="pz-register-hp"><?php esc_html_e( 'Company website', 'pazhamei-core' ); ?></label>
+				<input id="pz-register-hp" type="text" name="<?php echo esc_attr( Honeypot::FIELD ); ?>" value="" tabindex="-1" autocomplete="off" />
+			</p>
 			<?php do_action( 'woocommerce_register_form' ); ?>
 			<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>
 			<button type="submit" class="pz-auth-form__submit wp-element-button" name="register" value="<?php esc_attr_e( 'Register', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Create Account', 'pazhamei-core' ); ?> <span aria-hidden="true">→</span></button>

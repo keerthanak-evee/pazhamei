@@ -11,7 +11,7 @@
 
 $pz_tiles = array(
 	array( 'bowl', 'Calorie tracking', 'Calories, protein, carbs and fibre are listed for each lunch.' ),
-	array( 'plate', 'Heirloom grains', 'Seeraga Samba, red rice and millet share the week with chapathi.' ),
+	array( 'plate', 'Heirloom grains', 'Seeraga Samba, red rice and millet share the week with chapati.' ),
 	array( 'stopwatch', 'Kitchen standards', 'Separate veg and non-veg prep lines, with allergens listed for each meal.' ),
 	array( 'bowl', 'Curd & seasonal fruit', 'Finish lunch with curd, mor kuzhambu or fruit from the day’s menu.' ),
 );

@@ -10,6 +10,8 @@
  * - The terms checkbox at checkout links to /terms.
  * - Checkout addresses are in India (default Tamil Nadu); prices in INR.
  * - The site date format is "26 Nov 2026".
+ * - Comments and pingbacks are closed by default.
+ * - WooCommerce emails come from "Pazhamei" at the Support email setting.
  *
  * @package Pazhamei
  */
@@ -40,6 +42,11 @@ final class WooAccountSettings {
 		'woocommerce_currency'                       => 'INR',
 		// Dates like "26 Nov 2026" everywhere, including WooCommerce's order pages (CLAUDE.md).
 		'date_format'                                => 'j M Y',
+		// No comments on pages or posts (feedback fixes, 10 Dec 2026; Storefront/Comments closes existing ones).
+		'default_comment_status'                     => 'closed',
+		'default_ping_status'                        => 'closed',
+		// Site emails come from the support address (one domain, one email). Emails/Sender also filters these.
+		'woocommerce_email_from_name'                => 'Pazhamei',
 	);
 
 	/**
@@ -58,6 +65,15 @@ final class WooAccountSettings {
 					'text' => 'WooCommerce setting ' . $option . ' = ' . ( is_scalar( $value ) ? (string) $value : (string) wp_json_encode( $value ) ),
 				);
 			}
+		}
+
+		$from = \Pazhamei\Settings::site( 'support_email' );
+		if ( get_option( 'woocommerce_email_from_address' ) !== $from ) {
+			update_option( 'woocommerce_email_from_address', $from );
+			$report[] = array(
+				'type' => 'updated',
+				'text' => 'WooCommerce setting woocommerce_email_from_address = ' . $from,
+			);
 		}
 
 		$terms = get_page_by_path( 'terms', OBJECT, 'page' );

@@ -39,6 +39,35 @@ final class Pincodes {
 		return null;
 	}
 
+	/** Results of the Home page checker (pz/pincode-check; its script follows the same rules). */
+	public const CHECK_INVALID    = 'invalid';
+	public const CHECK_SERVED     = 'served';
+	public const CHECK_NOT_SERVED = 'not_served';
+
+	/**
+	 * The checker's answer for a typed pincode. Only used while the served list
+	 * has pincodes in it: with an empty list the checker is hidden.
+	 *
+	 * @param string   $pincode As typed.
+	 * @param string[] $served  Served pincodes.
+	 */
+	public static function check( string $pincode, array $served ): string {
+		$pincode = trim( $pincode );
+		if ( ! Registration::is_pincode( $pincode ) ) {
+			return self::CHECK_INVALID;
+		}
+		return in_array( $pincode, self::clean( $served ), true ) ? self::CHECK_SERVED : self::CHECK_NOT_SERVED;
+	}
+
+	/**
+	 * Is the Home page checker shown? Only when there is a served list.
+	 *
+	 * @param string[] $served Served pincodes (the setting).
+	 */
+	public static function checker_visible( array $served ): bool {
+		return array() !== self::clean( $served );
+	}
+
 	/**
 	 * The served list as clean 6-digit strings (the setting may hold numbers or spaces).
 	 *

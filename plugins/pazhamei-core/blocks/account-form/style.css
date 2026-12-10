@@ -132,3 +132,55 @@
 	color: var(--wp--preset--color--oxblood, #5b090b);
 	text-decoration: none;
 }
+
+/* Sign-up / email confirmation results on /sign-in (Woo\SignUp). */
+.pz-auth-form__result {
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-radius: 7px;
+	border-left: 4px solid currentColor;
+	font-size: 1rem;
+	line-height: 1.45;
+}
+
+.pz-auth-form__result.is-success {
+	background: #eef6ea;
+	color: #24521c;
+}
+
+.pz-auth-form__result.is-error {
+	background: #fbeceb;
+	color: #8a1c14;
+}
+
+/* "Resend link" fold under the sign-in form. */
+.pz-auth-form__resend {
+	margin-top: 1.1rem;
+	padding-top: 0.9rem;
+	border-top: 1px solid #e6dac1;
+}
+
+.pz-auth-form__resend summary {
+	cursor: pointer;
+	color: var(--wp--preset--color--oxblood, #5b090b);
+	font-size: 1rem;
+}
+
+.pz-auth-form__resend[open] summary {
+	margin-bottom: 0.8rem;
+}
+
+.pz-auth-form__submit--secondary {
+	background: transparent !important;
+	color: var(--wp--preset--color--oxblood, #5b090b) !important;
+	border: 1px solid currentColor !important;
+}
+
+/* Honeypot: off screen, so people never see it. Not display:none, which some bots skip. */
+.pz-auth-form__hp {
+	position: absolute !important;
+	left: -10000px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}

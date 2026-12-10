@@ -38,6 +38,15 @@ final class Template {
 	}
 
 	/**
+	 * "Call us on … or write to …" with the settings' phone (if any) and support email.
+	 */
+	private static function contact_html(): string {
+		$c    = Messages::contact();
+		$mail = '<a href="mailto:' . self::e( $c['email'] ) . '" style="color:' . self::OXBLOOD . ';">' . self::e( $c['email'] ) . '</a>';
+		return '' !== $c['phone'] ? 'Call us on ' . self::e( $c['phone'] ) . ' or write to ' . $mail : 'Write to us at ' . $mail;
+	}
+
+	/**
 	 * Build the email.
 	 *
 	 * @param string                                                                                $heading  Heading.
@@ -74,7 +83,7 @@ final class Template {
 		}
 
 		$html .= '</td></tr>';
-		$html .= '<tr><td style="padding:14px 22px;border-top:1px solid #e6dac1;font-size:13px;line-height:1.5;color:#6a5439;">Pazhamei kitchen, Guindy, Chennai<br>Call us on ' . self::e( Messages::PHONE ) . ' or write to <a href="mailto:' . self::e( Messages::EMAIL ) . '" style="color:' . self::OXBLOOD . ';">' . self::e( Messages::EMAIL ) . '</a></td></tr>';
+		$html .= '<tr><td style="padding:14px 22px;border-top:1px solid #e6dac1;font-size:13px;line-height:1.5;color:#6a5439;">Pazhamei kitchen, Guindy, Chennai<br>' . self::contact_html() . '</td></tr>';
 		$html .= '</table></td></tr></table></body></html>';
 
 		return $html;

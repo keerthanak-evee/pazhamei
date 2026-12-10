@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/cooking-week",
+	"version": "0.1.0",
+	"title": "What's cooking this week",
+	"category": "widgets",
+	"icon": "food",
+	"description": "The Home page day cards. When a menu is published, shows each day's dishes with calories, protein, carbs and fat; otherwise shows the cards inside it and \"Menu coming soon\". Always ends with a \"View this week's menu\" link.",
+	"keywords": [ "menu", "week", "cooking", "meals" ],
+	"textdomain": "pazhamei-core",
+	"attributes": {
+		"mealType": { "type": "string", "enum": [ "VEG", "NONVEG", "MIXED" ], "default": "VEG" }
+	},
+	"supports": {
+		"html": false,
+		"multiple": false
+	},
+	"editorScript": "file:./editor.js",
+	"render": "file:./render.php"
+}

@@ -46,6 +46,7 @@ final class EmailTemplateTest extends TestCase {
 			'support_url'    => 'https://pazhamei.example/account/support/',
 			'orders_url'     => 'https://pazhamei.example/wp-admin/admin.php?page=pazhamei-exports',
 			'site_url'       => 'https://pazhamei.example/plans/',
+			'verify_url'     => 'https://pazhamei.example/sign-in/?pz_verify=7.abc',
 		);
 	}
 
@@ -80,8 +81,15 @@ final class EmailTemplateTest extends TestCase {
 
 		$this->assertStringContainsString( 'Vanakkam, Anjali!', $html );
 		$this->assertSame( 1, substr_count( $html, 'Open my dashboard' ), 'One clear button' );
-		$this->assertStringContainsString( Messages::PHONE, $html );
-		$this->assertStringContainsString( Messages::EMAIL, $html );
+		$this->assertStringContainsString( 'support@pazhamei.com', $html, 'Default support email' );
+		$this->assertStringNotContainsString( 'Call us on', $html, 'No phone line while the phone setting is empty' );
+
+		Messages::set_contact( '+91 98409 72110', 'kitchen@pazhamei.com', '12:15–1:15 pm' );
+		$html = Template::render( 'Your lunches are booked', 'Anjali', Messages::body( 'pack_activated', self::data() ) );
+		$this->assertStringContainsString( 'Call us on +91 98409 72110', $html );
+		$this->assertStringContainsString( 'mailto:kitchen@pazhamei.com', $html );
+		$this->assertStringContainsString( 'Delivery window: 12:15–1:15 pm', $html );
+		Messages::set_contact( '', '', '' ); // Back to the defaults for the other tests.
 		$this->assertStringContainsString( Template::OXBLOOD, $html );
 		$this->assertStringContainsString( Template::CREAM, $html );
 		$this->assertStringContainsString( Template::GOLD, $html );

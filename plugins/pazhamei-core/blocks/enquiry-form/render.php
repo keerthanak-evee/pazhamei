@@ -17,6 +17,7 @@
  */
 
 use Pazhamei\Clock;
+use Pazhamei\Domain\EnquiryLink;
 use Pazhamei\Domain\EnquiryValidator;
 use Pazhamei\Domain\Plans;
 use Pazhamei\Services\Honeypot;
@@ -25,9 +26,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// "popup" = the short form inside the enquiry popup (Storefront\EnquiryPopup): no meal type or start date, own ids.
+$pz_popup  = 'popup' === ( $attributes['variant'] ?? '' );
+$pz_prefix = $pz_popup ? 'pz-enquiry-popup' : 'pz-enquiry';
+
 // Plan from the URL, if it is one we know.
-$pz_requested = isset( $_GET['plan'] ) ? sanitize_key( wp_unslash( $_GET['plan'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pre-selection.
-$pz_selected  = Plans::is_enquiry_choice( $pz_requested ) ? $pz_requested : '';
+// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only pre-selection.
+$pz_selected = EnquiryLink::plan( isset( $_GET['plan'] ) ? sanitize_key( wp_unslash( $_GET['plan'] ) ) : '' );
+if ( $pz_popup && isset( $_GET[ EnquiryLink::ARG ] ) ) {
+	$pz_selected = EnquiryLink::plan( sanitize_key( wp_unslash( $_GET[ EnquiryLink::ARG ] ) ) ); // Shareable link: ?enquire=<plan>.
+}
+// phpcs:enable
 
 $pz_today    = Clock::now();
 $pz_min_date = $pz_today->modify( '+1 day' )->format( 'Y-m-d' );
@@ -56,10 +65,11 @@ $pz_fields = array(
  *
  * @param string $field Field name.
  */
-$pz_error = static function ( string $field ): void {
+$pz_error = static function ( string $field ) use ( $pz_prefix ): void {
 	printf(
-		'<p class="pz-enquiry__error" id="pz-enquiry-%1$s-error" data-wp-text="context.errors.%1$s" data-wp-bind--hidden="!context.errors.%1$s" hidden></p>',
-		esc_attr( $field )
+		'<p class="pz-enquiry__error" id="%2$s-%1$s-error" data-wp-text="context.errors.%1$s" data-wp-bind--hidden="!context.errors.%1$s" hidden></p>',
+		esc_attr( $field ),
+		esc_attr( $pz_prefix )
 	);
 };
 ?>
@@ -73,13 +83,13 @@ $pz_error = static function ( string $field ): void {
 		<div class="pz-enquiry__grid">
 			<?php foreach ( $pz_fields as $pz_name => list( $pz_label, $pz_type, $pz_required, $pz_auto, $pz_extra ) ) : ?>
 				<div class="pz-enquiry__field">
-					<label for="pz-enquiry-<?php echo esc_attr( $pz_name ); ?>"><?php echo esc_html( $pz_label ); ?></label>
+					<label for="<?php echo esc_attr( $pz_prefix . '-' . $pz_name ); ?>"><?php echo esc_html( $pz_label ); ?></label>
 					<input
-						id="pz-enquiry-<?php echo esc_attr( $pz_name ); ?>"
+						id="<?php echo esc_attr( $pz_prefix . '-' . $pz_name ); ?>"
 						name="<?php echo esc_attr( $pz_name ); ?>"
 						type="<?php echo esc_attr( $pz_type ); ?>"
 						autocomplete="<?php echo esc_attr( $pz_auto ); ?>"
-						aria-describedby="pz-enquiry-<?php echo esc_attr( $pz_name ); ?>-error"
+						aria-describedby="<?php echo esc_attr( $pz_prefix . '-' . $pz_name ); ?>-error"
 						<?php echo $pz_required ? 'required' : ''; ?>
 						<?php echo $pz_extra; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed strings written above. ?>
 					/>
@@ -88,8 +98,8 @@ $pz_error = static function ( string $field ): void {
 			<?php endforeach; ?>
 
 			<div class="pz-enquiry__field">
-				<label for="pz-enquiry-plan_interest"><?php esc_html_e( 'Plan you are interested in', 'pazhamei-core' ); ?></label>
-				<select id="pz-enquiry-plan_interest" name="plan_interest" required aria-describedby="pz-enquiry-plan_interest-error">
+				<label for="<?php echo esc_attr( $pz_prefix ); ?>-plan_interest"><?php esc_html_e( 'Plan you are interested in', 'pazhamei-core' ); ?></label>
+				<select id="<?php echo esc_attr( $pz_prefix ); ?>-plan_interest" name="plan_interest" required aria-describedby="<?php echo esc_attr( $pz_prefix ); ?>-plan_interest-error">
 					<option value=""><?php esc_html_e( 'Choose a plan', 'pazhamei-core' ); ?></option>
 					<?php foreach ( Plans::all() as $pz_slug => $pz_plan ) : ?>
 						<option value="<?php echo esc_attr( $pz_slug ); ?>" <?php selected( $pz_selected, $pz_slug ); ?>><?php echo esc_html( Plans::short_label( $pz_slug ) ); ?></option>
@@ -99,6 +109,7 @@ $pz_error = static function ( string $field ): void {
 				<?php $pz_error( 'plan_interest' ); ?>
 			</div>
 
+			<?php if ( ! $pz_popup ) : ?>
 			<div class="pz-enquiry__field">
 				<label for="pz-enquiry-meal_type"><?php esc_html_e( 'Meal type', 'pazhamei-core' ); ?></label>
 				<select id="pz-enquiry-meal_type" name="meal_type" aria-describedby="pz-enquiry-meal_type-error">
@@ -116,18 +127,19 @@ $pz_error = static function ( string $field ): void {
 				<span class="pz-enquiry__hint" id="pz-enquiry-start-hint"><?php esc_html_e( 'Monday to Saturday. We don’t deliver on Sundays.', 'pazhamei-core' ); ?></span>
 				<?php $pz_error( 'preferred_start' ); ?>
 			</div>
+			<?php endif; ?>
 		</div>
 
 		<div class="pz-enquiry__field">
-			<label for="pz-enquiry-message"><?php esc_html_e( 'Anything else? (optional)', 'pazhamei-core' ); ?></label>
-			<textarea id="pz-enquiry-message" name="message" rows="4" maxlength="1000" aria-describedby="pz-enquiry-message-error"></textarea>
+			<label for="<?php echo esc_attr( $pz_prefix ); ?>-message"><?php esc_html_e( 'Anything else? (optional)', 'pazhamei-core' ); ?></label>
+			<textarea id="<?php echo esc_attr( $pz_prefix ); ?>-message" name="message" rows="<?php echo $pz_popup ? 3 : 4; ?>" maxlength="1000" aria-describedby="<?php echo esc_attr( $pz_prefix ); ?>-message-error"></textarea>
 			<?php $pz_error( 'message' ); ?>
 		</div>
 
 		<?php // Honeypot: hidden from people and screen readers. Bots fill it in. ?>
 		<div class="pz-enquiry__hp" aria-hidden="true">
-			<label for="pz-enquiry-hp">Company website</label>
-			<input id="pz-enquiry-hp" type="text" name="<?php echo esc_attr( Honeypot::FIELD ); ?>" value="" tabindex="-1" autocomplete="off" />
+			<label for="<?php echo esc_attr( $pz_prefix ); ?>-hp">Company website</label>
+			<input id="<?php echo esc_attr( $pz_prefix ); ?>-hp" type="text" name="<?php echo esc_attr( Honeypot::FIELD ); ?>" value="" tabindex="-1" autocomplete="off" />
 		</div>
 
 		<p class="pz-enquiry__alert" role="alert" data-wp-text="context.message" data-wp-bind--hidden="!state.isError" hidden></p>

@@ -236,9 +236,16 @@
 }
 
 .pz-home .pz-home__highlights li::before {
-	content: "✧";
+	/* ✧ drawn as SVG (--pz-sparkle in ornaments.css). */
+	content: "";
+	display: inline-block;
+	width: 0.85em;
+	height: 0.85em;
 	margin-right: 5px;
-	color: #99793e;
+	vertical-align: -0.08em;
+	background-color: #99793e;
+	-webkit-mask: var(--pz-sparkle) center / contain no-repeat;
+	mask: var(--pz-sparkle) center / contain no-repeat;
 }
 
 /* The tiffin in its wine arch, with four tier labels around it. */

@@ -27,6 +27,7 @@ use Pazhamei\Domain\MealSlots;
 use Pazhamei\Rest\PortalState;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\MenuDisplay;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -106,7 +107,7 @@ $pz_image_id = static function ( string $key ): int {
 					<?php if ( $pz_card_image > 0 ) : ?>
 						<?php echo wp_get_attachment_image( $pz_card_image, 'medium_large', false, array( 'class' => 'pz-menu-card__image', 'alt' => '', 'loading' => 'lazy' ) ); ?>
 					<?php endif; ?>
-					<span class="pz-menu-card__name"><?php echo esc_html( Plans::MEAL_TYPES[ $pz_code ] ); ?></span>
+					<span class="pz-menu-card__name"><?php echo Icons::diet_mark( $pz_code, 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?> <?php echo esc_html( Plans::MEAL_TYPES[ $pz_code ] ); ?></span>
 					<?php if ( $pz_code === $pz_mine ) : ?>
 						<span class="pz-menu-card__mine"><?php esc_html_e( 'Your meal type', 'pazhamei-core' ); ?></span>
 					<?php endif; ?>
@@ -168,7 +169,7 @@ $pz_image_id = static function ( string $key ): int {
 								<caption class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: 1: meal type, 2: "This week" or "Next week". */ __( '%1$s lunches, %2$s', 'pazhamei-core' ), $pz_type_label, strtolower( $pz_week['label'] ) ) ); ?></caption>
 								<thead>
 									<tr>
-										<th scope="col"><?php esc_html_e( 'Day', 'pazhamei-core' ); ?></th>
+										<th scope="col"><?php echo Icons::diet_mark( $pz_code, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?> <?php esc_html_e( 'Day', 'pazhamei-core' ); ?></th>
 										<?php foreach ( MealSlots::ALL as $pz_slot_label ) : ?>
 											<th scope="col"><?php echo esc_html( $pz_slot_label ); ?></th>
 										<?php endforeach; ?>

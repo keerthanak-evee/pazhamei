@@ -110,7 +110,7 @@ final class PazhameiEmail extends WC_Email {
 		if ( '' !== trim( $extra ) ) {
 			$text .= $extra . "\n\n";
 		}
-		return $text . 'Pazhamei kitchen, Guindy, Chennai. ' . Messages::PHONE . ' · ' . Messages::EMAIL;
+		return $text . 'Pazhamei kitchen, Guindy, Chennai. ' . Messages::contact_line() . '.';
 	}
 
 	/**

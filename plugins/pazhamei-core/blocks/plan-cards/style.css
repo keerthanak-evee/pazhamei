@@ -144,7 +144,7 @@
 	cursor: pointer;
 }
 
-.pz-plan-card__type span {
+.pz-plan-card__type > span {
 	display: inline-block;
 	min-height: 32px;
 	box-sizing: border-box;

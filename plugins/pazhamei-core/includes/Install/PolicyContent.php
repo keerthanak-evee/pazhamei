@@ -50,7 +50,7 @@ final class PolicyContent {
 	 * The "who we are" line shared by every policy.
 	 */
 	private static function who(): string {
-		return 'This website is run by ' . self::BUSINESS . ' ("Pazhamei", "we"), [EDIT: legal entity type and registered address], Chennai, Tamil Nadu, India. Contact: <a href="mailto:care@pazhameifuelmeals.in">care@pazhameifuelmeals.in</a> [EDIT], +91 98409 72110 [EDIT].';
+		return 'This website is run by ' . self::BUSINESS . ' ("Pazhamei", "we"), [EDIT: legal entity type and registered address], Chennai, Tamil Nadu, India. Contact: <a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a>, +91 98409 72110 [EDIT].';
 	}
 
 	/**
@@ -162,7 +162,7 @@ final class PolicyContent {
 				B::heading( 'How refunds are paid' ),
 				B::paragraph( 'Refunds go back to your original payment method through Razorpay within [EDIT: 5–7] working days of approval.' ),
 				B::heading( 'Contact' ),
-				B::paragraph( 'For cancellations and refunds, email <a href="mailto:care@pazhameifuelmeals.in">care@pazhameifuelmeals.in</a> [EDIT] with your name and registered mobile number.' ),
+				B::paragraph( 'For cancellations and refunds, email <a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a> with your name and registered mobile number.' ),
 			)
 		);
 	}
@@ -180,7 +180,7 @@ final class PolicyContent {
 				B::heading( 'When we deliver' ),
 				B::list(
 					array(
-						'Monday to Saturday, between noon and 1 pm [EDIT: confirm window].',
+						'Monday to Saturday, <span data-pz="delivery_window">12:00–1:00 pm</span>.',
 						'No deliveries on Sundays or on kitchen holidays. We announce holidays in advance; your plan moves on to the next service day, so you don’t lose a lunch.',
 						'Your first lunch arrives on the start date you chose at checkout.',
 					)

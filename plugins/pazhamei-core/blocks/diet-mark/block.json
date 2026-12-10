@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/diet-mark",
+	"version": "0.1.0",
+	"title": "Veg / non-veg mark",
+	"category": "design",
+	"icon": "marker",
+	"description": "The standard square-dot food mark: green for vegetarian, brown for non-vegetarian, both for Mixed.",
+	"keywords": [ "veg", "non-veg", "mixed", "mark", "symbol" ],
+	"textdomain": "pazhamei-core",
+	"attributes": {
+		"type": { "type": "string", "enum": [ "VEG", "NONVEG", "MIXED" ], "default": "VEG" }
+	},
+	"supports": {
+		"html": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"render": "file:./render.php"
+}

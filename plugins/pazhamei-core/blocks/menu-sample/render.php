@@ -17,6 +17,7 @@ use Pazhamei\Domain\MenuSample;
 use Pazhamei\Domain\Plans;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\MenuDisplay;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -65,6 +66,7 @@ foreach ( $pz_weeks as $pz_candidate ) {
 				</tbody>
 			</table>
 			<figcaption class="wp-element-caption">
+				<?php echo Icons::diet_mark( $pz_type, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?>
 				<?php
 				$pz_first = $pz_week['days'][0]['date'] ?? '';
 				$pz_last  = $pz_week['days'][5]['date'] ?? '';

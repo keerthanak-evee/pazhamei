@@ -93,6 +93,7 @@ final class PageInstaller {
 		$this->set_front_page();
 		$this->set_woocommerce_account_page();
 		$this->report = array_merge( $this->report, WooAccountSettings::apply() ); // Registration on, guest checkout off.
+		$this->report = array_merge( $this->report, FooterMigration::run() ); // Site Editor footer: delivery time and contact from Settings.
 		$this->set_site_logo();
 
 		return $this->report;

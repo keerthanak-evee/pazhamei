@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/site-contact",
+	"version": "0.1.0",
+	"title": "Kitchen contact details",
+	"category": "theme",
+	"icon": "phone",
+	"description": "Phone, WhatsApp and email, the social icons, or the FSSAI licence line, from Pazhamei → Settings. Anything not filled in is hidden.",
+	"keywords": [ "contact", "phone", "whatsapp", "instagram", "facebook", "fssai", "footer" ],
+	"textdomain": "pazhamei-core",
+	"attributes": {
+		"part": { "type": "string", "enum": [ "contact", "social", "fssai" ], "default": "contact" }
+	},
+	"supports": {
+		"html": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"render": "file:./render.php"
+}

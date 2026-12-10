@@ -26,7 +26,7 @@ $pz_steps = array(
 <!-- wp:column {"verticalAlignment":"center","width":"64%"} -->
 <div class="wp-block-column is-vertically-aligned-center" style="flex-basis:64%"><!-- wp:columns {"isStackedOnMobile":false,"className":"is-style-pz-route pz-reveal-stagger"} -->
 <div class="wp-block-columns is-not-stacked-on-mobile is-style-pz-route pz-reveal-stagger"><?php foreach ( $pz_steps as $pz_step ) : ?><!-- wp:column -->
-<div class="wp-block-column"><?php echo pz_theme_image_block( $pz_step[0], 'is-style-pz-route-icon', '-' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?>
+<div class="wp-block-column"><?php echo pz_theme_image_block( $pz_step[0], 'is-style-pz-route-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?>
 
 <!-- wp:paragraph -->
 <p><?php echo esc_html( $pz_step[1] ); ?></p>

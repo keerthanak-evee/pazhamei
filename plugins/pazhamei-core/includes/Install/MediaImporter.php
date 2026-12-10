@@ -47,17 +47,17 @@ final class MediaImporter {
 			'meal-mixed'             => array( 'mixed.jpg', 'Lunch boxes with rice, dal and curries' ),
 			'plan-tasting'           => array( 'plan-tasting.webp', 'Foxtail millet, black chickpea sundal, green beans, sambar and curd' ),
 			'plan-weekly'            => array( 'plan-weekly.webp', 'Red rice with pepper chicken, green gram dal and cabbage-carrot poriyal' ),
-			'plan-monthly'           => array( 'plan-monthly.webp', 'Little millet and ragi chapathis with paneer, dal, greens and beetroot poriyal' ),
-			'cooking-flavoured-rice' => array( 'cooking-flavoured-rice.webp', '' ),
-			'cooking-biryani'        => array( 'cooking-biryani.webp', '' ),
-			'cooking-red-rice'       => array( 'cooking-red-rice.webp', '' ),
-			'cooking-chapati'        => array( 'cooking-chapati.webp', '' ),
-			'cooking-millet-rice'    => array( 'cooking-millet-rice.webp', '' ),
-			'cooking-ponni-rice'     => array( 'cooking-ponni-rice.webp', '' ),
+			'plan-monthly'           => array( 'plan-monthly.webp', 'Little millet and ragi chapatis with paneer, dal, greens and beetroot poriyal' ),
+			'cooking-flavoured-rice' => array( 'cooking-flavoured-rice.webp', 'Flavoured rice' ),
+			'cooking-biryani'        => array( 'cooking-biryani.webp', 'Biryani' ),
+			'cooking-red-rice'       => array( 'cooking-red-rice.webp', 'Red rice' ),
+			'cooking-chapati'        => array( 'cooking-chapati.webp', 'Chapati' ),
+			'cooking-millet-rice'    => array( 'cooking-millet-rice.webp', 'Millet rice' ),
+			'cooking-ponni-rice'     => array( 'cooking-ponni-rice.webp', 'Ponni white rice' ),
 			'balance-grains'         => array( 'rice-and-lentils.jpg', 'Millet rice in a brass bowl beside red and yellow lentils' ),
-			'journey-select'         => array( 'journey-select.webp', '' ),
-			'journey-kitchen'        => array( 'journey-kitchen.webp', '' ),
-			'journey-delivery'       => array( 'journey-delivery.webp', '' ),
+			'journey-select'         => array( 'journey-select.webp', 'Illustration of a calendar and a lunch box on a banana leaf' ),
+			'journey-kitchen'        => array( 'journey-kitchen.webp', 'Illustration of a chef’s hat, a tiffin carrier and a brass pot' ),
+			'journey-delivery'       => array( 'journey-delivery.webp', 'Illustration of a scooter carrying a tiffin carrier' ),
 			'cta-feast'              => array( 'explore-meal.webp', 'Illustrated banana-leaf lunch with rice, curries, curd and a brass tumbler' ),
 			// Plans, About Us and FAQ (prototype-v2).
 			'plans-hero'             => array( 'plans-hero-tray.jpg', 'A lunch tray of red rice, pepper chicken, vegetables, dal and fruit' ),
@@ -108,6 +108,7 @@ final class MediaImporter {
 			$existing = self::find( $key );
 			if ( $existing > 0 ) {
 				$report[] = self::line( 'exists', "Photo '{$key}' (attachment {$existing})" );
+				$report   = array_merge( $report, self::refresh_alt( $key, $existing, $alt ) );
 				continue;
 			}
 
@@ -124,6 +125,35 @@ final class MediaImporter {
 		}
 
 		return $report;
+	}
+
+	/**
+	 * Alt texts we wrote before and have since improved (key => old text). An
+	 * imported photo still carrying its old (or empty) alt gets the new one;
+	 * alt text the owner wrote in the Media Library is never changed.
+	 */
+	private const OLD_ALTS = array(
+		'plan-monthly' => 'Little millet and ragi chapathis with paneer, dal, greens and beetroot poriyal',
+	);
+
+	/**
+	 * Give an already imported photo its current alt text, if it still has the old one.
+	 *
+	 * @param string $key Media key.
+	 * @param int    $id  Attachment ID.
+	 * @param string $alt Current alt text.
+	 * @return array<int, array{type: string, text: string}> Report lines.
+	 */
+	private static function refresh_alt( string $key, int $id, string $alt ): array {
+		$stored = (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
+		if ( '' === $alt || $stored === $alt ) {
+			return array();
+		}
+		if ( '' !== $stored && ( self::OLD_ALTS[ $key ] ?? null ) !== $stored ) {
+			return array(); // Someone wrote their own alt text.
+		}
+		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
+		return array( self::line( 'updated', "Photo '{$key}': alt text set to \"{$alt}\"" ) );
 	}
 
 	/**

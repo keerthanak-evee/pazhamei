@@ -1,0 +1,302 @@
+/*
+ * Storefront extras (plugin): enquiry popup, floating WhatsApp button,
+ * footer contact block, veg / non-veg marks, pincode checker and the
+ * "What's cooking" menu cards. Colours are the theme's presets, with
+ * fallbacks so the plugin still reads well under another theme.
+ */
+
+/* ---------- Veg / non-veg marks (Storefront\Icons::diet_mark) ---------- */
+.pz-diet-mark {
+	display: inline-flex;
+	gap: 0.2em;
+	vertical-align: -0.15em;
+	line-height: 1;
+}
+
+.pz-diet-mark svg {
+	display: block;
+	flex: none;
+}
+
+.pz-diet-mark-block {
+	line-height: 1;
+}
+
+/* ---------- Enquiry popup (Storefront\EnquiryPopup) ---------- */
+html.pz-has-popup {
+	overflow: hidden;
+}
+
+.pz-enquiry-popup {
+	width: min(36rem, calc(100vw - 2rem));
+	max-height: calc(100dvh - 2rem);
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--turmeric-light, #e9d9c8);
+	border-radius: 14px;
+	background: var(--wp--preset--color--cream, #fff8e9);
+	color: var(--wp--preset--color--espresso, #211b18);
+	box-shadow: 0 24px 60px -12px rgba(44, 33, 27, 0.45);
+	overflow: auto;
+}
+
+.pz-enquiry-popup::backdrop {
+	background: rgba(37, 27, 22, 0.6);
+}
+
+.pz-enquiry-popup__inner {
+	position: relative;
+	padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.pz-enquiry-popup__title {
+	margin: 0 2.5rem 0.35rem 0;
+	color: var(--wp--preset--color--oxblood, #5b090b);
+	font-size: clamp(1.5rem, 3vw, 1.9rem);
+	line-height: 1.15;
+}
+
+.pz-enquiry-popup__intro {
+	margin: 0 0 1rem;
+	font-size: 0.95rem;
+}
+
+.pz-enquiry-popup__close {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--wp--preset--color--oxblood, #5b090b);
+	cursor: pointer;
+}
+
+.pz-enquiry-popup__close:hover,
+.pz-enquiry-popup__close:focus-visible {
+	border-color: currentColor;
+	background: #fff;
+}
+
+.pz-enquiry-popup .pz-enquiry {
+	margin: 0;
+}
+
+.pz-enquiry-popup .pz-enquiry__grid {
+	gap: 0.75rem 1rem;
+}
+
+@media (max-width: 600px) {
+	/* Full screen on phones. */
+	.pz-enquiry-popup {
+		width: 100vw;
+		max-width: 100vw;
+		height: 100dvh;
+		max-height: 100dvh;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.pz-enquiry-popup__inner {
+		padding: 1.25rem 1rem 2rem;
+	}
+}
+
+/* ---------- Floating WhatsApp button (Storefront\FloatingContact) ---------- */
+.pz-whatsapp-float {
+	position: fixed;
+	right: 1.1rem;
+	bottom: 1.1rem;
+	z-index: 50;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 50%;
+	background: #1f8f4e;
+	color: #fff;
+	box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45);
+	transition: transform 0.2s ease;
+}
+
+.pz-whatsapp-float:hover,
+.pz-whatsapp-float:focus-visible {
+	transform: scale(1.06);
+	color: #fff;
+}
+
+.pz-whatsapp-float:focus-visible {
+	outline: 3px solid var(--wp--preset--color--brass, #d8ae69);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pz-whatsapp-float {
+		transition: none;
+	}
+}
+
+/* ---------- Footer contact (pz/site-contact) ---------- */
+.pz-site-contact {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pz-site-contact--contact li + li {
+	margin-top: 0.35rem;
+}
+
+.pz-site-contact a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+}
+
+.pz-site-contact--social {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+}
+
+.pz-site-contact--social a {
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+}
+
+/* ---------- Pincode checker (pz/pincode-check) ---------- */
+.pz-pincode-check {
+	max-width: 28rem;
+}
+
+.pz-pincode-check label {
+	display: block;
+	margin-bottom: 0.35rem;
+	font-weight: 700;
+}
+
+.pz-pincode-check__row {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.pz-pincode-check input {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding: 0.55em 0.85em;
+	border: 1px solid var(--wp--preset--color--turmeric-light, #e9d9c8);
+	border-radius: 7px;
+	background: #fff;
+	font: inherit;
+	color: var(--wp--preset--color--espresso, #211b18);
+}
+
+.pz-pincode-check button {
+	flex: none;
+}
+
+.pz-pincode-check__result p {
+	margin: 0.5rem 0 0;
+	font-weight: 600;
+}
+
+.pz-pincode-check__result .is-yes {
+	color: #2f6b22;
+}
+
+.pz-pincode-check__result a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+/* ---------- What's cooking (pz/cooking-week) ---------- */
+.pz-cooking-week__type {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0 0 0.6rem;
+	font-size: 0.9rem;
+	font-weight: 700;
+}
+
+.pz-cooking-week__days {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pz-cooking-week__day {
+	padding: 0.7rem;
+}
+
+.pz-cooking-week__weekday {
+	margin: 0 0 0.35rem;
+	font-weight: 700;
+	color: #674a2c;
+	font-size: 0.875rem;
+}
+
+.pz-cooking-week__dishes {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.875rem;
+	line-height: 1.35;
+}
+
+.pz-cooking-week__facts {
+	margin: 0.5rem 0 0;
+	font-size: 0.75rem;
+	color: #544032;
+}
+
+.pz-cooking-week__soon-note {
+	margin: 0.75rem 0 0;
+	font-size: 0.9rem;
+	font-style: italic;
+}
+
+.pz-cooking-week__more {
+	position: relative;
+	margin: 1rem 0 0;
+	font-weight: 700;
+}
+
+/* On the dark banana-leaf band: light text, like the band's own words. */
+.is-style-pz-banana-leaf .pz-cooking-week__more a {
+	color: var(--wp--preset--color--gold-light, #f3d89a);
+}
+
+@media (max-width: 900px) {
+	.pz-cooking-week__days {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 520px) {
+	.pz-cooking-week__days {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* The checker on the dark Home hero. */
+.pz-hero .pz-pincode-check__result .is-yes {
+	color: var(--wp--preset--color--gold-light, #f3d89a);
+}
+
+.pz-hero .pz-pincode-check__result .is-no {
+	color: #fbe3d6;
+}

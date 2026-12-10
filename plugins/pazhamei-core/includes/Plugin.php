@@ -37,6 +37,8 @@ use Pazhamei\Rest\SupportController;
 use Pazhamei\Rest\EnquiryController;
 use Pazhamei\Rest\ScheduleController;
 use Pazhamei\Woo\AccountForms;
+use Pazhamei\Woo\SignUp;
+use Pazhamei\Storefront\SiteText;
 use Pazhamei\Woo\BuyLink;
 use Pazhamei\Woo\StoreGuard;
 use Pazhamei\Woo\CheckoutFields;
@@ -66,6 +68,13 @@ final class Plugin {
 		PortalGuard::register();   // Blocks portal pages for the wrong users.
 		LoginRedirect::register(); // Sends each role to its landing page after sign-in.
 		AccountForms::register();  // Register fields, phone sign-in, sign-in page views.
+		SignUp::register();        // /register, email verification links, Resend link, unverified can't sign in.
+		SiteText::register(); // Settings values (delivery window, support email) filled into page text.
+		Storefront\EnquiryPopup::register();    // Enquire buttons open a popup with the plan pre-selected; ?enquire=<plan>.
+		Storefront\FloatingContact::register(); // WhatsApp button on storefront pages; storefront stylesheet.
+		Storefront\ShareTags::register();       // Link-preview title, description and image (through Jetpack when it prints them).
+		Storefront\Comments::register();        // Comments and pingbacks closed on pages and posts.
+		Storefront\Testimonials::register();    // Home testimonials hidden while a quote still says "[EDIT".
 		AdminLockdown::register(); // Only administrators get wp-admin and the admin bar.
 		ShopRedirects::register(); // /my-account, shop, product and cart pages go to our pages.
 		MovedPages::register();    // /about-contact and /enquire go to /about-us (301).
@@ -117,6 +126,8 @@ final class Plugin {
 		wp_register_script_module( 'pz-dashboard', PZ_CORE_URL . 'assets/js/dashboard.js', array( '@wordpress/interactivity' ), PZ_VERSION );
 		// Buttons, alerts and fields shared by the customer portal blocks (each lists "pz-portal" in its block.json).
 		wp_register_style( 'pz-portal', PZ_CORE_URL . 'assets/css/portal.css', array(), PZ_VERSION );
+		// Enquiry popup, WhatsApp button, veg / non-veg marks and footer contact (Storefront\*).
+		wp_register_style( 'pz-storefront', PZ_CORE_URL . 'assets/css/storefront.css', array(), PZ_VERSION );
 
 		$block_folders = glob( PZ_CORE_DIR . 'blocks/*', GLOB_ONLYDIR );
 

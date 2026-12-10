@@ -19,6 +19,7 @@
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\Plans;
 use Pazhamei\Services\Engine;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -89,7 +90,7 @@ $pz_days = array(
 				<dl class="pz-kitchen-counts">
 					<?php foreach ( Plans::MEAL_TYPES as $pz_code => $pz_label ) : ?>
 						<div class="pz-kitchen-counts__item is-<?php echo esc_attr( strtolower( $pz_code ) ); ?>">
-							<dt><?php echo esc_html( $pz_label ); ?></dt>
+							<dt><?php echo Icons::diet_mark( $pz_code, 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?> <?php echo esc_html( $pz_label ); ?></dt>
 							<dd><?php echo esc_html( number_format_i18n( $pz_counts['types'][ $pz_code ] ) ); ?></dd>
 						</div>
 					<?php endforeach; ?>

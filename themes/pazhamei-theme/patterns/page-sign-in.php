@@ -1,14 +1,15 @@
 <?php
 /**
- * Title: Sign in: Sign in, Register and Forgot password
+ * Title: Sign in: Sign in and Forgot password
  * Slug: pazhamei/page-sign-in
  * Categories: pazhamei-pages
- * Description: The sign-in page from Login&RegisterPAgeReference.jpg. A wine panel and a white form card for Sign in, the mirror of it for Register, a card for Forgot password, and the account pages. The page shows one view at a time.
+ * Description: The sign-in page from Login&RegisterPAgeReference.jpg. A wine panel and a white form card for Sign in (with Resend link), a card for Forgot password, and the account pages. The page shows one view at a time.
  * Viewport Width: 1400
  *
  * Each view is a group with the class pz-auth__view--<view>. The plugin adds
- * the body class pz-auth-view--<view> (sign-in, register, lost-password,
- * account) and the theme shows only that group; in the editor all four show.
+ * the body class pz-auth-view--<view> (sign-in, lost-password,
+ * account) and the theme shows only that group; in the editor all three show.
+ * Sign up has its own page and pattern (page-register).
  * The forms themselves are the pz/account-form block.
  *
  * @package pazhamei-theme
@@ -16,7 +17,7 @@
 
 $pz_emblem  = esc_url( get_theme_file_uri( 'assets/images/emblem.svg' ) );
 $pz_sign_in = esc_url( home_url( '/sign-in/' ) );
-$pz_join    = esc_url( home_url( '/sign-in/?view=register' ) );
+$pz_join    = esc_url( home_url( '/register/' ) );
 
 // Logo row shown at the top of both wine panels.
 $pz_logo = '<!-- wp:group {"className":"pz-auth__logo","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"center"}} -->
@@ -75,36 +76,8 @@ $pz_photo = pz_theme_image_block( 'signin-thali', 'pz-auth__photo' );
 <!-- wp:pz/account-form {"mode":"sign-in"} /-->
 
 <!-- wp:paragraph {"className":"pz-auth__switch"} -->
-<p class="pz-auth__switch">Don’t have an account? <a href="<?php echo $pz_join; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>"><strong>Create Account</strong></a></p>
+<p class="pz-auth__switch">Don’t have an account? <a href="<?php echo $pz_join; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>"><strong>Sign up</strong></a></p>
 <!-- /wp:paragraph --></div>
-<!-- /wp:group --></div>
-<!-- /wp:group -->
-
-<!-- wp:group {"className":"pz-auth__view pz-auth__view--register","layout":{"type":"default"}} -->
-<div class="wp-block-group pz-auth__view pz-auth__view--register"><!-- wp:group {"className":"is-style-pz-auth-card","layout":{"type":"default"}} -->
-<div class="wp-block-group is-style-pz-auth-card"><!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Create your account</h1>
-<!-- /wp:heading -->
-
-<!-- wp:paragraph {"className":"pz-auth__intro"} -->
-<p class="pz-auth__intro">Join us! Fill in your details to start your journey.</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:pz/account-form {"mode":"register"} /-->
-
-<!-- wp:paragraph {"className":"pz-auth__switch"} -->
-<p class="pz-auth__switch">Already have an account? <a href="<?php echo $pz_sign_in; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above. ?>"><strong>Sign In</strong></a></p>
-<!-- /wp:paragraph --></div>
-<!-- /wp:group -->
-
-<!-- wp:group {"className":"is-style-pz-auth-panel","layout":{"type":"default"}} -->
-<div class="wp-block-group is-style-pz-auth-panel"><?php echo $pz_logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built above from escaped parts. ?>
-
-<?php echo $pz_photo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?>
-
-<!-- wp:heading {"className":"pz-auth__welcome"} -->
-<h2 class="wp-block-heading pz-auth__welcome">Welcome to PAZHAMEI</h2>
-<!-- /wp:heading --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->
 

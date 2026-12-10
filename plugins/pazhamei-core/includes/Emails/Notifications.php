@@ -214,6 +214,18 @@ final class Notifications {
 	}
 
 	/**
+	 * A "confirm your email" link for a new account. Each link is its own email
+	 * (ref = a fingerprint of the link), so "Resend link" sends again.
+	 *
+	 * @param int    $customer_id New account.
+	 * @param string $ref         Fingerprint of this link.
+	 * @param string $url         The link.
+	 */
+	public function verify_email( int $customer_id, string $ref, string $url ): bool {
+		return $this->deliver( 'verify_email', $customer_id, $ref, array( 'verify_url' => $url ) );
+	}
+
+	/**
 	 * Thank a visitor for an enquiry (only when they gave an email address).
 	 *
 	 * @param int    $enquiry_id Enquiry.

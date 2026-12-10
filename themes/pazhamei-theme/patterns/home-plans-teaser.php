@@ -10,7 +10,7 @@
  */
 
 $pz_plans = array(
-	array( 'plan-tasting', 'The Tasting Experience', '1-day plan', 'Experience Pazhamei for a day before settling into a subscription.', array( 'One lunch in the noon to 1 pm delivery window', 'Choose vegetarian, non-vegetarian or mixed' ), 'trial' ),
+	array( 'plan-tasting', 'The Tasting Experience', '1-day plan', 'Experience Pazhamei for a day before settling into a subscription.', array( 'One lunch in the {window} delivery window', 'Choose vegetarian, non-vegetarian or mixed' ), 'trial' ),
 	array( 'plan-weekly', 'The Weekly Table', '6-day plan', 'Six thoughtfully planned lunches, from Monday to Saturday.', array( 'Six lunches on our Monday to Saturday schedule', 'See the calories and macros for each lunch' ), '6-day' ),
 	array( 'plan-monthly', 'The Monthly Tradition', '26-day plan', 'Your everyday lunch routine, taken care of. Keep your place at the table even when your schedule changes.', array( 'Twenty-six lunches on service days', 'Skip or pause by 8 pm the day before' ), '26-day' ),
 );
@@ -29,8 +29,8 @@ $pz_plans = array(
 <h3 class="wp-block-heading" style="font-size:clamp(1.45rem, 2.2vw, 2rem)"><?php echo esc_html( $pz_plan[1] ); ?></h3>
 <!-- /wp:heading -->
 
-<!-- wp:paragraph {"className":"pz-chip","style":{"typography":{"fontWeight":"700"}},"fontSize":"small"} -->
-<p class="pz-chip has-small-font-size" style="font-weight:700">✧ <?php echo esc_html( $pz_plan[2] ); ?></p>
+<!-- wp:paragraph {"className":"pz-chip pz-chip--sparkle","style":{"typography":{"fontWeight":"700"}},"fontSize":"small"} -->
+<p class="pz-chip pz-chip--sparkle has-small-font-size" style="font-weight:700"><?php echo esc_html( $pz_plan[2] ); ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->
@@ -39,7 +39,7 @@ $pz_plans = array(
 
 <!-- wp:list {"className":"pz-checklist","fontSize":"small"} -->
 <ul class="wp-block-list pz-checklist has-small-font-size"><?php foreach ( $pz_plan[4] as $pz_item ) : ?><!-- wp:list-item -->
-<li><?php echo esc_html( $pz_item ); ?></li>
+<li><?php echo str_replace( '{window}', '<span data-pz="delivery_window">12:00–1:00 pm</span>', esc_html( $pz_item ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped; the span is fixed text, filled from Settings on the live site. ?></li>
 <!-- /wp:list-item --><?php endforeach; ?></ul>
 <!-- /wp:list -->
 

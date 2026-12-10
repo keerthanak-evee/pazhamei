@@ -34,6 +34,8 @@ final class Boot {
 	 */
 	public static function register(): void {
 		MailGuard::register();
+		Sender::register();
+		add_action( 'init', array( self::class, 'load_contact' ) );
 		add_filter( 'woocommerce_email_classes', array( self::class, 'add_classes' ) );
 
 		add_action( 'pz_pack_activated', static fn( $pack_id ) => self::notifications()->pack_activated( (int) $pack_id ) );
@@ -43,6 +45,13 @@ final class Boot {
 		add_action( 'pz_pause_ongoing', static fn( $pause_id, $customer, $days ) => self::notifications()->paused_a_while( (int) $pause_id, (int) $customer, (int) $days ), 10, 3 );
 		add_action( 'pz_ticket_replied', static fn( $customer, $ticket_id, $subject, $reply ) => self::notifications()->ticket_replied( (int) $customer, (int) $ticket_id, (string) $subject, (string) $reply ), 10, 4 );
 		add_action( 'pz_enquiry_saved', static fn( $id, $data ) => self::notifications()->enquiry_received( (int) $id, (string) ( $data['name'] ?? '' ), (string) ( $data['email'] ?? '' ), (string) ( $data['mobile'] ?? '' ) ), 10, 2 );
+	}
+
+	/**
+	 * Emails show the phone, support email and delivery window from Pazhamei → Settings.
+	 */
+	public static function load_contact(): void {
+		Messages::set_contact( Settings::site( 'phone' ), Settings::site( 'support_email' ), Settings::site( 'delivery_window' ) );
 	}
 
 	/**

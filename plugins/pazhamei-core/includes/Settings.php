@@ -14,6 +14,7 @@ namespace Pazhamei;
 use Pazhamei\Domain\EngineConfig;
 use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\Plans;
+use Pazhamei\Domain\SiteInfo;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -52,6 +53,16 @@ final class Settings {
 			'paused_repeat_days'  => 30,      // Phase 6: then again every this many days.
 			'menu_rotation_weeks' => 1,       // Phase 8a: template weeks in the menu rotation, 1 to 4 (Domain\MenuRotation).
 			'menu_rotation_anchor' => '2026-11-30', // Phase 8a: a day in rotation week 1 (a Monday is clearest).
+			// Feedback fixes (10 Dec 2026): public contact details. Empty = hidden (Domain\SiteInfo).
+			'delivery_window'     => SiteInfo::DEFAULT_WINDOW, // [EDIT] owner to confirm. Shown in the hero, footer, FAQ and emails.
+			'support_email'       => SiteInfo::DEFAULT_EMAIL,  // Footer, emails, From and Reply-To.
+			'phone'               => '',  // Footer and the tap-to-call icon in the phone header.
+			'whatsapp'            => '',  // Footer and the floating WhatsApp button.
+			'fssai'               => '',  // "FSSAI Lic. No. ..." in the footer.
+			'instagram_url'       => '',
+			'facebook_url'        => '',
+			'share_image_id'      => 0,   // Media Library ID for link previews. 0 = the Home hero photo.
+			'share_description'   => '',  // Link-preview description. Empty = SiteInfo::DEFAULT_DESCRIPTION.
 		);
 	}
 
@@ -114,6 +125,19 @@ final class Settings {
 		$saved         = is_array( $saved ) ? $saved : array();
 		$saved[ $key ] = $value;
 		update_option( self::OPTION, $saved );
+	}
+
+	/**
+	 * The public contact details and delivery window, cleaned (Domain\SiteInfo).
+	 *
+	 * @param string $key One of SiteInfo::KEYS.
+	 */
+	public static function site( string $key ): string {
+		$raw = array();
+		foreach ( SiteInfo::KEYS as $name ) {
+			$raw[ $name ] = self::get( $name );
+		}
+		return SiteInfo::from( $raw )[ $key ] ?? '';
 	}
 
 	/**
