@@ -576,7 +576,7 @@
  * welcome panel on the left and a white card on the right; on phones the
  * panel becomes a short banner above the card. The plugin adds the body
  * class pz-auth-view--<view> and leaves out blocks marked for other views
- * (pz-auth__only--<view>), so the page holds one heading and one form.
+ * (pz-auth__only-<view>), so the page holds one heading and one form.
  */
 .pz-auth {
 	min-height: 70vh;

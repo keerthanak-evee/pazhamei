@@ -72,11 +72,11 @@ final class AuthViewTest extends TestCase {
 	}
 
 	public function test_only_the_current_views_blocks_show(): void {
-		$this->assertTrue( AuthView::block_shows( 'pz-auth__only--register', AuthView::REGISTER ) );
-		$this->assertFalse( AuthView::block_shows( 'pz-auth__only--register', AuthView::SIGN_IN ) );
-		$this->assertTrue( AuthView::block_shows( 'wp-block-heading pz-auth__only--lost-password', AuthView::LOST_PASSWORD ) );
+		$this->assertTrue( AuthView::block_shows( 'pz-auth__only-register', AuthView::REGISTER ) );
+		$this->assertFalse( AuthView::block_shows( 'pz-auth__only-register', AuthView::SIGN_IN ) );
+		$this->assertTrue( AuthView::block_shows( 'wp-block-heading pz-auth__only-lost-password', AuthView::LOST_PASSWORD ) );
 
-		$panel = 'is-style-pz-auth-panel pz-auth__only--sign-in pz-auth__only--register pz-auth__only--lost-password';
+		$panel = 'is-style-pz-auth-panel pz-auth__only-sign-in pz-auth__only-register pz-auth__only-lost-password';
 		foreach ( array( AuthView::SIGN_IN, AuthView::REGISTER, AuthView::LOST_PASSWORD ) as $view ) {
 			$this->assertTrue( AuthView::block_shows( $panel, $view ), $view );
 		}
@@ -84,6 +84,6 @@ final class AuthViewTest extends TestCase {
 
 		$this->assertTrue( AuthView::block_shows( 'is-style-pz-auth-card', AuthView::ACCOUNT ), 'Unmarked blocks always show' );
 		$this->assertTrue( AuthView::block_shows( '', AuthView::REGISTER ) );
-		$this->assertTrue( AuthView::block_shows( 'xpz-auth__only--register', AuthView::SIGN_IN ), 'Only whole class names count' );
+		$this->assertTrue( AuthView::block_shows( 'xpz-auth__only-register', AuthView::SIGN_IN ), 'Only whole class names count' );
 	}
 }

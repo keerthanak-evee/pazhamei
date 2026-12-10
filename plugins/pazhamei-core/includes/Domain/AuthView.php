@@ -120,14 +120,14 @@ final class AuthView {
 
 	/**
 	 * Should a block with these CSS classes show in this view?
-	 * A block marked pz-auth__only--<view> shows only in that view
+	 * A block marked pz-auth__only-<view> shows only in that view
 	 * (several may be listed); unmarked blocks always show.
 	 *
 	 * @param string $class_names The block's class names.
 	 * @param string $view        Current view.
 	 */
 	public static function block_shows( string $class_names, string $view ): bool {
-		if ( ! preg_match_all( '/(?:^|\s)pz-auth__only--([a-z-]+)/', $class_names, $m ) ) {
+		if ( ! preg_match_all( '/(?:^|\s)pz-auth__only-(sign-in|register|lost-password|account)(?=\s|$)/', $class_names, $m ) ) {
 			return true;
 		}
 		return in_array( $view, $m[1], true );

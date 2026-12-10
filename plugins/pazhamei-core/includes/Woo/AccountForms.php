@@ -13,7 +13,7 @@
  *   mobile on the customer's profile (last 10 digits).
  * - The current view of /sign-in (Domain\AuthView: the Login, Register and
  *   Reset tabs, ?view=login|register|reset, or the account pages) as a body
- *   class, and only the blocks of that view (class pz-auth__only--<view>).
+ *   class, and only the blocks of that view (class pz-auth__only-<view>).
  * - Reset: the same reply whether or not the email belongs to an account.
  *
  * @package Pazhamei
@@ -169,7 +169,7 @@ final class AccountForms {
 
 	/**
 	 * On the sign-in page, drop blocks meant for another view (class
-	 * pz-auth__only--<view>), so only one heading and one form are in the page.
+	 * pz-auth__only-<view>), so only one heading and one form are in the page.
 	 * The editor (a REST request) shows them all.
 	 *
 	 * @param string               $html  Block HTML.
@@ -177,7 +177,7 @@ final class AccountForms {
 	 */
 	public static function only_this_view( $html, $block ) {
 		$classes = (string) ( $block['attrs']['className'] ?? '' );
-		if ( '' === $classes || false === strpos( $classes, 'pz-auth__only--' ) || wp_is_serving_rest_request() ) {
+		if ( '' === $classes || false === strpos( $classes, 'pz-auth__only-' ) || wp_is_serving_rest_request() ) {
 			return $html;
 		}
 		return AuthView::block_shows( $classes, self::view() ) ? $html : '';

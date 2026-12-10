@@ -128,23 +128,24 @@ final class PageInstaller {
 
 			$is_portal = Portals::requires_login( $page['portal'] );
 
-			$page_id = wp_insert_post(
-				array(
-					'post_type'     => 'page',
-					'post_status'   => 'publish',
-					'post_author'   => self::first_admin_id(),
-					'post_title'    => $page['title'],
-					'post_name'     => $page['slug'],
-					'post_parent'   => $parent_id,
-					'post_content'  => self::starter_content( $page ),
-					'page_template' => '' !== $page['template'] ? $page['template'] : ( $is_portal ? self::PORTAL_TEMPLATE : '' ),
-					'meta_input'    => array(
-						PagePortal::META_KEY    => $page['portal'],
-						self::STARTER_HASH_META => self::fingerprint( self::starter_content( $page ) ),
-					),
+			$new_page = array(
+				'post_type'     => 'page',
+				'post_status'   => 'publish',
+				'post_author'   => self::first_admin_id(),
+				'post_title'    => $page['title'],
+				'post_name'     => $page['slug'],
+				'post_parent'   => $parent_id,
+				'post_content'  => self::starter_content( $page ),
+				'page_template' => '' !== $page['template'] ? $page['template'] : ( $is_portal ? self::PORTAL_TEMPLATE : '' ),
+				'meta_input'    => array(
+					PagePortal::META_KEY    => $page['portal'],
+					self::STARTER_HASH_META => self::fingerprint( self::starter_content( $page ) ),
 				),
-				true
 			);
+
+			// wp_slash(): wp_insert_post() strips one level of backslashes, which would break
+			// escapes like \u002d (an escaped "-") in block attributes.
+			$page_id = wp_insert_post( wp_slash( $new_page ), true );
 
 			if ( is_wp_error( $page_id ) ) {
 				$this->note( 'warning', "Could not create /{$path}/: " . $page_id->get_error_message() );
@@ -193,8 +194,9 @@ final class PageInstaller {
 			if ( $stored !== self::fingerprint( $fresh ) ) {
 				update_post_meta( $existing->ID, self::STARTER_HASH_META, self::fingerprint( $fresh ) );
 			}
-		} elseif ( '' !== $stored && $stored === self::fingerprint( $existing->post_content ) ) {
+		} elseif ( ContentFingerprint::matches( $stored, $existing->post_content ) ) {
 			// Still exactly what an older installer wrote (nobody edited it): refresh it.
+			// Also true for pages an older installer saved with stripped \u002d escapes.
 			$changes['post_content'] = $fresh;
 		} else {
 			foreach ( self::old_starter_contents( $page ) as $old ) {
@@ -264,7 +266,7 @@ final class PageInstaller {
 	public static function is_untouched( \WP_Post $page ): bool {
 		$stored = (string) get_post_meta( $page->ID, self::STARTER_HASH_META, true );
 
-		return '' !== $stored && self::fingerprint( $page->post_content ) === $stored;
+		return ContentFingerprint::matches( $stored, $page->post_content );
 	}
 
 	/**
@@ -283,7 +285,7 @@ final class PageInstaller {
 	 * @param string $content Post content.
 	 */
 	private static function fingerprint( string $content ): string {
-		return md5( self::normalise( $content ) );
+		return ContentFingerprint::of( $content );
 	}
 
 	/**
@@ -292,7 +294,7 @@ final class PageInstaller {
 	 * @param string $content Post content.
 	 */
 	private static function normalise( string $content ): string {
-		return trim( str_replace( "\r\n", "\n", $content ) );
+		return ContentFingerprint::normalise( $content );
 	}
 
 	/**
