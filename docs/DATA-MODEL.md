@@ -194,7 +194,7 @@ Not stored: the visitor's IP address. The rate limit (5 per 15 minutes) keeps on
 
 | Option | Holds |
 |---|---|
-| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (empty list), `store_open` (false), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
+| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (empty list, shown as "Served pincodes"), `store_open` (false), the contact and sharing settings `delivery_window` (`12:00–1:00 pm`), `support_email` (`support@pazhamei.com`), `phone`, `whatsapp`, `fssai`, `instagram_url`, `facebook_url`, `share_image_id` (0 = the hero photo) and `share_description` (empty = default; feedback fixes, 10 Dec 2026), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
 | `pz_version` | Plugin version last installed; the installer upgrades when `PZ_VERSION` is newer |
 | `pz_nav_menus` | Portal → `wp_navigation` post ID for the four header menus |
 | `_transient_pz_rl_enquiry_<hash>` | Enquiry rate limit: recent attempt times for one hashed IP. Expires after 15 minutes (Phase 1) |
@@ -208,6 +208,15 @@ Not stored: the visitor's IP address. The rate limit (5 per 15 minutes) keeps on
 | `_pz_portal` | pages | `storefront`, `customer`, `kitchen` or `admin`. Empty means "inherit from parent page". |
 | `_pz_media_key` | attachments | Name of a storefront photo (e.g. `hero-lunch`), set by `wp pz install-pages`. Theme patterns and `pz/plan-cards` find photos by it (Phase 1). |
 | `_pz_starter_hash` | storefront pages | Fingerprint of the starter content `wp pz install-pages` gave the page, so an unedited page can be refreshed (Phase 1). |
+
+## User meta (sign-up verification, 10 Dec 2026)
+
+| Meta key | Holds |
+|---|---|
+| `_pz_email_verified` | `0` for an account made at `/register` until its email is confirmed, then `1`. Missing (accounts made before this) counts as verified. |
+| `_pz_email_verify` | The outstanding confirmation link: `hash` (HMAC-SHA256 of the secret; the secret itself is only in the email) and `expires` (Unix time, 24 hours). Deleted once used; replaced when a new link is sent. |
+
+Transients `pz_rl_signup_<hash>` and `pz_rl_verify_<hash>` rate-limit sign-ups and "Resend link" requests.
 
 ## Product meta (plan products, Phase 3)
 

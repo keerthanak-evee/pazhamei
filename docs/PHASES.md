@@ -643,6 +643,48 @@ Later / open decisions:
 - [ ] Menu snapshot on daily orders (`menu_id`), if the kitchen or the history should show what was served.
 - [ ] Phase 8b: the `/manage` portal pages (dashboard, customers, users) can reuse MenuService and SupportService.
 
+## Feedback fixes (10 Dec 2026)
+
+Prompt: `docs/prompts/feedback-fixes.md`. Built and checked **locally only**; not deployed.
+
+Owner decisions (10 Dec 2026):
+1. **Prices and Subscribe: no change.** Only check that nothing shows prices to anonymous visitors. Checkout needs a signed-in, verified customer; guest checkout and "create account at checkout" stay off.
+   - Store API fix: block **anonymous visitors only** (`/wc/store` → 401). Customers, kitchen, `pz_admin` and administrators are never blocked; the buy page, cart and checkout must keep working for a signed-in customer.
+2. **Sign up with email verification:** editable page `/register`; a signed, single-use, 24-hour link; "Resend link" on the sign-in page; unverified accounts can't sign in or check out; existing users count as verified; the header shows "Sign in · Sign up".
+3. **Enquiry popup** for every Enquire button (plan pre-selected), `?enquire=` opens it, no-JS fallback to the About Us form, About Us keeps its own form. "Talk to the kitchen" buttons also open it, with no plan.
+4. **Pincode checker** near the hero, driven by the new "Served pincodes" setting, left **empty** (checker hidden, nothing blocked). Sign-up and checkout refuse unserved pincodes once it is set.
+5. **Delivery window** setting, default "12:00–1:00 pm", used everywhere.
+6. Spelling: **Chapati**.
+7. **One domain, one email:** pazhamei.com and support@pazhamei.com (the "Support email" setting); site email From and Reply-To use it.
+- "View this week's menu" → `/account/meals/` for signed-in customers, `/plans/#menu` for visitors.
+- Veg green `#1a7f37`, non-veg brown `#7b3f00` (square-dot marks).
+- Don't touch the noindex tag. Don't refresh the four policy pages. Don't invent content.
+
+Done:
+- [x] **Prices check** (anonymous, local): `/wp-json/wc/store/*` 401 (was 200 with prices); `wp/v2/product` and product pages, RSS feeds, sitemaps and page source show no prices. Signed in: Store API 200 for customer, kitchen, `pz_admin` and administrator. `Domain/StoreApiAccess` + `Woo/HidePrices::guard_store_api`.
+- [x] **Sign up** (`Woo/SignUp`, `Services/EmailVerificationService`, `Domain/EmailVerification`): `/register` page (pattern `page-register`), `?view=register` → 301 `/register/`. Link = `/sign-in/?pz_verify=<user>.<secret>`; only an HMAC of the secret is stored (user meta `_pz_email_verify`, flag `_pz_email_verified`). Email `verify_email` ("Confirm your email for Pazhamei") through `Emails/Notifications` and the sent log. WooCommerce's own "new account" email is not sent for these sign-ups. Locally the link is in Mailpit.
+- [x] **Enquire popup** (`Storefront/EnquiryPopup`, `assets/js/enquiry-popup.js`, `Domain/EnquiryLink`): native `<dialog>`, focus kept inside, Esc and × close, focus returns to the button, full screen on phones. Short form: name, mobile, email, area, pincode, plan, message.
+- [x] **Pincode checker** block `pz/pincode-check` on the Home hero; "Not yet in your area — leave your details" opens the popup with the pincode filled in.
+- [x] **Settings** (Pazhamei → Settings → "Contact details and sharing"): delivery window, support email, phone, WhatsApp, FSSAI, Instagram, Facebook, share image ID, share description. Pages use `<span data-pz>` / `<a data-pz>` placeholders filled by `Storefront/SiteText`; footer uses the new `pz/site-contact` block (contact, social, FSSAI). Empty = hidden.
+- [x] Floating WhatsApp button (storefront pages, when WhatsApp is set); tap-to-call icon in the phone header (when the phone is set). On screens under 420 px the text site title is hidden (the logo shows the name) so the header stays on one row.
+- [x] Comments: closed by default (`default_comment_status`/`default_ping_status` = closed via the installer) and `comments_open` false for pages and posts (`Storefront/Comments`).
+- [x] Diet marks (`Storefront/Icons::diet_mark`, block `pz/diet-mark`): Home meal-type cards, plan-card Veg/Non-Veg/Mixed choice, weekly menu cards and tables, menu sample, kitchen counts.
+- [x] ✧ and ❧ replaced by SVG masks (`.pz-chip--sparkle`, `.pz-fleurons` in `ornaments.css`).
+- [x] Alt text: day-card photos (dish name), journey illustrations (described); the installer sets them on already-imported photos only when the alt is empty or our old text.
+- [x] Share tags (`Storefront/ShareTags`): Jetpack filters when Jetpack prints Open Graph tags, our own tags otherwise (no duplicates). Front page title "Pazhamei — Tamil lunch delivery in Chennai".
+- [x] "What's cooking" is now block `pz/cooking-week`: published menu → dishes with kcal/protein/carbs/fat; otherwise the photo cards and "Menu coming soon"; always "View this week's menu".
+- [x] Testimonials hidden while any contains "[EDIT" (`Storefront/Testimonials`).
+- [x] Site Editor footer (`Install/FooterMigration`, run by `install-pages`): replaces only our exact old delivery line and Phone/Email paragraph; warns if old text remains.
+- [x] Policy page **source** (`PolicyContent`) updated to the setting placeholders; the live policy pages were **not** refreshed.
+- [x] Tests: 494 (466 + 28 new: Store API access, verification valid/expired/reused/replaced, unverified checkout, pincode check, popup pre-fill from buttons and `?enquire=`, settings fallbacks, Reply-To, diet marks, testimonials, footer migration).
+- [x] Browser checks (headless Chrome, 1440 and 375 px; screenshots in `design/compare/feedback/`): visitor pages 36/38 (the 2 "fails" expected photo cards while a menu is published; alt text confirmed in the saved page), popup 16/16, sign-up and verification 10/10, signed-in 16/16 (Buy → checkout as `test_customer` with Store open switched on for the test). Editor: 0 invalid blocks on Home, Sign up, Sign in, Plans, About Us, FAQ and the footer. Test values in Settings were restored to empty afterwards.
+
+To do on production (owner):
+- [ ] Pazhamei → Settings: fill phone, WhatsApp, FSSAI, Instagram, Facebook; check the delivery window and support email; optionally a share image ID; served pincodes when ready.
+- [ ] FluentSMTP: set the From email to support@pazhamei.com (FluentSMTP's connection overrides WordPress's From address).
+- [ ] Policy pages (not refreshed): replace `care@pazhameifuelmeals.in` and "between noon and 1 pm" by hand, and fill their [EDIT] text.
+- [ ] Email DNS for pazhamei.com (verification emails depend on it).
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

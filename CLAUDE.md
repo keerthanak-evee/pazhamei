@@ -53,6 +53,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
   - `includes/Access/` — portal guard and capabilities
   - `includes/Emails/` — email classes
   - `includes/Admin/` — wp-admin screens
+  - `includes/Storefront/` — storefront extras: Enquire popup, WhatsApp button, share tags, settings-driven text, icons
   - `includes/Cli/` — `wp pz` commands
   - `blocks/` — one folder per `pz/*` block
   - `tests/` — PHPUnit tests
@@ -90,8 +91,9 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - Every page is a normal WordPress page, editable in the block editor. Pages are built from core blocks plus `pz/*` blocks. Never hard-code page HTML into PHP templates.
 - Pages are created only through `wp pz install-pages`. The installer creates missing pages and never overwrites a page that already exists. Its only changes to existing pages: it sets a missing author (the first administrator); it refreshes starter content that nobody has edited (fingerprint in `_pz_starter_hash`), together with that page's template; and it renames or retires pages that moved, pointing old links at the new address (`Install/MovedPagesMigration`).
 - Home, Plans, About Us and FAQ are built from theme patterns (`patterns/home-*.php`, `patterns/page-*.php`). Plans, About Us and FAQ use the `page-landing` template (full width, no title: each page's first section has the H1). After adding or removing a pattern file, bump the theme version in `style.css`, or WordPress keeps its cached pattern list.
-- Storefront pages: `/` (Home), `/plans`, `/about-us`, `/faq`, `/sign-in` and the four policy pages. The Storefront menu is Home, Plans, About Us, FAQ.
-- The enquiry form (`pz/enquiry-form`) lives only on `/about-us/#contact`. Plan-card Enquire buttons go to `/about-us/?plan=<plan>#contact`, which pre-selects the plan. "Talk to the kitchen" buttons go to `/about-us/#contact`.
+- Storefront pages: `/` (Home), `/plans`, `/about-us`, `/faq`, `/sign-in`, `/register` (Sign up) and the four policy pages. The Storefront menu is Home, Plans, About Us, FAQ. The header shows "Sign in · Sign up" to visitors.
+- The full enquiry form (`pz/enquiry-form`) lives on `/about-us/#contact`. Plan-card Enquire buttons link to `/about-us/?plan=<plan>#contact` and "Talk to the kitchen" buttons to `/about-us/#contact`; on every other storefront page these links open the Enquire popup (`Storefront/EnquiryPopup`: the same form with `variant: popup`, same handler, honeypot, rate limit and table) with the plan pre-selected. Without JavaScript they still go to the About Us form. `?enquire=trial|6-day|26-day` on any storefront page opens the popup on load.
+- Contact details and the delivery window come only from Pazhamei → Settings (`Settings::site()`, `Domain/SiteInfo`). In content, write them as `<span data-pz="delivery_window">…</span>` or `<a data-pz="support_email|phone|whatsapp" …>`; `Storefront/SiteText` fills them in and removes links whose setting is empty. Never type the phone, email or delivery time into a page or pattern. Optional details (phone, WhatsApp, FSSAI, Instagram, Facebook, served pincodes) are hidden while empty.
 - Old addresses redirect permanently (301, `Access/MovedPages`): `/about-contact` → `/about-us/`, and `/enquire` → `/about-us/#contact`, keeping any `?plan=`. Never reuse those slugs.
 
 ## WooCommerce pages
@@ -119,6 +121,10 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 13. **Cancel:** cancelling a pack (admin action, or a WooCommerce refund or cancellation) only removes its unlocked days, sets the status and logs it. Refunds are handled offline by the owner; the plugin never calculates a refund.
 14. **Failed delivery:** a locked day can be marked `failed`. There is no automatic credit; the admin's "Credit meal" action adds one meal to the pack and reflows.
 15. **Closing the day:** with the setting `auto_mark_delivered` on (default), locked days not marked failed by 23:30 count as delivered. With it off, they stay locked until someone marks them.
+16. **Checkout needs a signed-in, verified customer.** Guest checkout and "create an account at checkout" stay off. Anonymous visitors see no prices anywhere: pages, feeds, WC REST and the Store API (`/wc/store` answers 401 to anonymous requests only; customers, kitchen, `pz_admin` and administrators are never blocked).
+17. **Sign up with email verification:** `/register` (name, email, mobile, pincode, password; honeypot and rate limit; WordPress core password handling). A new account is unverified (`_pz_email_verified` = 0) until it opens its confirmation link: signed, single use, valid 24 hours, sent through our email classes and the sent log. Unverified accounts can't sign in or check out and are offered "Resend link". Accounts made before this rule (no flag) count as verified. When "Served pincodes" is set, sign-up and checkout refuse other pincodes; while it is empty nothing is blocked and the pincode checker is hidden.
+18. **Enquire popup:** every Enquire button opens the popup on the same page (see "Header, footer and pages"); About Us keeps its own form.
+19. **One domain, one email:** the only domain is pazhamei.com and the support address is the "Support email" setting (default support@pazhamei.com), also the site's email From and Reply-To. Never use pazhamei.in or pazhameifuelmeals.in.
 
 ## Coding conventions
 

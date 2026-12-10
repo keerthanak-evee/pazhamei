@@ -604,6 +604,16 @@ Test the rules with code, the flows in a browser, and the money end to end in Ra
 - [ ] Soft launch: 10–20 friendly customers for two weeks before opening to all.
 - [ ] First week: compare the kitchen counts with what was actually cooked and delivered, every night.
 
+## Feedback fixes (owner review, 10 Dec 2026)
+
+Built between Phases 8a and 8b (details and decisions in `docs/PHASES.md`):
+- Sign up at `/register` with email verification (signed, single-use, 24-hour link; Resend on the sign-in page). Unverified accounts can't sign in or check out; existing accounts count as verified. The header shows "Sign in · Sign up".
+- Anonymous visitors get no prices from any source, including the Store API (401 for anonymous requests only).
+- Enquire popup on every storefront page (plan pre-selected, `?enquire=` opens it; About Us keeps its full form).
+- Settings for the delivery window, support email, phone, WhatsApp, FSSAI, social links, share image and description, and served pincodes; one value used everywhere, optional ones hidden when empty. Pincode checker on the Home hero while served pincodes are set.
+- One domain (pazhamei.com) and one email (support@pazhamei.com), also the site's email From and Reply-To.
+- Floating WhatsApp button, tap-to-call on phones, veg/non-veg marks, share tags, "What's cooking" from the published menu, comments closed.
+
 ## Later, and migration readiness
 
 - WhatsApp notifications, delivery partner app or tracking, wallet credits, referrals, corporate group billing.
