@@ -685,6 +685,10 @@ To do on production (owner):
 - [ ] Policy pages (not refreshed): replace `care@pazhameifuelmeals.in` and "between noon and 1 pm" by hand, and fill their [EDIT] text.
 - [ ] Email DNS for pazhamei.com (verification emails depend on it).
 
+Follow-up (owner, 10 Dec evening):
+- [x] About Us "Call or WhatsApp": a link removed because its setting is empty no longer leaves a stray "·" (`SiteText::tidy_separators()`, run only when a link was removed; 2 tests, 496 in all).
+- [x] The Enquire popup has no Area field (Pincode stays). The About Us form keeps Area (optional).
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

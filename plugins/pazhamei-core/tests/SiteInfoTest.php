@@ -98,6 +98,29 @@ final class SiteInfoTest extends TestCase {
 		$this->assertStringContainsString( '>WhatsApp</a>', $out, 'WhatsApp link keeps its words' );
 	}
 
+	public function test_removed_link_leaves_no_stray_separator(): void {
+		$row = '<td><a data-pz="phone" href="tel:+910">+91 0</a> · <a data-pz="whatsapp" href="https://wa.me/1">WhatsApp</a><br>Monday to Saturday</td>';
+
+		$no_phone = SiteText::fill( $row, array( 'phone' => '', 'whatsapp' => '9840972110' ) );
+		$this->assertStringNotContainsString( '·', $no_phone );
+		$this->assertMatchesRegularExpression( '#^<td><a\s+data-pz="whatsapp"#', $no_phone );
+
+		$no_whatsapp = SiteText::fill( $row, array( 'phone' => '9840972110', 'whatsapp' => '' ) );
+		$this->assertStringNotContainsString( '·', $no_whatsapp );
+		$this->assertStringContainsString( '</a><br>Monday', $no_whatsapp );
+
+		$neither = SiteText::fill( $row, array( 'phone' => '', 'whatsapp' => '' ) );
+		$this->assertSame( '<td>Monday to Saturday</td>', $neither );
+
+		$both = SiteText::fill( $row, array( 'phone' => '9840972110', 'whatsapp' => '9840972110' ) );
+		$this->assertStringContainsString( '</a> · <a', $both, 'Both set: the separator stays' );
+	}
+
+	public function test_separators_inside_text_are_kept(): void {
+		$html = '<p>Lunch delivery · Mon–Sat <a data-pz="phone" href="tel:1">x</a></p>';
+		$this->assertSame( '<p>Lunch delivery · Mon–Sat </p>', SiteText::fill( $html, array( 'phone' => '' ) ) );
+	}
+
 	public function test_site_text_escapes_values(): void {
 		$out = SiteText::fill( '<span data-pz="delivery_window">x</span>', array( 'delivery_window' => '<b>noon</b>' ) );
 		$this->assertStringNotContainsString( '<b>', $out );

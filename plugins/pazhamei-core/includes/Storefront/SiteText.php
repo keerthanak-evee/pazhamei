@@ -62,9 +62,10 @@ final class SiteText {
 	 */
 	public static function fill( string $html, array $values ): string {
 		// Links first: <a ... data-pz="key" ...>text</a>.
-		$html = (string) preg_replace_callback(
+		$removed = false;
+		$html    = (string) preg_replace_callback(
 			'#<a\b([^>]*)\bdata-pz="([a-z_]+)"([^>]*)>(.*?)</a>#s',
-			static function ( array $m ) use ( $values ): string {
+			static function ( array $m ) use ( $values, &$removed ): string {
 				$key   = $m[2];
 				$value = $values[ $key ] ?? null;
 				if ( null === $value ) {
@@ -72,6 +73,7 @@ final class SiteText {
 				}
 				$href = self::href( $key, $value );
 				if ( '' === $href ) {
+					$removed = true;
 					return '';
 				}
 				$attrs = preg_replace( '#\shref="[^"]*"#', '', $m[1] . ' data-pz="' . $key . '"' . $m[3] );
@@ -82,6 +84,11 @@ final class SiteText {
 			$html
 		);
 
+		// A removed link can leave its " · " separator at the edge of a line: drop it.
+		if ( $removed ) {
+			$html = self::tidy_separators( $html );
+		}
+
 		// Then plain text: <span data-pz="key">text</span>.
 		return (string) preg_replace_callback(
 			'#<span\b([^>]*)\bdata-pz="([a-z_]+)"([^>]*)>(.*?)</span>#s',
@@ -91,6 +98,19 @@ final class SiteText {
 			},
 			$html
 		);
+	}
+
+	/**
+	 * Remove a " · " left at the start or end of a line (next to a tag such as
+	 * <td>, <p>, <br> or </td>) after a link was taken out, and a <br> that now
+	 * starts a cell or paragraph.
+	 *
+	 * @param string $html HTML.
+	 */
+	public static function tidy_separators( string $html ): string {
+		$html = (string) preg_replace( '#(<(?:td|p|li|div|span)\b[^>]*>|<br\s*/?>)[ \t]*·[ \t]*#u', '$1', $html );
+		$html = (string) preg_replace( '#[ \t]*·[ \t]*(<br\s*/?>|</(?:td|p|li|div|span)>)#u', '$1', $html );
+		return (string) preg_replace( '#(<(?:td|p|li)\b[^>]*>)<br\s*/?>#', '$1', $html );
 	}
 
 	/**

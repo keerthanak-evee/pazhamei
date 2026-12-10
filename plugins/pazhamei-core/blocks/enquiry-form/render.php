@@ -60,6 +60,11 @@ $pz_fields = array(
 	'pincode' => array( __( 'Pincode', 'pazhamei-core' ), 'text', true, 'postal-code', 'inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6"' ),
 );
 
+// The popup stays short: no Area (the pincode is enough). The About Us form keeps it.
+if ( $pz_popup ) {
+	unset( $pz_fields['area'] );
+}
+
 /**
  * Print the error line for a field. Hidden until the server reports an error.
  *
