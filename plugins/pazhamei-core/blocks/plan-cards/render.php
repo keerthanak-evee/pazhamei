@@ -21,6 +21,7 @@
 
 use Pazhamei\Domain\PlanCardMode;
 use Pazhamei\Domain\Plans;
+use Pazhamei\Domain\SiteInfo;
 use Pazhamei\Install\MediaImporter;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\PriceBook;
@@ -107,7 +108,7 @@ if ( $pz_customer ) {
 
 			<ul class="pz-plan-card__includes">
 				<?php foreach ( Settings::plan_includes( $pz_slug ) as $pz_item ) : ?>
-					<li><?php echo esc_html( $pz_item ); ?></li>
+					<li><?php echo esc_html( Plans::with_cutoff( $pz_item, SiteInfo::cutoff_label( (string) Settings::get( 'cutoff_time' ) ) ) ); ?></li>
 				<?php endforeach; ?>
 			</ul>
 

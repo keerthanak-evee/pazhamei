@@ -190,7 +190,7 @@ final class PlansPricesPage {
 				<label><input type="checkbox" name="trial_enabled" value="1" <?php checked( $trial ); ?> /> Sell the trial (once per customer)</label>
 
 				<h2>What's included</h2>
-				<p class="description">One point per line, up to <?php echo (int) PriceGrid::MAX_LINES; ?> lines. Shown as the tick list on each plan card.</p>
+				<p class="description">One point per line, up to <?php echo (int) PriceGrid::MAX_LINES; ?> lines. Shown as the tick list on each plan card. Write <code>{cutoff}</code> for the cut-off time: the card shows the time from Settings (now <?php echo esc_html( \Pazhamei\Domain\SiteInfo::cutoff_label( (string) Settings::get( 'cutoff_time' ) ) ); ?>).</p>
 				<?php foreach ( Plans::all() as $slug => $plan ) : ?>
 					<?php
 					$key  = 'includes.' . $plan['code'];

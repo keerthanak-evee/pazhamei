@@ -61,7 +61,7 @@ final class Plans {
 				'label'    => '6-day plan',
 				'summary'  => 'Six lunches for a Monday-to-Saturday working week.',
 				'includes' => array(
-					'Skip or pause by 8 pm the day before',
+					'Skip or pause by {cutoff} the day before',
 					'Veg, Non-Veg or Mixed',
 				),
 				'image'    => 'plan-weekly',
@@ -142,5 +142,18 @@ final class Plans {
 	 */
 	public static function is_meal_type( string $value ): bool {
 		return array_key_exists( $value, self::MEAL_TYPES );
+	}
+
+	/**
+	 * A plan card's "what's included" line with the cut-off time from Settings.
+	 * Lines write it as {cutoff}; an old typed "8 pm" (also "8pm", "8:00 pm",
+	 * "8 p.m.") is replaced too, so the card always follows the cutoff_time setting.
+	 *
+	 * @param string $line  The line.
+	 * @param string $label The cut-off time for people, e.g. "8:00 PM" (SiteInfo::cutoff_label).
+	 */
+	public static function with_cutoff( string $line, string $label ): string {
+		$line = str_replace( '{cutoff}', $label, $line );
+		return (string) preg_replace( '/\b8(?::00)?\s?(?:pm|p\.m\.)(?![a-z])/i', $label, $line );
 	}
 }
