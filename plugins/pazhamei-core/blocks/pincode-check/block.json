@@ -6,7 +6,7 @@
 	"title": "Do we deliver to you? (pincode checker)",
 	"category": "widgets",
 	"icon": "location",
-	"description": "A small pincode checker for the Home hero. Uses the Served pincodes setting; hidden while that list is empty. If a pincode isn't served, it opens the enquiry popup with the pincode filled in.",
+	"description": "A small pincode checker for the Lunch plans page, above the plan cards. Uses the Served pincodes setting; hidden while that list is empty. If a pincode isn't served, it opens the enquiry popup with the pincode filled in.",
 	"keywords": [ "pincode", "delivery", "area" ],
 	"textdomain": "pazhamei-core",
 	"supports": {

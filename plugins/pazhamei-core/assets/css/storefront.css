@@ -292,11 +292,24 @@ html.pz-has-popup {
 	}
 }
 
-/* The checker on the dark Home hero. */
-.pz-hero .pz-pincode-check__result .is-yes {
+/* The checker on the dark Lunch plans band, above the plan cards. */
+.pz-plans-band .pz-pincode-check {
+	margin-inline: auto;
+	color: var(--wp--preset--color--cream, #fbf5e6);
+	text-align: center;
+}
+
+.pz-plans-band .pz-pincode-check__row {
+	text-align: left;
+}
+
+/* The checker on a dark background (the Lunch plans band; the Home hero before 17 Dec 2026). */
+.pz-hero .pz-pincode-check__result .is-yes,
+.pz-plans-band .pz-pincode-check__result .is-yes {
 	color: var(--wp--preset--color--gold-light, #f3d89a);
 }
 
-.pz-hero .pz-pincode-check__result .is-no {
+.pz-hero .pz-pincode-check__result .is-no,
+.pz-plans-band .pz-pincode-check__result .is-no {
 	color: #fbe3d6;
 }

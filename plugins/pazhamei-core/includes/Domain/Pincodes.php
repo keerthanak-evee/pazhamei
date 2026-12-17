@@ -39,7 +39,7 @@ final class Pincodes {
 		return null;
 	}
 
-	/** Results of the Home page checker (pz/pincode-check; its script follows the same rules). */
+	/** Results of the Lunch plans page checker (pz/pincode-check; its script follows the same rules). */
 	public const CHECK_INVALID    = 'invalid';
 	public const CHECK_SERVED     = 'served';
 	public const CHECK_NOT_SERVED = 'not_served';
