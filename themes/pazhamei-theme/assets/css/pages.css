@@ -276,6 +276,13 @@
 	pointer-events: none;
 }
 
+/* Phones and tablets: the cards fill the width, so the lace would only peek out at the edge. */
+@media (max-width: 781px) {
+	.pz-philosophy::after {
+		display: none;
+	}
+}
+
 .wp-block-image.pz-still {
 	width: min(43%, 430px);
 	margin-bottom: clamp(24px, 3.5vw, 55px);

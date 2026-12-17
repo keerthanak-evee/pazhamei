@@ -138,6 +138,23 @@ hr.wp-block-separator.is-style-pz-leaf.aligncenter {
 }
 
 /* ---------- Trust strip under the hero ---------- */
+
+/* The wave's height, and how far it reaches up into the section above it. */
+:root {
+	--pz-wave-height: 28px;
+	--pz-wave-overlap: 26px;
+}
+
+/*
+ * The section above a wave keeps its content clear of it at every width: its bottom
+ * padding is the wave's overlap plus breathing room (cover blocks only have 1em, and on
+ * phones the hero's content is taller than its minimum height, so it reached the edge).
+ */
+.wp-block-cover.pz-hero,
+:is(.wp-block-cover, .wp-block-group):has(+ .pz-trust-strip) {
+	padding-bottom: calc(var(--pz-wave-overlap) + var(--wp--preset--spacing--50, 2rem)) !important;
+}
+
 .pz-trust-strip {
 	position: relative;
 	overflow: visible !important;
@@ -149,8 +166,8 @@ hr.wp-block-separator.is-style-pz-leaf.aligncenter {
 	position: absolute;
 	left: 0;
 	right: 0;
-	top: -26px;
-	height: 28px;
+	top: calc(-1 * var(--pz-wave-overlap));
+	height: var(--pz-wave-height);
 	background: url("../images/ornaments/hero-wave.svg") no-repeat center bottom / 100% 100%;
 	pointer-events: none;
 	z-index: 3;
