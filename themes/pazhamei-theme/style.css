@@ -2,7 +2,7 @@
 Theme Name: Pazhamei
 Theme URI: https://pazhamei.com
 Description: Block theme for the Pazhamei cloud kitchen. Design only: colours, fonts, templates and template parts. All business logic lives in the pazhamei-core plugin.
-Version: 0.13.0
+Version: 0.14.0
 Requires at least: 6.9
 Requires PHP: 8.1
 Author: Pazhamei
@@ -265,6 +265,18 @@ Text Domain: pazhamei-theme
 .pz-day-card p {
 	margin: 0;
 	padding-inline: 4px;
+}
+
+/* The photo fills the rest of the card, so cards with one-line and two-line dish names end level. */
+.pz-day-card > .wp-block-image {
+	flex: 1 1 auto;
+	display: flex;
+	margin: 0;
+}
+
+.pz-day-card > .wp-block-image img {
+	height: 100%;
+	min-height: 0;
 }
 
 @media (max-width: 781px) {
