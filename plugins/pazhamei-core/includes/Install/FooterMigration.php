@@ -37,6 +37,14 @@ final class FooterMigration {
 	/** The blocks that replace the old Phone / Email paragraph. */
 	public const NEW_CONTACT = "<!-- wp:pz/site-contact {\"part\":\"contact\"} /-->\n\n<!-- wp:pz/site-contact {\"part\":\"social\",\"style\":{\"spacing\":{\"margin\":{\"top\":\"var:preset|spacing|30\"}}}} /-->\n\n<!-- wp:pz/site-contact {\"part\":\"fssai\",\"style\":{\"spacing\":{\"margin\":{\"top\":\"var:preset|spacing|30\"}}}} /-->";
 
+	/** The old text wordmark at the top of the footer's first column. */
+	public const OLD_WORDMARK = '<!-- wp:paragraph {"style":{"typography":{"letterSpacing":"0.08em","fontWeight":"700"}},"textColor":"kora","fontSize":"large","fontFamily":"brand"} -->'
+		. "\n" . '<p class="has-kora-color has-text-color has-brand-font-family has-large-font-size" style="font-weight:700;letter-spacing:0.08em">PAZHAMEI</p>'
+		. "\n" . '<!-- /wp:paragraph -->';
+
+	/** The full logo (the site logo) that replaces it: the header shows only the emblem (17 Dec 2026). */
+	public const FOOTER_LOGO = '<!-- wp:site-logo {"width":120,"shouldSyncIcon":false,"className":"pz-footer-logo"} /-->';
+
 	/** Texts that must not be left in the footer. */
 	public const OLD_TEXTS = array( 'pazhameifuelmeals', 'pazhamei.in', 'noon–1 pm', 'noon to 1 pm', 'Guindy' );
 
@@ -68,6 +76,9 @@ final class FooterMigration {
 			),
 			$content
 		);
+
+		// UI fixes (17 Dec 2026): the full logo replaces the text wordmark.
+		$content = str_replace( self::OLD_WORDMARK, self::FOOTER_LOGO, $content );
 
 		$old_contact = '#<!-- wp:paragraph -->\s*<p>Phone: <a href="tel:\+919840972110">\+91 98409 72110</a><br>Email: <a href="mailto:[a-z.@]+">[a-z.@]+</a></p>\s*<!-- /wp:paragraph -->#u';
 		return (string) preg_replace( $old_contact, self::NEW_CONTACT, $content );
@@ -104,7 +115,7 @@ final class FooterMigration {
 				wp_update_post( wp_slash( array( 'ID' => $part->ID, 'post_content' => $content ) ) );
 				$report[] = array(
 					'type' => 'updated',
-					'text' => "Site Editor footer (ID {$part->ID}): delivery time and contact details now come from Pazhamei → Settings; nothing else changed",
+					'text' => "Site Editor footer (ID {$part->ID}): brought up to date with the theme footer (logo, links, delivery time and contact details from Pazhamei → Settings); nothing else changed",
 				);
 			}
 			$left = self::leftovers( $content );

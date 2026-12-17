@@ -149,6 +149,7 @@ final class PageInstaller {
 		$this->report = array_merge( $this->report, WooAccountSettings::apply() ); // Registration on, guest checkout off.
 		$this->report = array_merge( $this->report, FooterMigration::run() ); // Site Editor footer: delivery time and contact from Settings.
 		$this->set_site_logo();
+		$this->import_logo_emblem();
 
 		return $this->report;
 	}
@@ -498,6 +499,51 @@ final class PageInstaller {
 
 		update_option( 'site_logo', (int) $logo_id );
 		$this->note( 'created', "Site logo imported from the theme (attachment ID {$logo_id})" );
+	}
+
+	/**
+	 * Put the header emblem (the "P" mark on a transparent background) in the Media Library once.
+	 *
+	 * The theme ships it as assets/images/logo-emblem.png, cut from the full logo;
+	 * the full logo (the site logo) stays as it is and is used in the footer.
+	 * Tagged with the `_pz_media_key` meta `logo-emblem`, which the header pattern looks up.
+	 */
+	private function import_logo_emblem(): void {
+		if ( MediaImporter::find( 'logo-emblem' ) > 0 ) {
+			return;
+		}
+
+		$source = get_theme_file_path( 'assets/images/logo-emblem.png' );
+		if ( ! file_exists( $source ) ) {
+			return;
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+
+		// media_handle_sideload() moves the file, so give it a temporary copy.
+		$temp = wp_tempnam( 'pazhamei-emblem.png' );
+		copy( $source, $temp );
+
+		$emblem_id = media_handle_sideload(
+			array(
+				'name'     => 'pazhamei-emblem.png',
+				'tmp_name' => $temp,
+			),
+			0,
+			'Pazhamei emblem (transparent)'
+		);
+
+		if ( is_wp_error( $emblem_id ) ) {
+			wp_delete_file( $temp );
+			$this->note( 'warning', 'Could not import the logo emblem: ' . $emblem_id->get_error_message() );
+			return;
+		}
+
+		update_post_meta( (int) $emblem_id, MediaImporter::META_KEY, 'logo-emblem' );
+		update_post_meta( (int) $emblem_id, '_wp_attachment_image_alt', '' );
+		$this->note( 'created', "Logo emblem (transparent) imported from the theme (attachment ID {$emblem_id})" );
 	}
 
 	/**

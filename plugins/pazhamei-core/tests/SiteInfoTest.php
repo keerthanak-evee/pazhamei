@@ -165,4 +165,18 @@ final class SiteInfoTest extends TestCase {
 		$this->assertSame( $edited, FooterMigration::update( $edited ) );
 		$this->assertSame( array( 'pazhameifuelmeals' ), FooterMigration::leftovers( $edited ) );
 	}
+
+	public function test_footer_migration_swaps_the_text_wordmark_for_the_full_logo(): void {
+		$old = FooterMigration::OLD_WORDMARK . "\n\n<!-- wp:paragraph -->\n<p>Owner text</p>\n<!-- /wp:paragraph -->";
+		$new = FooterMigration::update( $old );
+		$this->assertStringStartsWith( FooterMigration::FOOTER_LOGO, $new );
+		$this->assertStringNotContainsString( '>PAZHAMEI</p>', $new );
+		$this->assertStringContainsString( '<p>Owner text</p>', $new );
+		$this->assertSame( $new, FooterMigration::update( $new ), 'Safe to rerun' );
+
+		// The theme's own footer already has the logo, so the migration leaves it alone.
+		$theme_footer = (string) file_get_contents( dirname( __DIR__, 3 ) . '/themes/pazhamei-theme/parts/footer.html' );
+		$this->assertStringContainsString( FooterMigration::FOOTER_LOGO, $theme_footer );
+		$this->assertSame( $theme_footer, FooterMigration::update( $theme_footer ) );
+	}
 }

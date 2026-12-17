@@ -450,17 +450,59 @@ p[class*="pz-icon-"]::before {
 }
 
 /*
- * Small phones: the logo already shows the name, so the text title steps aside
- * and the logo, menu, call icon and "Sign in · Sign up" fit on one row.
+ * Header brand: the transparent "P" emblem beside the PAZHAMEI wordmark (the
+ * full logo, with its own small text, is in the footer).
+ */
+.pz-header-brand .pz-header-emblem {
+	margin: 0;
+	flex: 0 0 auto;
+}
+
+.pz-header-brand .pz-header-emblem img {
+	display: block;
+	width: 44px;
+	height: 44px;
+	object-fit: contain;
+}
+
+.pz-header-brand .wp-block-site-title {
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* Footer: the full logo on a small white tile, so its white background reads as a card. */
+.pz-site-footer .pz-footer-logo {
+	display: inline-block;
+	margin: 0 0 var(--wp--preset--spacing--30);
+	padding: 0.4rem;
+	background: #fff;
+	border-radius: 10px;
+	box-shadow: 0 0 0 1px rgba(237, 198, 125, 0.45);
+	line-height: 0;
+}
+
+.pz-site-footer .pz-footer-logo img {
+	display: block;
+	height: auto;
+}
+
+/*
+ * Small phones: a smaller emblem and wordmark, so the brand, menu, call icon and
+ * "Sign in" fit on one row.
  */
 @media (max-width: 420px) {
-	.pz-site-header .wp-block-site-title {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
+	.pz-header-brand {
+		gap: 0.4rem !important;
+	}
+
+	.pz-header-brand .pz-header-emblem img {
+		width: 36px;
+		height: 36px;
+	}
+
+	.pz-site-header .pz-header-brand .wp-block-site-title {
+		font-size: 1.05rem !important;
+		letter-spacing: 0.04em;
 	}
 
 	.pz-site-header > .alignwide {
