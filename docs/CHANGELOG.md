@@ -11,6 +11,24 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 17 Dec 2026 (evening): Sample menu on Plans; real menus only for customers
+
+**Live:** local, staging (17 Dec 2026, ~18:10 IST, code at `e34b995`). Production: not yet (waits for the owner's CHECKPOINT).
+
+- **Plans page:** the menu section is now a *sample* menu, written as ordinary tables the owner can edit
+  in the block editor: a "Sample menu" label, Vegetarian and Non-Vegetarian tabs, and the columns Day,
+  Grain, Protein, Gravy, Vegetables, Finish and Calories. No dates. The veg / non-veg mark sits under each
+  table, and on phones each day shows as a small card.
+- **Visitors never see the real weekly menus.** The two blocks that showed published menus on public
+  pages were removed, and the dish list (with calories) is no longer readable by visitors through the
+  WordPress REST API; only admins and menu managers get it.
+- Customers still see the real week in My meals (`/account/meals`); the kitchen portal is unchanged.
+- The test enquiry from the staging check was deleted.
+
+Commits: `c104a5a`, `e34b995`.
+
+---
+
 ## 17 Dec 2026: Owner text on About Us, FAQ and policies; new Contact page; UI fixes
 
 **Live:** local, staging (17 Dec 2026, ~17:25 IST, code at `fb36b0f`). Production: not yet (waits for the owner's CHECKPOINT).
