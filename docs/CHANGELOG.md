@@ -11,9 +11,22 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 17 Dec 2026 (night): Everything above is on production; the site is public
+
+**Live:** production (17 Dec 2026, ~19:24–19:41 IST, `7fcedf5`).
+
+- The owner made pazhamei.com **public** (WordPress.com dashboard). Visitors see the storefront: Home, Plans with the
+  Veg / Non-Veg / Mixed sample menu, Our story, Contact us, FAQ, the four policies and Sign in. Prices stay hidden;
+  buying stays off (Store open off).
+- Owner text, the new Contact page, the new menu and logo, the contact settings and closed comments are live there.
+- Still placeholders: the sample menu dishes and calories (local test values), and FSSAI, served pincodes, the
+  grievance officer and the Google Maps link (empty, so hidden).
+
+---
+
 ## 17 Dec 2026 (evening): Sample menu on Plans; real menus only for customers
 
-**Live:** local, staging (17 Dec 2026, ~18:10 IST, code at `e34b995`; Mixed tab ~18:20 IST, `d428184`). Production: not yet (waits for the owner's CHECKPOINT).
+**Live:** local, staging (17 Dec 2026, ~18:10 IST, code at `e34b995`; Mixed tab ~18:20 IST, `d428184`). Production: 17 Dec 2026, ~19:24–19:38 IST (`7fcedf5`).
 
 - **Plans page:** the menu section is now a *sample* menu, written as ordinary tables the owner can edit
   in the block editor: a "Sample menu" label, Vegetarian and Non-Vegetarian tabs, and the columns Day,
@@ -34,7 +47,7 @@ Commits: `c104a5a`, `e34b995`, `c11557e`, `d428184`.
 
 ## 17 Dec 2026: Owner text on About Us, FAQ and policies; new Contact page; UI fixes
 
-**Live:** local, staging (17 Dec 2026, ~17:25 IST, code at `fb36b0f`). Production: not yet (waits for the owner's CHECKPOINT).
+**Live:** local, staging (17 Dec 2026, ~17:25 IST, code at `fb36b0f`). Production: 17 Dec 2026, ~19:24–19:38 IST (`7fcedf5`).
 
 What changed:
 - **About Us** ("Our story" in the menu) holds only the owner's story: the opening, the meaning of the
