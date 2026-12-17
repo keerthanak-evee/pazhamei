@@ -731,6 +731,49 @@ Deployed to staging only, 10 Dec ~21:40 IST: `524cf6d`, then `03ef3ec` (429 file
 On production (when the owner says go):
 - [ ] Deploy, remove `patterns/page-register.php` by hand, run `install-pages` with the same `--skip`. Production has no `/register` page; `/sign-in` should refresh by itself (fingerprint now matches).
 
+## Content pages and UI fixes (17 Dec 2026)
+
+Prompts: `docs/prompts/content-pages.md` and `content-pages-answers.md`. Owner text: `docs/content/` (`about-us-and-faqs.pdf`, `website-policies.pdf`, `website-information-checklist.pdf`). Screenshots: `design/compare/content/` and `design/compare/ui-fixes/`.
+
+Owner decisions (17 Dec 2026):
+1. **Owner text, word for word**, on About Us, FAQ and the four policies, with only the listed replacements. Internal notes and the policies cover page left out; packaged-food sections kept. Tamil words "பழமை மெய்" kept. "Effective date: 17 December 2026" on each policy.
+2. **The kitchen is in Porur**, not Guindy: everywhere (theme, plugin, emails, the Site Editor footer). Never publish the kitchen's street address or a map link to it. Anna Nagar is only the registered office.
+3. **Legal entity:** PAZHAMEI PRIVATE LIMITED, registered office Flat No. 2, Plot No. 1051, I Block, 35th Street, Anna Nagar, Chennai 600040. The Terms and Privacy Policy say "pazhamei.com is operated by …". Footer "© 2026 PAZHAMEI PRIVATE LIMITED". **No GSTIN anywhere** (not registered).
+4. **Settings** (local and staging now; production at its checkpoint): phone 9884210108; WhatsApp `https://wa.me/message/G6LLF2WR5MEIC1` (the setting takes a number or a wa.me link); Instagram `https://www.instagram.com/pazhamei_/`; Facebook `https://www.facebook.com/share/19whTcw8KS/`; delivery window "by 11:30 AM"; new "Support hours" = "8:00 AM to 6:00 PM". **Left empty:** FSSAI, Google Maps link, Served pincodes, grievance officer.
+5. **New settings:** Support hours, Google Maps link (line hidden while empty), Grievance officer name / designation / email (a section at the end of the Terms and Privacy Policy and on Contact, shown **only when all three are set**; never a placeholder).
+6. **Cut-off time** in page text always comes from the `cutoff_time` setting (`data-pz="cutoff_time"`).
+7. **FAQ wording:** the skip/pause answer ends "You can undo a skip until the cut-off. A pause lasts until you resume it."; the address and "someone else" answers follow the app (change them in your account); new "Do your foods contain allergens?" with the checklist §7 statement.
+8. **Privacy Policy:** allergy sentence; "How long we keep information" (checklist §10); providers named (Razorpay, WordPress.com / Automattic, the hosting provider's mail service, Titan).
+9. **Page titles without numbers.**
+10. **About Us = "Our story" only** (the PDF text). **New `/contact/` page** ("Contact" in the menu): contact rows from Settings, registered office, social links, grievance officer when set, and the full enquiry form moved from About Us. The Enquire popup stays; its no-JavaScript fallback and old `/about-us/#contact` links go to `/contact/` with the plan kept. Old route steps, the green closing band and the philosophy tiles left About Us.
+11. **Header menu:** Home, The menu, Lunch plans, Our story, Contact (the prototype's).
+12. **UI fixes:** header shows only the transparent "P" emblem beside the PAZHAMEI wordmark; the full logo goes to the footer. The pincode checker moves from the Home hero to Lunch plans, above the plan cards. The hero's wave never covers content. All icons and text symbols become Font Awesome Free inline SVG (no library, no CDN; licence comment kept); accordions get a right-hand chevron that turns when open.
+13. **Change log** `docs/CHANGELOG.md`, updated every session before committing (rule added to CLAUDE.md).
+
+Done (local):
+- [x] `PolicyContent` (four policies), patterns `page-faq`, `page-about-hero|story|philosophy|note`, new `page-contact`, `header-brand`. Removed patterns: `page-about-contact`, `page-about-route`, `page-about-cta`.
+- [x] `SiteText`: `data-pz-if="<setting>"` spans and `pz-if-<setting>` blocks (also `pz-if-grievance`, `pz-if-social`) are left out while the setting is empty; `cutoff_time`, `support_hours`, `maps_url`, social and grievance values.
+- [x] **Owner-text pages:** meta `_pz_owner_text` on About Us, FAQ and the four policies. **`wp pz install-pages` never touches them** (as if they were in `--skip`). New text goes in with `wp pz owner-text <path>… --apply` (keeps a revision; `wp_slash`-safe, unlike `wp post update <id> <file>`). `/contact/` is ordinary starter content (the installer may refresh it while unedited).
+- [x] Redirects: `/about-us/?plan=…` → 301 `/contact/?plan=…#contact`; `/enquire` → `/contact/#contact`; bare `/about-us/#contact` → `/contact/` by a small script; saved links rewritten. Storefront menu rebuilt once (`MovedPagesMigration`). Footer links "Our story" and "Contact".
+- [x] Logo: `assets/images/logo-emblem.png` (cut from the full logo, white made transparent; the original is unchanged), imported once into the Media Library (`_pz_media_key` `logo-emblem`). Footer: the site logo (full logo) on a white tile; `FooterMigration` swaps the wordmark in the Site Editor footer.
+- [x] Pincode checker on `/plans/` in the wine band (hidden while Served pincodes is empty; checked with a temporary local pincode, then cleared).
+- [x] Hero wave: `--pz-wave-height` / `--pz-wave-overlap`; the section above a trust strip gets the overlap plus spacing-50 of bottom padding. Measured clearance 24 px on phones, 77–116 px from 782 px. About Us lace hidden below 782 px.
+- [x] Icons: `Storefront\Icons` = Font Awesome Free 6.7.2 paths (19 icons), inline `<svg>` in PHP, `--pz-fa-*` CSS mask variables printed inline. Replaced →, ✓, ↗, ❖, + / −, 🔒, ⏱, ☰ and arrows in portal links; phone menu bars / xmark (overlay now cream). Kept as artwork: the illustrated pictograms and the veg / non-veg food marks. Kept as text: wp-admin back links ("← All menus"), CLI output and emails (no SVG in email).
+- [x] Tests: 534 (ContentPagesTest 13, IconsTest 7, footer logo). Editor: About Us, Contact, FAQ, four policies, Home, Plans open with 0 invalid blocks. Browser: storefront pages at 1440 / 768 / 375 px, portals as a test customer and kitchen user: no sideways scroll, no broken images, no JS errors, no text symbols, no Font Awesome or CDN request. PHP error log: nothing new.
+- Theme 0.13.0; plugin 0.8.0 (no schema change).
+
+Things the owner should know (sentences in the owner's text the app does not do yet):
+- Recipient name and phone at checkout (the account's billing details are used); delivery charges and taxes "shown at checkout" (plans have none; no GST); prices "on the plan page" (visitors don't see prices); serviceable PIN codes (Served pincodes is empty, so all are accepted); packaged food, a shop, courier tracking and returns (not built).
+- "A pause lasts until you resume it" is exact for open-ended pauses; a pause with an end date ends on its own.
+- Privacy Policy: the lead-in "Our service providers are:" is our wording.
+- The plan cards still say "Skip or pause by 8 pm" (pre-existing text in `pz/plan-cards`, not from Settings).
+- Still missing from the owner: FSSAI number, served pincodes, grievance officer.
+
+On staging (after the owner's OK) and production (at its CHECKPOINT):
+- [ ] Deploy; remove by hand `themes/pazhamei-theme/patterns/page-about-contact.php`, `page-about-route.php`, `page-about-cta.php` (and on production also `page-register.php`).
+- [ ] `wp pz install-pages` (creates `/contact/`, menu, footer, emblem). Then `wp pz owner-text about-us faq terms privacy-policy refund-policy delivery-policy --apply` page by page (revisions keep the old text).
+- [ ] Settings from decision 4. Production stays Private, Store open off; avoid 19:45–20:15 IST.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

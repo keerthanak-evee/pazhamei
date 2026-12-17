@@ -36,7 +36,20 @@ What changed:
 - Admin: `wp pz owner-text <page>` puts the owner's text on a page and marks it, so
   `wp pz install-pages` never overwrites it again.
 
-Commits: see the commits of 17 Dec 2026 (content pages, UI fixes).
+UI fixes:
+- **Logo:** the header shows the "P" emblem (transparent, no white box) beside the PAZHAMEI
+  name; the full logo is in the footer on a small white tile.
+- **"Do we deliver to you?"** moved from the Home hero to Lunch plans, above the plan cards
+  (still hidden until Served pincodes is filled in).
+- **Home hero:** the wavy edge at the bottom no longer covers the buttons on phones and tablets.
+- **Icons:** every icon is now a Font Awesome Free icon drawn in the page (phone, WhatsApp,
+  email, Instagram, Facebook, menu, arrows, ticks, lock, clock, contact rows). FAQ and other
+  fold-outs have a chevron on the right that turns when opened (no browser triangle).
+  The phone menu opens on cream instead of plain white.
+- This change log.
+
+Commits: `51f1445` (content pages), `ad64b71` (logo), `13f3a85` (pincode checker),
+`c12b7ce` (hero curve), `72c3c4b` (icons), `09f1b04` (screenshots), and the docs commit after them.
 
 ## 10 Dec 2026 (evening): Sign-in screen with Login | Register | Reset tabs
 
