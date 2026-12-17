@@ -69,11 +69,18 @@
 	line-height: 1.48;
 }
 
+/* Ticks: Font Awesome check (CSS variable from Storefront\Icons). */
 .pz-plan-card__includes li::before {
-	content: "✓";
+	content: "";
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
 	margin-right: 7px;
+	vertical-align: -0.05em;
 	color: #826027;
-	font-weight: 700;
+	background: currentColor;
+	-webkit-mask: var(--pz-fa-check) center / contain no-repeat;
+	mask: var(--pz-fa-check) center / contain no-repeat;
 }
 
 /* Empty for visitors. Phase 4 prints the price here for signed-in customers. */
@@ -106,11 +113,16 @@
 	background: var(--wp--preset--color--hero-maroon, #470d0d);
 }
 
-/* An "opens elsewhere" arrow, as in the prototype. Its fallback font has a tall line box, so pin it. */
+/* An up-right arrow, as in the prototype: the Font Awesome arrow-right, turned. */
 .pz-plan-card__enquire::after {
-	content: "↗";
-	font-size: 0.95em;
-	line-height: 1;
+	content: "";
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	transform: rotate(-45deg);
+	background: currentColor;
+	-webkit-mask: var(--pz-fa-arrow-right) center / contain no-repeat;
+	mask: var(--pz-fa-arrow-right) center / contain no-repeat;
 }
 
 .pz-plan-card__actions .wp-block-button__link {
@@ -202,8 +214,13 @@
 }
 
 .pz-plan-card__buy::after {
-	content: "→";
-	line-height: 1;
+	content: "";
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	background: currentColor;
+	-webkit-mask: var(--pz-fa-arrow-right) center / contain no-repeat;
+	mask: var(--pz-fa-arrow-right) center / contain no-repeat;
 }
 
 /* When the Trial card is hidden (buy mode), centre the cards that are left. */

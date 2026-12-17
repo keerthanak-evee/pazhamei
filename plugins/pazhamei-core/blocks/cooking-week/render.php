@@ -85,5 +85,5 @@ $pz_link = current_user_can( 'pz_customer' ) ? home_url( '/account/meals/' ) : h
 		<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Saved blocks, already rendered. ?>
 		<p class="pz-cooking-week__soon-note"><?php esc_html_e( 'Menu coming soon: this week’s dishes appear here once the menu is published.', 'pazhamei-core' ); ?></p>
 	<?php endif; ?>
-	<p class="pz-cooking-week__more"><a class="pz-arrow" href="<?php echo esc_url( $pz_link ); ?>"><?php esc_html_e( 'View this week’s menu', 'pazhamei-core' ); ?> <span aria-hidden="true">→</span></a></p>
+	<p class="pz-cooking-week__more"><a class="pz-arrow" href="<?php echo esc_url( $pz_link ); ?>"><?php esc_html_e( 'View this week’s menu', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 13 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a></p>
 </div>

@@ -118,9 +118,10 @@ $pz_days = array(
 						echo esc_html(
 							$pz_allergies
 								/* translators: %d: number of lunches. */
-								? sprintf( _n( '%d lunch with allergies or instructions →', '%d lunches with allergies or instructions →', $pz_allergies, 'pazhamei-core' ), $pz_allergies )
-								: __( 'No allergies or instructions →', 'pazhamei-core' )
+								? sprintf( _n( '%d lunch with allergies or instructions', '%d lunches with allergies or instructions', $pz_allergies, 'pazhamei-core' ), $pz_allergies )
+								: __( 'No allergies or instructions', 'pazhamei-core' )
 						);
+						echo ' ' . Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG.
 						?>
 					</a>
 				</p>

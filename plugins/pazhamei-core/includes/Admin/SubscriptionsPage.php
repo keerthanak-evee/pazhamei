@@ -28,6 +28,7 @@ use Pazhamei\Repositories\SubscriptionRepository;
 use Pazhamei\Services\DashboardView;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\HistoryView;
+use Pazhamei\Storefront\Icons;
 use Throwable;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -411,7 +412,7 @@ final class SubscriptionsPage {
 				<?php if ( 'none' === $day['kind'] ) { continue; } ?>
 				<tr>
 					<td><?php echo esc_html( $day['display'] ); ?></td>
-					<td><?php echo esc_html( ( $day['locked'] ? '🔒 ' : '' ) . $day['label'] ); ?></td>
+					<td><?php echo $day['locked'] ? Icons::svg( 'lock', 12, '', __( 'Locked', 'pazhamei-core' ) ) . ' ' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG, label escaped inside. ?><?php echo esc_html( $day['label'] ); ?></td>
 					<td><?php echo esc_html( $day['mealType'] ); ?></td>
 					<td>
 						<?php if ( in_array( $day['kind'], array( 'scheduled', 'locked' ), true ) ) : ?>

@@ -12,6 +12,8 @@
  * @package Pazhamei
  */
 
+use Pazhamei\Storefront\Icons;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -50,7 +52,7 @@ $pz_rail_here = trailingslashit( (string) wp_parse_url( (string) ( $_SERVER['REQ
 	<p class="pz-rail__heading"><?php esc_html_e( 'Your account', 'pazhamei-core' ); ?></p>
 	<button type="button" class="pz-rail__toggle" aria-controls="pz-rail-menu" aria-expanded="false"
 		data-wp-on--click="actions.toggle" data-wp-bind--aria-expanded="context.open">
-		<?php esc_html_e( 'Account menu', 'pazhamei-core' ); ?> <span aria-hidden="true">☰</span>
+		<?php esc_html_e( 'Account menu', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'bars', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?>
 	</button>
 	<div class="pz-rail__menu" id="pz-rail-menu" data-wp-class--is-open="context.open">
 		<nav aria-label="<?php esc_attr_e( 'Account navigation', 'pazhamei-core' ); ?>">
@@ -63,9 +65,9 @@ $pz_rail_here = trailingslashit( (string) wp_parse_url( (string) ( $_SERVER['REQ
 		</nav>
 		<div class="pz-rail__shortcuts">
 			<p class="pz-rail__heading"><?php esc_html_e( 'Quick links', 'pazhamei-core' ); ?></p>
-			<a href="<?php echo esc_url( home_url( '/account/meals/' ) ); ?>"><?php esc_html_e( 'Browse meals →', 'pazhamei-core' ); ?></a>
-			<a href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Buy a plan →', 'pazhamei-core' ); ?></a>
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Public website ↗', 'pazhamei-core' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/account/meals/' ) ); ?>"><?php esc_html_e( 'Browse meals', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
+			<a href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Buy a plan', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Public website', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12, 'pz-icon--turned' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
 		</div>
 	</div>
 </aside>

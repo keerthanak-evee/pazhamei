@@ -516,16 +516,9 @@
 	display: none;
 }
 
+/* The chevron (see "Accordions" in ornaments.css), in the sheet's gold. */
 .is-style-pz-faq-sheet .wp-block-details summary::after {
-	content: "+";
-	flex: none;
 	color: #96763d;
-	font-family: var(--wp--preset--font-family--body);
-	font-size: 1.1rem;
-}
-
-.is-style-pz-faq-sheet .wp-block-details[open] summary::after {
-	content: "−";
 }
 
 .is-style-pz-faq-sheet .wp-block-details > :not(summary) {
@@ -901,3 +894,27 @@ body.pz-auth-view--account .pz-auth__layout {
 		gap: 2px;
 	}
 }
+
+/* Contact rows: a Font Awesome icon before each label (see Storefront\Icons), in turmeric. */
+.pz-contact-rows > .pz-contact-row > strong::before {
+	content: "";
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	margin-right: 0.55em;
+	vertical-align: -0.14em;
+	color: var(--wp--preset--color--turmeric, #ab815f);
+	background: currentColor;
+	-webkit-mask: var(--pz-row-icon) center / contain no-repeat;
+	mask: var(--pz-row-icon) center / contain no-repeat;
+}
+
+.pz-row-fa-phone { --pz-row-icon: var(--pz-fa-phone); }
+.pz-row-fa-whatsapp { --pz-row-icon: var(--pz-fa-whatsapp); }
+.pz-row-fa-mail { --pz-row-icon: var(--pz-fa-mail); }
+.pz-row-fa-clock { --pz-row-icon: var(--pz-fa-clock); }
+.pz-row-fa-truck { --pz-row-icon: var(--pz-fa-truck); }
+.pz-row-fa-calendar { --pz-row-icon: var(--pz-fa-calendar); }
+.pz-row-fa-utensils { --pz-row-icon: var(--pz-fa-utensils); }
+.pz-row-fa-building { --pz-row-icon: var(--pz-fa-building); }
+.pz-row-fa-share { --pz-row-icon: var(--pz-fa-share); }

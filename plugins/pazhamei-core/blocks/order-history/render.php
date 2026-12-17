@@ -21,6 +21,7 @@ use Pazhamei\Domain\Money;
 use Pazhamei\Rest\PortalState;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\HistoryView;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -69,7 +70,7 @@ $pz_show_refs = (bool) array_intersect( array_column( $pz_packs, 'orderId' ), ar
 						<tr>
 							<th scope="col"><?php esc_html_e( 'Pack', 'pazhamei-core' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Plan & meal type', 'pazhamei-core' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Original → revised end', 'pazhamei-core' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Original', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 11 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><span class="screen-reader-text"> <?php esc_html_e( 'to', 'pazhamei-core' ); ?></span> <?php esc_html_e( 'revised end', 'pazhamei-core' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Delivered / total', 'pazhamei-core' ); ?></th>
 							<?php if ( $pz_show_refs ) : ?>
 								<th scope="col"><?php esc_html_e( 'Payment ref', 'pazhamei-core' ); ?></th>
@@ -84,7 +85,7 @@ $pz_show_refs = (bool) array_intersect( array_column( $pz_packs, 'orderId' ), ar
 								<td><?php echo esc_html( $pz_pack['name'] . ' · ' . $pz_pack['label'] ); ?> <span class="pz-history__sub">(<?php echo esc_html( $pz_pack['mealType'] ); ?>)</span></td>
 								<td>
 									<?php if ( $pz_pack['endRevised'] ) : ?>
-										<?php echo esc_html( $pz_pack['originalEnd'] ); ?> → <strong class="pz-history__revised"><?php echo esc_html( $pz_pack['end'] ); ?></strong>
+										<?php echo esc_html( $pz_pack['originalEnd'] ); ?> <?php echo Icons::svg( 'arrow-right', 11 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><span class="screen-reader-text"> <?php esc_html_e( 'to', 'pazhamei-core' ); ?></span> <strong class="pz-history__revised"><?php echo esc_html( $pz_pack['end'] ); ?></strong>
 									<?php else : ?>
 										<?php echo esc_html( $pz_pack['end'] ); ?>
 									<?php endif; ?>

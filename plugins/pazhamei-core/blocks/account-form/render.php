@@ -26,6 +26,7 @@
 use Pazhamei\Services\Honeypot;
 use Pazhamei\Woo\AccountForms;
 use Pazhamei\Woo\SignUp;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -109,7 +110,7 @@ $pz_field = static function ( string $id, string $name, string $label, string $t
 			</p>
 			<?php do_action( 'woocommerce_login_form' ); ?>
 			<?php wp_nonce_field( 'woocommerce-login', 'woocommerce-login-nonce' ); ?>
-			<button type="submit" class="pz-auth-form__submit wp-element-button" name="login" value="<?php esc_attr_e( 'Sign in', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Sign in', 'pazhamei-core' ); ?> <span aria-hidden="true">→</span></button>
+			<button type="submit" class="pz-auth-form__submit wp-element-button" name="login" value="<?php esc_attr_e( 'Sign in', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Sign in', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
 			<?php do_action( 'woocommerce_login_form_end' ); ?>
 		</form>
 		<?php
@@ -156,7 +157,7 @@ $pz_field = static function ( string $id, string $name, string $label, string $t
 			</p>
 			<?php do_action( 'woocommerce_register_form' ); ?>
 			<?php wp_nonce_field( 'woocommerce-register', 'woocommerce-register-nonce' ); ?>
-			<button type="submit" class="pz-auth-form__submit wp-element-button" name="register" value="<?php esc_attr_e( 'Register', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Create account', 'pazhamei-core' ); ?> <span aria-hidden="true">→</span></button>
+			<button type="submit" class="pz-auth-form__submit wp-element-button" name="register" value="<?php esc_attr_e( 'Register', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Create account', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
 			<?php do_action( 'woocommerce_register_form_end' ); ?>
 		</form>
 		<?php
@@ -171,7 +172,7 @@ $pz_field = static function ( string $id, string $name, string $label, string $t
 				<?php do_action( 'woocommerce_lostpassword_form' ); ?>
 				<input type="hidden" name="wc_reset_password" value="true" />
 				<?php wp_nonce_field( 'lost_password', 'woocommerce-lost-password-nonce' ); ?>
-				<button type="submit" class="pz-auth-form__submit wp-element-button" value="<?php esc_attr_e( 'Send reset link', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Send reset link', 'pazhamei-core' ); ?> <span aria-hidden="true">→</span></button>
+				<button type="submit" class="pz-auth-form__submit wp-element-button" value="<?php esc_attr_e( 'Send reset link', 'pazhamei-core' ); ?>"><?php esc_html_e( 'Send reset link', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
 			</form>
 			<?php
 		endif;

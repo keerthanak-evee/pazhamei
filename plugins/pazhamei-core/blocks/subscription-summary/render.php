@@ -19,6 +19,7 @@
  */
 
 use Pazhamei\Rest\PortalState;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -56,7 +57,7 @@ $pz_context = array(
 	</p>
 
 	<p class="pz-summary__cutoff">
-		<span class="pz-summary__clock" aria-hidden="true">⏱</span>
+		<span class="pz-summary__clock" aria-hidden="true"><?php echo Icons::svg( 'clock', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></span>
 		<span data-wp-text="state.cutoff.text"><?php echo esc_html( $pz_state['cutoff']['text'] ); ?></span>
 		<span class="pz-summary__countdown" data-wp-text="state.countdown"></span>
 	</p>

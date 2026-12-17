@@ -48,7 +48,22 @@ $pz_tel = Portals::STOREFRONT === PagePortal::current() ? SiteInfo::tel_href( Se
 	<?php
 	if ( $pz_menu_id > 0 ) {
 		// Let core render the menu, so it gets the mobile overlay and editor support for free.
-		echo do_blocks( '<!-- wp:navigation {"ref":' . (int) $pz_menu_id . ',"overlayMenu":"mobile","layout":{"type":"flex","justifyContent":"right"}} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core block output.
+		$pz_nav = do_blocks( '<!-- wp:navigation {"ref":' . (int) $pz_menu_id . ',"overlayMenu":"mobile","overlayBackgroundColor":"cream","overlayTextColor":"maroon","layout":{"type":"flex","justifyContent":"right"}} /-->' );
+
+		// The phone menu's open and close buttons use our Font Awesome icons (bars, xmark) in
+		// place of core's. The buttons keep core's aria-labels ("Open menu", "Close menu").
+		foreach ( array(
+			'open'  => Icons::svg( 'bars', 22 ),
+			'close' => Icons::svg( 'close', 22 ),
+		) as $pz_which => $pz_icon ) {
+			$pz_nav = (string) preg_replace(
+				'#(<button\b[^>]*\bwp-block-navigation__responsive-container-' . $pz_which . '\b[^>]*>)\s*<svg\b.*?</svg>#s',
+				'$1' . $pz_icon,
+				$pz_nav,
+				1
+			);
+		}
+		echo $pz_nav; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core block output and our fixed SVGs.
 	}
 	?>
 	<?php if ( '' !== $pz_tel ) : ?>

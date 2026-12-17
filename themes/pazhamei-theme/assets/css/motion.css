@@ -14,12 +14,18 @@
  * only when motion is allowed and the browser supports IntersectionObserver.
  */
 
-/* Arrow on buttons: shown for everyone; it only moves when motion is allowed. */
+/* Arrow on buttons (Font Awesome arrow-right, see Storefront\Icons): shown for everyone; it only moves when motion is allowed. */
 .pz-arrow .wp-block-button__link::after,
 .wp-block-button.pz-arrow .wp-block-button__link::after {
-	content: "→";
+	content: "";
 	display: inline-block;
+	width: 0.85em;
+	height: 0.85em;
 	margin-left: 0.5em;
+	vertical-align: -0.08em;
+	background: currentColor;
+	-webkit-mask: var(--pz-fa-arrow-right) center / contain no-repeat;
+	mask: var(--pz-fa-arrow-right) center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: no-preference) {

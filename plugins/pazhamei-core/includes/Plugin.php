@@ -72,6 +72,7 @@ final class Plugin {
 		SiteText::register(); // Settings values (delivery window, support email) filled into page text.
 		Storefront\EnquiryPopup::register();    // Enquire buttons open a popup with the plan pre-selected; ?enquire=<plan>.
 		Storefront\FloatingContact::register(); // WhatsApp button on storefront pages; storefront stylesheet.
+		Storefront\Icons::register();          // Font Awesome Free icons as CSS variables (inline, no library or CDN).
 		Storefront\ShareTags::register();       // Link-preview title, description and image (through Jetpack when it prints them).
 		Storefront\Comments::register();        // Comments and pingbacks closed on pages and posts.
 		Storefront\Testimonials::register();    // Home testimonials hidden while a quote still says "[EDIT".

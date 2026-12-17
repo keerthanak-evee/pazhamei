@@ -18,6 +18,7 @@
  */
 
 use Pazhamei\Rest\PortalState;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -63,7 +64,7 @@ wp_interactivity_state( 'pz/dashboard', PortalState::dashboard() );
 					<span class="pz-day__month" data-wp-text="context.day.month"></span>
 				</p>
 				<p class="pz-day__label">
-					<span class="pz-day__lock" data-wp-bind--hidden="!context.day.locked" aria-hidden="true">🔒</span>
+					<span class="pz-day__lock" data-wp-bind--hidden="!context.day.locked" aria-hidden="true"><?php echo Icons::svg( 'lock', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></span>
 					<span data-wp-text="context.day.label"></span>
 					<span class="pz-day__type" data-wp-text="context.day.mealType"></span>
 				</p>

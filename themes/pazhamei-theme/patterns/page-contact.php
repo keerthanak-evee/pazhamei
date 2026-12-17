@@ -17,17 +17,17 @@
 
 $pz_cutoff = '<span data-pz="cutoff_time">8:00 PM</span>';
 
-// Rows: [ setting that must be filled ('' = always shown), label, value (inline HTML) ].
+// Rows: [ setting that must be filled ('' = always shown), label, value (inline HTML), Font Awesome icon (drawn by CSS: pz-row-fa-<icon>) ].
 $pz_rows = array(
-	array( 'phone', 'Call', '<a data-pz="phone" href="tel:+919884210108">9884210108</a>' ),
-	array( 'whatsapp', 'WhatsApp', '<a data-pz="whatsapp" href="https://wa.me/">Chat with PAZHAMEI</a>' ),
-	array( '', 'Email', '<a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a>' ),
-	array( 'support_hours', 'Support hours', '<span data-pz="support_hours">8:00 AM to 6:00 PM</span>' ),
-	array( '', 'Lunch delivery', 'Monday to Saturday, <span data-pz="delivery_window">by 11:30 AM</span>. Closed on Sundays and kitchen holidays.' ),
-	array( '', 'Changes for tomorrow', 'Until ' . $pz_cutoff . ' the day before (Sunday ' . $pz_cutoff . ' for Monday’s lunch)' ),
-	array( '', 'Kitchen', 'Porur, Chennai' ),
-	array( '', 'Registered office', 'PAZHAMEI PRIVATE LIMITED<br>Flat No. 2, Plot No. 1051, I Block, 35th Street, Anna Nagar, Chennai 600040<span data-pz-if="maps_url"><br><a data-pz="maps_url" href="https://www.google.com/maps">View PAZHAMEI location on Google Maps</a></span>' ),
-	array( 'social', 'Follow us', '<a data-pz="instagram_url" href="https://www.instagram.com/">Instagram</a><span data-pz-if="facebook_url"> · <a data-pz="facebook_url" href="https://www.facebook.com/">Facebook</a></span>' ),
+	array( 'phone', 'Call', '<a data-pz="phone" href="tel:+919884210108">9884210108</a>', 'phone' ),
+	array( 'whatsapp', 'WhatsApp', '<a data-pz="whatsapp" href="https://wa.me/">Chat with PAZHAMEI</a>', 'whatsapp' ),
+	array( '', 'Email', '<a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a>', 'mail' ),
+	array( 'support_hours', 'Support hours', '<span data-pz="support_hours">8:00 AM to 6:00 PM</span>', 'clock' ),
+	array( '', 'Lunch delivery', 'Monday to Saturday, <span data-pz="delivery_window">by 11:30 AM</span>. Closed on Sundays and kitchen holidays.', 'truck' ),
+	array( '', 'Changes for tomorrow', 'Until ' . $pz_cutoff . ' the day before (Sunday ' . $pz_cutoff . ' for Monday’s lunch)', 'calendar' ),
+	array( '', 'Kitchen', 'Porur, Chennai', 'utensils' ),
+	array( '', 'Registered office', 'PAZHAMEI PRIVATE LIMITED<br>Flat No. 2, Plot No. 1051, I Block, 35th Street, Anna Nagar, Chennai 600040<span data-pz-if="maps_url"><br><a data-pz="maps_url" href="https://www.google.com/maps">View PAZHAMEI location on Google Maps</a></span>', 'building' ),
+	array( 'social', 'Follow us', '<a data-pz="instagram_url" href="https://www.instagram.com/">Instagram</a><span data-pz-if="facebook_url"> · <a data-pz="facebook_url" href="https://www.facebook.com/">Facebook</a></span>', 'share' ),
 );
 ?>
 <!-- wp:group {"anchor":"contact","align":"full","className":"pz-contact pz-paper-section","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained"}} -->
@@ -44,7 +44,7 @@ $pz_rows = array(
 <?php echo pz_theme_image_block( 'contact-spices', 'is-style-pz-leaf-corner pz-contact-photo' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?>
 
 <!-- wp:group {"className":"pz-contact-rows","layout":{"type":"default"}} -->
-<div class="wp-block-group pz-contact-rows"><?php foreach ( $pz_rows as $pz_row ) : ?><?php $pz_class = trim( 'pz-contact-row' . ( '' !== $pz_row[0] ? ' pz-if-' . $pz_row[0] : '' ) ); ?><!-- wp:paragraph {"className":"<?php echo esc_attr( $pz_class ); ?>"} -->
+<div class="wp-block-group pz-contact-rows"><?php foreach ( $pz_rows as $pz_row ) : ?><?php $pz_class = trim( 'pz-contact-row pz-row-fa-' . $pz_row[3] . ( '' !== $pz_row[0] ? ' pz-if-' . $pz_row[0] : '' ) ); ?><!-- wp:paragraph {"className":"<?php echo esc_attr( $pz_class ); ?>"} -->
 <p class="<?php echo esc_attr( $pz_class ); ?>"><strong><?php echo esc_html( $pz_row[1] ); ?></strong><span><?php echo wp_kses_post( $pz_row[2] ); ?></span></p>
 <!-- /wp:paragraph -->
 

@@ -229,7 +229,8 @@ hr.wp-block-separator.is-style-pz-leaf.aligncenter {
 }
 
 /* ---------- Small illustrated icons ---------- */
-[class*="pz-icon-"]::before {
+/* (Not the Font Awesome SVGs: their class "pz-icon pz-icon--name" also contains "pz-icon-".) */
+[class*="pz-icon-"]:not(.pz-icon)::before {
 	content: "";
 	display: inline-block;
 	flex: none;
@@ -334,7 +335,7 @@ p[class*="pz-icon-"]::before {
 }
 
 .pz-checklist li::before {
-	content: "✓";
+	content: "";
 	position: absolute;
 	left: 0;
 	top: 0.25em;
@@ -344,9 +345,21 @@ p[class*="pz-icon-"]::before {
 	height: 1.1em;
 	border-radius: 50%;
 	background: #f4dfb3;
+}
+
+/* The tick inside the circle: Font Awesome check (see Storefront\Icons). */
+.pz-checklist li::after {
+	content: "";
+	position: absolute;
+	left: 0.27em;
+	top: calc(0.25em + 0.27em);
+	width: 0.56em;
+	height: 0.56em;
 	color: #71501b;
-	font-size: 0.72em;
-	font-weight: 700;
+	background: currentColor;
+	-webkit-mask: var(--pz-fa-check) center / contain no-repeat;
+	mask: var(--pz-fa-check) center / contain no-repeat;
+	pointer-events: none;
 }
 
 .pz-button-oxblood .wp-block-button__link {
@@ -392,16 +405,18 @@ p[class*="pz-icon-"]::before {
 /* ---------- Journey: a small diamond in the middle of each dotted line ---------- */
 @media (min-width: 782px) {
 	.wp-block-columns.is-style-pz-journey > .wp-block-column:not(:last-child)::before {
-		content: "❖";
+		content: "";
 		position: absolute;
 		z-index: 1;
 		left: calc(100% + var(--wp--style--block-gap, 2em) / 2);
 		top: clamp(49px, 6vw, 85px);
 		transform: translate(-50%, -50%);
-		padding: 0 3px;
+		width: 14px;
+		height: 14px;
 		color: #894713;
-		font: 15px/1 Georgia, serif;
-		background: #f8e8c9;
+		background: currentColor; /* Font Awesome diamond (see Storefront\Icons). */
+		-webkit-mask: var(--pz-fa-diamond) center / contain no-repeat;
+		mask: var(--pz-fa-diamond) center / contain no-repeat;
 	}
 }
 
@@ -524,5 +539,65 @@ p[class*="pz-icon-"]::before {
 
 	.pz-site-header > .alignwide {
 		flex-wrap: nowrap;
+	}
+}
+
+/*
+ * Font Awesome icons written into the page (Storefront\Icons::svg): sit on the text
+ * line, never shrink in a flex row, and take the text colour.
+ */
+svg.pz-icon {
+	display: inline-block;
+	flex: none;
+	vertical-align: -0.125em;
+	overflow: visible;
+}
+
+/* An up-right arrow ("opens the public site"): the arrow-right turned. */
+svg.pz-icon--turned {
+	transform: rotate(-45deg);
+}
+
+/*
+ * Accordions (core Details blocks on the FAQ and Home, the customer's "Your delivery
+ * & subscription" and History's "Days"): no browser triangle; a Font Awesome
+ * chevron on the right (see Storefront\Icons) that turns over when the item opens.
+ */
+:is(.wp-block-details, .pz-delivery, .pz-history__days) > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	list-style: none;
+	cursor: pointer;
+}
+
+:is(.wp-block-details, .pz-delivery, .pz-history__days) > summary::-webkit-details-marker {
+	display: none;
+}
+
+:is(.wp-block-details, .pz-delivery, .pz-history__days) > summary::after {
+	content: "";
+	flex: none;
+	width: 0.8rem;
+	height: 0.8rem;
+	color: var(--wp--preset--color--turmeric, #ab815f);
+	background: currentColor;
+	-webkit-mask: var(--pz-fa-chevron-down) center / contain no-repeat;
+	mask: var(--pz-fa-chevron-down) center / contain no-repeat;
+}
+
+:is(.wp-block-details, .pz-delivery, .pz-history__days)[open] > summary::after {
+	transform: rotate(180deg);
+}
+
+:is(.wp-block-details, .pz-delivery, .pz-history__days) > summary:focus-visible {
+	outline: 2px solid var(--wp--preset--color--turmeric, #ab815f);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	:is(.wp-block-details, .pz-delivery, .pz-history__days) > summary::after {
+		transition: transform 0.2s ease;
 	}
 }
