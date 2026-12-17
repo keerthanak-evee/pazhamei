@@ -11,13 +11,26 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
-## 17 Dec 2026 (night): Everything above is on production; the site is public
+## 17 Dec 2026 (late night): பழமெய், site icon, WhatsApp chat with a message
+
+**Live:** local, staging (~20:31 IST) and production (~20:33 IST), code at `efae771`.
+
+- **About Us:** the Tamil name now reads **பழமெய்** (one word).
+- **Site icon:** the P emblem shows in the browser tab, bookmarks and on phone home screens.
+- **WhatsApp:** the floating button and every WhatsApp link open a chat with 919884210108 with
+  "Hi Pazhamei, I'd like to know more about your plans." already typed. Admins can change the message in
+  Pazhamei → Settings (new "WhatsApp message" box).
+
+Commits: `496fa3f`, `ee635a8`, `d5385a1`, `efae771`.
+
+---
+
+## 17 Dec 2026 (night): Everything above is on production
 
 **Live:** production (17 Dec 2026, ~19:24–19:41 IST, `7fcedf5`).
 
-- The owner made pazhamei.com **public** (WordPress.com dashboard). Visitors see the storefront: Home, Plans with the
-  Veg / Non-Veg / Mixed sample menu, Our story, Contact us, FAQ, the four policies and Sign in. Prices stay hidden;
-  buying stays off (Store open off).
+- The pages: Home, Plans with the Veg / Non-Veg / Mixed sample menu, Our story, Contact us, FAQ, the four policies
+  and Sign in. Prices stay hidden; buying stays off (Store open off). The site stays Private until go-live (owner).
 - Owner text, the new Contact page, the new menu and logo, the contact settings and closed comments are live there.
 - Still placeholders: the sample menu dishes and calories (local test values), and FSSAI, served pincodes, the
   grievance officer and the Google Maps link (empty, so hidden).

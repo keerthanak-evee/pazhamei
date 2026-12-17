@@ -808,8 +808,22 @@ On staging (after the owner's OK) and production (at its CHECKPOINT):
 - [x] Settings: support email support@pazhamei.com, phone 9884210108, WhatsApp link, Instagram, Facebook, delivery window "by 11:30 AM", support hours "8:00 AM to 6:00 PM". Empty: FSSAI, Maps link, Served pincodes, grievance officer. Cut-off 8:00 PM. Store open off.
 - [x] Comments: defaults closed, no page or post open. Jetpack `comments` and `likes` deactivated (`comment-likes` left on, as on staging).
 - [x] Checks (19:29–19:38 IST; one 1-hour administrator session, ended afterwards with only that token destroyed; no test users): 12 pages × 1440/375 pass (a first 1440 pass reported broken images while the edge cache refreshed; a rerun passed all); header Home, Plans, Our story, Contact us; emblem logo on every page; no Guindy, [EDIT], [REPLACE], DRAFT, "Lunch plans" or "The menu"; Plans Mixed tab: 6 rows, both marks, no sideways scroll at 1440 and 375; redirects `/about-us/?plan=6-day`, `/enquire/`, `/register/`, `/about-contact/` 301 correctly, the `/about-us/#contact` script is on the page; as a visitor (server-side): Store API 401, WC REST 401, `/wp/v2/pz_meal` 401, `pz/v1` 403; kitchen portal loads (administrator); production has 0 customer and 0 kitchen accounts, so the customer portal was not opened as a customer (the administrator is sent to /manage, as designed); `/tmp/php-errors` unchanged (136 lines). Screenshots: `design/compare/ui-fixes/production/`.
-- [x] **Site visibility: Public (owner, 17 Dec 2026, ~19:30 IST).** The owner switched production to Public in the WordPress.com dashboard during the checks (`blog_public` 1; `woocommerce_coming_soon` = no). Claude, not knowing, set `blog_public` to -1 at 19:38 and put it back to 1 at 19:41 when the owner said so; the site stayed public throughout. **Don't change site visibility.** Visitors see the storefront without prices (Store API 401, WC REST 401, meals REST 401), and Store open stays off.
+- [x] **Site visibility (owner, 17 Dec 2026):** production stays **Private until go-live**. Around 19:30 IST it became public; Claude set `blog_public` -1 at 19:38, then put it back to 1 at 19:41 on the owner's word ("we changed it to public, don't disturb"); the owner later said it must stay Private and that they switched it back. **Claude never changes site visibility without asking the owner.** At 20:33 IST `blog_public` still read 1 and visitors got the real storefront (no prices; Store open off); reported to the owner, not changed.
 - Still placeholder on production: sample menu dishes and calories (local test values, editable on Plans); FSSAI, Served pincodes, grievance officer and Google Maps link (empty, so hidden).
+
+
+### Round: பழமெய், site icon, WhatsApp message (17 Dec 2026, night)
+
+Owner decisions:
+22. **About Us:** the Tamil name is one word, **பழமெய்** (was "பழமை  மெய்"), in the pattern and on each site's page (`wp pz owner-text about-us --apply`; a revision keeps the old text). Renders in the self-hosted Noto Sans Tamil.
+23. **Site icon:** the P emblem, 512×512 transparent PNG with padding (`assets/images/site-icon.png`, cut from `design/Images/logo.jpeg`). `install-pages` imports it once with WordPress's icon sizes (32, 180, 192, 270) and sets it only while the site has no icon.
+24. **WhatsApp:** setting `919884210108` (number link, not the wa.me/message short link); new setting **WhatsApp message**, default "Hi Pazhamei, I'd like to know more about your plans.". Every WhatsApp link is `https://wa.me/919884210108?text=<URL-encoded message>`; links read "Chat with PAZHAMEI".
+
+Commits `496fa3f`, `ee635a8`, `d5385a1`, `efae771` (theme 0.15.2, plugin 0.8.0, 538 tests).
+- [x] Local: checked at 1440 and 375 (Tamil word, icon links, 3 kinds of WhatsApp links); screenshots `design/compare/ui-fixes/round5-*`.
+- [x] Jobs: tonight's 20:00 lock and 20:05 summary complete on staging and production (checked 20:30 IST, nothing in progress).
+- [x] Staging ~20:31 IST: `efae771` (423 files, all identical); site icon attachment 139; About Us updated; WhatsApp settings entered. Checks: பழமெய் on About Us; icon links 32/180/192 (200, image/png); floating button and every wa.me link carry the message; About Us and Contact pass at 1440/375; 0 PHP errors.
+- [x] Production ~20:33 IST: `efae771` (423 files, all identical; production holds exactly 423); site icon attachment 128 (production had none); About Us updated; WhatsApp settings entered. Same checks pass; `/tmp/php-errors` unchanged (136 lines). Store open off. **Visibility: public at the time of the check (see above); not changed.**
 
 ## Phase 8: Admin portal
 
