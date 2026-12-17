@@ -2,7 +2,8 @@
 /**
  * MenuDisplay: the published menus as the customer blocks show them.
  *
- * Used by pz/menu-week (/account/meals) and pz/menu-sample (/plans).
+ * Used by pz/menu-week (/account/meals, signed-in customers only). Public pages
+ * never show the real menus: Plans has a sample menu written as plain tables.
  * Reads published menus only (Domain\MenuBoard), fills in meal details
  * (MealCatalog) and builds "This week" and "Next week" (Domain\MenuWeek),
  * each labelled with its rotation week when the owner keeps more than one

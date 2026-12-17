@@ -1,16 +1,14 @@
 <?php
 /**
  * Tests that the Plans page never shows visitors a price: the plan cards
- * stay in "enquire" mode for anyone but a signed-in customer, and the menu
- * table (pz/menu-sample) holds only days and dish names.
+ * stay in "enquire" mode for anyone but a signed-in customer, and the sample
+ * menu is plain tables with no dates, prices or real menu data.
  *
  * @package Pazhamei
  */
 
 namespace Pazhamei\Tests;
 
-use Pazhamei\Domain\MenuSample;
-use Pazhamei\Domain\MenuWeek;
 use Pazhamei\Domain\PlanCardMode;
 use PHPUnit\Framework\TestCase;
 
@@ -33,32 +31,42 @@ final class PlansNoPriceTest extends TestCase {
 		$this->assertTrue( PlanCardMode::shows_prices( $mode ) );
 	}
 
-	public function test_the_menu_table_has_only_days_and_dish_names(): void {
-		$menus = array(
-			'2026-12-07' => array( 'VEG' => array( 'grain' => 11, 'gravy' => 12 ) ),
-			'2026-12-12' => array( 'VEG' => array( 'grain' => 11 ) ),
-		);
-		$meals = array(
-			11 => array( 'name' => 'Ponni rice', 'kcal' => 260, 'price' => '₹99', 'contains' => array() ),
-			12 => array( 'name' => 'Drumstick sambar', 'kcal' => 140, 'contains' => array( 'Milk' ) ),
-		);
-		$rows = MenuSample::rows( MenuWeek::build( '2026-12-07', $menus, $meals, '' ), 'VEG' );
-
-		$this->assertSame(
-			array(
-				array( 'Monday', 'Ponni rice', '', 'Drumstick sambar', '', '', '400 kcal' ),
-				array( 'Saturday', 'Ponni rice', '', '', '', '', '260 kcal' ),
-			),
-			$rows,
-			'Days without a menu are left out; empty slots are blank; Calories is the day total'
-		);
-		$this->assertStringNotContainsString( '₹', implode( ' ', array_merge( MenuSample::columns(), ...$rows ) ) );
-		$this->assertSame( array( 'Day', 'Grain', 'Protein', 'Gravy', 'Vegetables', 'Finish', 'Calories' ), MenuSample::columns() );
+	public function test_the_sample_menu_is_plain_tables_without_dates_or_prices(): void {
+		$pattern = (string) file_get_contents( dirname( __DIR__, 3 ) . '/themes/pazhamei-theme/patterns/page-plans-menu.php' );
+		$this->assertStringNotContainsString( 'wp:pz/', $pattern, 'No data-driven blocks: the menu is plain, editable blocks' );
+		$this->assertStringContainsString( '<!-- wp:table', $pattern );
+		$this->assertStringContainsString( 'Sample menu', $pattern );
+		$this->assertStringContainsString( "'Day', 'Grain', 'Protein', 'Gravy', 'Vegetables', 'Finish', 'Calories'", $pattern );
+		$this->assertStringContainsString( 'pz-diet-veg', $pattern );
+		$this->assertStringContainsString( 'pz-diet-nonveg', $pattern );
+		$this->assertStringNotContainsString( '₹', $pattern );
+		$this->assertDoesNotMatchRegularExpression( '/\b20\d\d\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/', $pattern, 'No dates' );
+		$this->assertDoesNotMatchRegularExpression( '/this week/i', $pattern );
 	}
 
-	public function test_calories_show_the_day_total_or_nothing(): void {
-		$this->assertSame( '520 kcal', MenuSample::calories( 520 ) );
-		$this->assertSame( '', MenuSample::calories( 0 ), 'No value: the table shows a dash' );
+	public function test_menu_table_cells_get_their_column_heading_for_phones(): void {
+		$html = '<figure class="wp-block-table is-style-pz-menu-table pz-diet-veg"><table><thead><tr><th>Day</th><th>Grain</th><th>Calories</th></tr></thead>'
+			. '<tbody><tr><td>Monday</td><td>Ponni rice</td><td>760 kcal</td></tr><tr><td>Tuesday</td><td>Lemon &amp; rice</td><td></td></tr></tbody></table>'
+			. '<figcaption class="wp-element-caption">Vegetarian sample menu</figcaption></figure>';
+		$out = \Pazhamei\Storefront\MenuTable::label_cells( $html );
+		$this->assertSame( 2, substr_count( $out, '<td data-label="Grain">' ) );
+		$this->assertSame( 2, substr_count( $out, '<td data-label="Calories">' ) );
+		$this->assertSame( 2, substr_count( $out, '<td data-label="Day">' ) );
+		$this->assertStringContainsString( '<th>Day</th>', $out, 'Headings are left alone' );
+		$this->assertSame( $out, \Pazhamei\Storefront\MenuTable::label_cells( $out ), 'Running twice changes nothing' );
+
+		$marked = \Pazhamei\Storefront\MenuTable::add_mark( $out, 'VEG' );
+		$this->assertStringContainsString( '<figcaption class="wp-element-caption"><span class="pz-diet-mark pz-diet-mark--veg">', $marked );
+		$this->assertSame( $marked, \Pazhamei\Storefront\MenuTable::add_mark( $marked, 'VEG' ), 'One mark only' );
+	}
+
+	public function test_the_meals_rest_route_is_recognised(): void {
+		foreach ( array( '/wp/v2/pz_meal', '/wp/v2/pz_meal/12', '/wp/v2/pz_meal/12/autosaves' ) as $route ) {
+			$this->assertTrue( \Pazhamei\Admin\MealPostType::is_meal_route( $route ), $route );
+		}
+		foreach ( array( '/wp/v2/pages', '/wp/v2/pz_meals', '/pz/v1/me/schedule', '/wp/v2/types/pz_meal' ) as $route ) {
+			$this->assertFalse( \Pazhamei\Admin\MealPostType::is_meal_route( $route ), $route );
+		}
 	}
 
 	public function test_plan_card_lines_follow_the_cutoff_setting(): void {
@@ -68,9 +76,5 @@ final class PlansNoPriceTest extends TestCase {
 		}
 		$this->assertSame( 'Serves 18 people', \Pazhamei\Domain\Plans::with_cutoff( 'Serves 18 people', '9:30 PM' ) );
 		$this->assertStringContainsString( '{cutoff}', implode( ' ', \Pazhamei\Domain\Plans::all()['6-day']['includes'] ?? array( '{cutoff}' ) ) );
-	}
-
-	public function test_nothing_published_gives_no_rows(): void {
-		$this->assertSame( array(), MenuSample::rows( MenuWeek::build( '2026-12-07', array(), array(), '' ), 'MIXED' ) );
 	}
 }

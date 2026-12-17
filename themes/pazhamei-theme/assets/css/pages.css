@@ -256,7 +256,7 @@
 	text-align: left;
 }
 
-/* The Calories column (last, from pz/menu-sample): one line. */
+/* The Calories column of the sample menu: one line. */
 .wp-block-table.is-style-pz-menu-table td[data-label="Calories"] {
 	white-space: nowrap;
 }
@@ -264,7 +264,7 @@
 /*
  * Phones: each day becomes a small card (day name on top, then label and dish
  * per line), so all seven columns are readable without scrolling sideways.
- * Only tables whose cells carry data-label (the sample menu) change.
+ * Only tables whose cells carry data-label (added by Storefront/MenuTable) change.
  */
 @media (max-width: 600px) {
 	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) table {

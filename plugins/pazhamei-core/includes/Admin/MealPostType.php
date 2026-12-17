@@ -13,7 +13,8 @@
  *
  * Menus (wp_pz_menus / wp_pz_menu_items) and the weekly template point at
  * these posts. Not public; only administrators see it in wp-admin
- * (Pazhamei → Meals).
+ * (Pazhamei → Meals). Its REST route (/wp/v2/pz_meal) answers only menu
+ * managers: public pages never show the real menus or the dish list.
  *
  * @package Pazhamei
  */
@@ -58,6 +59,36 @@ final class MealPostType {
 		add_action( 'save_post_' . self::TYPE, array( self::class, 'save' ), 10, 2 );
 		add_filter( 'manage_' . self::TYPE . '_posts_columns', array( self::class, 'columns' ) );
 		add_action( 'manage_' . self::TYPE . '_posts_custom_column', array( self::class, 'column' ), 10, 2 );
+		add_filter( 'rest_pre_dispatch', array( self::class, 'guard_rest' ), 10, 3 );
+	}
+
+	/**
+	 * Whether a REST route belongs to the meals list (/wp/v2/pz_meal...).
+	 *
+	 * @param string $route Request route.
+	 * @return bool
+	 */
+	public static function is_meal_route( string $route ): bool {
+		return 1 === preg_match( '#^/wp/v2/' . self::TYPE . '(/|$)#', $route );
+	}
+
+	/**
+	 * Refuse the meals REST route to anyone who can't manage menus, so
+	 * visitors never get the dish list (owner, 17 Dec 2026).
+	 *
+	 * @param mixed            $result  Earlier result (null to carry on).
+	 * @param \WP_REST_Server  $server  Server.
+	 * @param \WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public static function guard_rest( $result, $server, $request ) {
+		if ( null !== $result || ! self::is_meal_route( (string) $request->get_route() ) ) {
+			return $result;
+		}
+		if ( current_user_can( MenusPage::CAP ) || current_user_can( 'manage_options' ) ) {
+			return $result;
+		}
+		return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'pazhamei-core' ), array( 'status' => rest_authorization_required_code() ) );
 	}
 
 	/**

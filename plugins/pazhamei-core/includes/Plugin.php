@@ -70,6 +70,7 @@ final class Plugin {
 		AccountForms::register();  // Register fields, phone sign-in, sign-in page views.
 		SignUp::register();        // /register, email verification links, Resend link, unverified can't sign in.
 		SiteText::register(); // Settings values (delivery window, support email) filled into page text.
+		Storefront\MenuTable::register();       // Sample menu tables: phone labels and veg/non-veg marks.
 		Storefront\EnquiryPopup::register();    // Enquire buttons open a popup with the plan pre-selected; ?enquire=<plan>.
 		Storefront\FloatingContact::register(); // WhatsApp button on storefront pages; storefront stylesheet.
 		Storefront\Icons::register();          // Font Awesome Free icons as CSS variables (inline, no library or CDN).
