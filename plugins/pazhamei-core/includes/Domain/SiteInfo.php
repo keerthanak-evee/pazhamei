@@ -35,8 +35,8 @@ final class SiteInfo {
 	/** Share title for the home page. */
 	public const SHARE_TITLE = 'Pazhamei — Tamil lunch delivery in Chennai';
 
-	/** The short message a WhatsApp chat starts with. */
-	public const WHATSAPP_MESSAGE = 'Hi Pazhamei, I would like to know more about your lunch plans.';
+	/** The message a WhatsApp chat starts with, when the "WhatsApp message" setting is empty. */
+	public const WHATSAPP_MESSAGE = 'Hi Pazhamei, I\'d like to know more about your plans.';
 
 	/** Setting keys this class reads. */
 	public const KEYS = array(
@@ -44,6 +44,7 @@ final class SiteInfo {
 		'support_email',
 		'phone',
 		'whatsapp',
+		'whatsapp_message',
 		'support_hours',
 		'fssai',
 		'instagram_url',
@@ -76,6 +77,7 @@ final class SiteInfo {
 			'support_email'     => self::is_email( $email ) ? $email : self::DEFAULT_EMAIL,
 			'phone'             => self::phone_digits( $text( 'phone' ) ) ? $text( 'phone' ) : '',
 			'whatsapp'          => self::whatsapp( $text( 'whatsapp' ) ),
+			'whatsapp_message'  => '' !== self::short_text( $text( 'whatsapp_message' ) ) ? self::short_text( $text( 'whatsapp_message' ) ) : self::WHATSAPP_MESSAGE,
 			'support_hours'     => self::short_text( $text( 'support_hours' ) ),
 			'fssai'             => preg_match( '/^[0-9A-Za-z\- ]{4,30}$/', $text( 'fssai' ) ) ? $text( 'fssai' ) : '',
 			'instagram_url'     => self::url( $text( 'instagram_url' ) ),
@@ -116,16 +118,18 @@ final class SiteInfo {
 	}
 
 	/**
-	 * A wa.me chat link with the short starting message, or '' if there is no number.
+	 * A wa.me chat link (https://wa.me/<number>?text=<message>), or '' if there is no number.
+	 * An owner's own chat link (wa.me/message/…) is used as it is: it can't carry our message.
 	 *
-	 * @param string $number As typed.
+	 * @param string $number  As typed.
+	 * @param string $message Starting message; empty = WHATSAPP_MESSAGE.
 	 */
-	public static function whatsapp_href( string $number ): string {
+	public static function whatsapp_href( string $number, string $message = '' ): string {
 		if ( self::is_whatsapp_link( $number ) ) {
 			return $number; // The owner's own chat link (it carries its own starting message).
 		}
 		$digits = self::phone_digits( $number );
-		return '' === $digits ? '' : 'https://wa.me/' . $digits . '?text=' . rawurlencode( self::WHATSAPP_MESSAGE );
+		return '' === $digits ? '' : 'https://wa.me/' . $digits . '?text=' . rawurlencode( '' !== $message ? $message : self::WHATSAPP_MESSAGE );
 	}
 
 	/**
@@ -160,12 +164,12 @@ final class SiteInfo {
 	}
 
 	/**
-	 * The words a WhatsApp link shows: the number, or "Chat with PAZHAMEI" for a chat link.
+	 * The words a WhatsApp link shows: always "Chat with PAZHAMEI" (the phone row shows the number).
 	 *
 	 * @param string $value Clean WhatsApp setting.
 	 */
 	public static function whatsapp_label( string $value ): string {
-		return self::is_whatsapp_link( $value ) ? 'Chat with PAZHAMEI' : $value;
+		return '' === $value ? '' : 'Chat with PAZHAMEI';
 	}
 
 	/**

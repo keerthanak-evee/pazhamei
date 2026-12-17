@@ -52,7 +52,7 @@ final class FloatingContact {
 		if ( 'footer' !== ( $block['attrs']['slug'] ?? '' ) || is_admin() || Portals::STOREFRONT !== PagePortal::current() ) {
 			return $html;
 		}
-		$href = SiteInfo::whatsapp_href( Settings::site( 'whatsapp' ) );
+		$href = SiteInfo::whatsapp_href( Settings::site( 'whatsapp' ), Settings::site( 'whatsapp_message' ) );
 		if ( '' === $href ) {
 			return $html;
 		}

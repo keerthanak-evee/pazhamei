@@ -57,7 +57,8 @@ final class Settings {
 			'delivery_window'     => SiteInfo::DEFAULT_WINDOW, // Shown in the hero, footer, About Us and emails.
 			'support_email'       => SiteInfo::DEFAULT_EMAIL,  // Footer, emails, From and Reply-To.
 			'phone'               => '',  // Footer and the tap-to-call icon in the phone header.
-			'whatsapp'            => '',  // Footer and the floating WhatsApp button: a number or a wa.me chat link.
+			'whatsapp'            => '',  // Footer and the floating WhatsApp button: a number (e.g. 919884210108) or a wa.me chat link.
+			'whatsapp_message'    => SiteInfo::WHATSAPP_MESSAGE, // Typed into every WhatsApp chat our links open (17 Dec 2026).
 			// Content pages (17 Dec 2026). Empty = hidden.
 			'support_hours'       => '',  // e.g. "8:00 AM to 6:00 PM": About Us and the FAQ.
 			'maps_url'            => '',  // Google Maps link to the registered office.

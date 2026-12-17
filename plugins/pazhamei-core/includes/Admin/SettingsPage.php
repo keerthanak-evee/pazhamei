@@ -202,7 +202,8 @@ final class SettingsPage {
 					$pz_text( 'delivery_window', 'Delivery window', 'e.g. by 11:30 AM. Pages read "Monday to Saturday, by 11:30 AM". Empty = ' . SiteInfo::DEFAULT_WINDOW . '.' );
 					$pz_text( 'support_email', 'Support email', 'Footer, emails, policies, and the From / Reply-To of site emails. Empty = ' . SiteInfo::DEFAULT_EMAIL . '.', 'email' );
 					$pz_text( 'phone', 'Phone', 'e.g. 98842 10108. Footer, About Us, FAQ, policies and the call icon on phones.' );
-					$pz_text( 'whatsapp', 'WhatsApp', 'A number (e.g. 98842 10108) or a chat link (https://wa.me/…). Footer, About Us and the floating WhatsApp button.' );
+					$pz_text( 'whatsapp', 'WhatsApp', 'The WhatsApp number with the country code, e.g. 919884210108 (a chat link https://wa.me/… also works, but can\'t carry the message below). Footer, Contact us and the floating WhatsApp button.' );
+					$pz_text( 'whatsapp_message', 'WhatsApp message', 'Already typed in when a visitor opens a WhatsApp chat from the site (at most 100 characters). Empty = "' . SiteInfo::WHATSAPP_MESSAGE . '"' );
 					$pz_text( 'support_hours', 'Support hours', 'e.g. 8:00 AM to 6:00 PM. About Us and the FAQ.' );
 					$pz_text( 'fssai', 'FSSAI licence number', 'Shown as "FSSAI Lic. No. …" in the footer.' );
 					$pz_text( 'instagram_url', 'Instagram URL', 'https://www.instagram.com/…', 'url' );

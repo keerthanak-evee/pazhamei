@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SiteText {
 
 	/** Keys a page may use. */
-	private const KEYS = array( 'delivery_window', 'support_email', 'phone', 'whatsapp', 'support_hours', 'maps_url', 'instagram_url', 'facebook_url', 'grievance_name', 'grievance_designation', 'grievance_email' );
+	private const KEYS = array( 'delivery_window', 'support_email', 'phone', 'whatsapp', 'whatsapp_message', 'support_hours', 'maps_url', 'instagram_url', 'facebook_url', 'grievance_name', 'grievance_designation', 'grievance_email' );
 
 	/** Links that keep their own words (the value is only the address). */
 	private const OWN_WORDS = array( 'whatsapp', 'maps_url', 'instagram_url', 'facebook_url' );
@@ -131,7 +131,7 @@ final class SiteText {
 				if ( null === $value ) {
 					return $m[0];
 				}
-				$href = self::href( $key, $value );
+				$href = self::href( $key, $value, (string) ( $values['whatsapp_message'] ?? '' ) );
 				if ( '' === $href ) {
 					$removed = true;
 					return '';
@@ -188,7 +188,7 @@ final class SiteText {
 	 * @param string $key   Setting key.
 	 * @param string $value Clean value.
 	 */
-	private static function href( string $key, string $value ): string {
+	private static function href( string $key, string $value, string $message = '' ): string {
 		if ( '' === $value ) {
 			return '';
 		}
@@ -203,7 +203,7 @@ final class SiteText {
 			case 'phone':
 				return SiteInfo::tel_href( $value );
 			case 'whatsapp':
-				return SiteInfo::whatsapp_href( $value );
+				return SiteInfo::whatsapp_href( $value, $message );
 		}
 		return '';
 	}
