@@ -104,7 +104,7 @@ namespace Pazhamei\Tests {
 
 		public function test_tamil_name_kept_and_policy_links(): void {
 			$all = self::sources();
-			$this->assertStringContainsString( 'பழமை  மெய்', $all['page-about-story'] );
+			$this->assertStringContainsString( '>பழமெய்<', $all['page-about-story'] );
 			foreach ( array( '/terms/', '/privacy-policy/', '/refund-policy/', '/delivery-policy/' ) as $link ) {
 				$this->assertStringContainsString( 'href="' . $link . '"', $all['page-faq'] );
 			}
@@ -122,6 +122,24 @@ namespace Pazhamei\Tests {
 
 			$this->assertSame( '98842 10108', SiteInfo::from( array( 'whatsapp' => '98842 10108' ) )['whatsapp'] );
 			$this->assertStringStartsWith( 'https://wa.me/919884210108?text=', SiteInfo::whatsapp_href( '98842 10108' ) );
+		}
+
+		public function test_whatsapp_links_carry_the_message_setting(): void {
+			// The owner's number with the country code, and the default message.
+			$info = SiteInfo::from( array( 'whatsapp' => '919884210108' ) );
+			$this->assertSame( '919884210108', $info['whatsapp'] );
+			$this->assertSame( "Hi Pazhamei, I'd like to know more about your plans.", $info['whatsapp_message'], 'Empty setting = the default message' );
+			$this->assertSame(
+				'https://wa.me/919884210108?text=Hi%20Pazhamei%2C%20I%27d%20like%20to%20know%20more%20about%20your%20plans.',
+				SiteInfo::whatsapp_href( $info['whatsapp'], $info['whatsapp_message'] )
+			);
+			$this->assertSame( 'Chat with PAZHAMEI', SiteInfo::whatsapp_label( $info['whatsapp'] ), 'A number also shows "Chat with PAZHAMEI"' );
+
+			// The owner's own message, URL-encoded (Tamil and & included).
+			$own = SiteInfo::from( array( 'whatsapp' => '919884210108', 'whatsapp_message' => 'வணக்கம் & hello' ) );
+			$this->assertSame( 'https://wa.me/919884210108?text=' . rawurlencode( 'வணக்கம் & hello' ), SiteInfo::whatsapp_href( $own['whatsapp'], $own['whatsapp_message'] ) );
+			$this->assertSame( SiteInfo::WHATSAPP_MESSAGE, SiteInfo::from( array( 'whatsapp_message' => '<b>x</b>' ) )['whatsapp_message'], 'Unsafe text falls back to the default' );
+			$this->assertSame( '', SiteInfo::whatsapp_label( '' ) );
 
 			foreach ( array( 'http://wa.me/x', 'https://evil.example/wa.me', 'javascript:alert(1)' ) as $bad ) {
 				$this->assertSame( '', SiteInfo::from( array( 'whatsapp' => $bad ) )['whatsapp'], $bad );

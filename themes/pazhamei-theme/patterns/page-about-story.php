@@ -23,7 +23,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"className":"pz-tamil-name","fontFamily":"tamil"} -->
-<p class="pz-tamil-name has-tamil-font-family" lang="ta">பழமை  மெய்</p>
+<p class="pz-tamil-name has-tamil-font-family" lang="ta">பழமெய்</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
