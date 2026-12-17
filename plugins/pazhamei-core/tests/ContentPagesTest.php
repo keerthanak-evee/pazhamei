@@ -82,7 +82,7 @@ namespace Pazhamei\Tests {
 			$this->assertStringContainsString( 'from your PAZHAMEI account until <span data-pz="cutoff_time">8:00 PM</span> on the previous day', $all['terms'] );
 			$this->assertStringContainsString( 'You can skip or pause a scheduled meal from your account until <span data-pz="cutoff_time">8:00 PM</span> on the previous day. Skipped and paused days are added to the end of your plan. A skip or pause request is not the same', $all['refund-policy'] );
 			$this->assertStringContainsString( 'You can skip or pause a delivery from your account until <span data-pz="cutoff_time">8:00 PM</span> on the previous day.', $all['delivery-policy'] );
-			$this->assertStringContainsString( 'You can undo a skip until the cut-off. A pause lasts until you resume it.', $all['page-faq'] );
+			$this->assertStringContainsString( 'You can undo a skip until the cut-off. A pause ends on the date you choose, or lasts until you resume it if you don’t choose one.', $all['page-faq'] );
 			foreach ( $all as $name => $html ) {
 				$this->assertStringNotContainsString( 'before 8:00 PM', $html, "{$name}: old typed cut-off" );
 				$this->assertStringNotContainsString( 'effective only after confirmation', $html, $name );
