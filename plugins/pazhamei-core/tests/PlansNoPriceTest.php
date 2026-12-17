@@ -46,14 +46,28 @@ final class PlansNoPriceTest extends TestCase {
 
 		$this->assertSame(
 			array(
-				array( 'Monday', 'Ponni rice', '', 'Drumstick sambar', '', '' ),
-				array( 'Saturday', 'Ponni rice', '', '', '', '' ),
+				array( 'Monday', 'Ponni rice', '', 'Drumstick sambar', '', '', '400 kcal' ),
+				array( 'Saturday', 'Ponni rice', '', '', '', '', '260 kcal' ),
 			),
 			$rows,
-			'Days without a menu are left out; empty slots are blank'
+			'Days without a menu are left out; empty slots are blank; Calories is the day total'
 		);
 		$this->assertStringNotContainsString( '₹', implode( ' ', array_merge( MenuSample::columns(), ...$rows ) ) );
-		$this->assertSame( array( 'Day', 'Grain', 'Protein', 'Gravy', 'Vegetables', 'Finish' ), MenuSample::columns() );
+		$this->assertSame( array( 'Day', 'Grain', 'Protein', 'Gravy', 'Vegetables', 'Finish', 'Calories' ), MenuSample::columns() );
+	}
+
+	public function test_calories_show_the_day_total_or_nothing(): void {
+		$this->assertSame( '520 kcal', MenuSample::calories( 520 ) );
+		$this->assertSame( '', MenuSample::calories( 0 ), 'No value: the table shows a dash' );
+	}
+
+	public function test_plan_card_lines_follow_the_cutoff_setting(): void {
+		$this->assertSame( 'Skip or pause by 9:30 PM the day before', \Pazhamei\Domain\Plans::with_cutoff( 'Skip or pause by {cutoff} the day before', '9:30 PM' ) );
+		foreach ( array( 'by 8 pm the', 'by 8pm the', 'by 8:00 PM the', 'by 8 p.m. the' ) as $typed ) {
+			$this->assertSame( 'by 9:30 PM the', \Pazhamei\Domain\Plans::with_cutoff( $typed, '9:30 PM' ), $typed );
+		}
+		$this->assertSame( 'Serves 18 people', \Pazhamei\Domain\Plans::with_cutoff( 'Serves 18 people', '9:30 PM' ) );
+		$this->assertStringContainsString( '{cutoff}', implode( ' ', \Pazhamei\Domain\Plans::all()['6-day']['includes'] ?? array( '{cutoff}' ) ) );
 	}
 
 	public function test_nothing_published_gives_no_rows(): void {

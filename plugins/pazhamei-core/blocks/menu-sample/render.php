@@ -4,7 +4,8 @@
  *
  * One meal type's published menu for the week shown now (Monday to
  * Saturday; on a Sunday the coming week), as the theme's menu table:
- * Day, Grain, Protein, Gravy, Vegetables, Finish. If this week has nothing
+ * Day, Grain, Protein, Gravy, Vegetables, Finish, Calories (the day's total
+ * kcal, or a dash). The caption names the meal type, never dates. If this week has nothing
  * published yet, next week is used. With nothing published at all it says
  * "Menu coming soon". Dish names only: never prices (Domain\MenuSample).
  *
@@ -58,8 +59,8 @@ foreach ( $pz_weeks as $pz_candidate ) {
 				<tbody>
 					<?php foreach ( $pz_rows as $pz_row ) : ?>
 						<tr>
-							<?php foreach ( $pz_row as $pz_cell ) : ?>
-								<td><?php echo '' !== $pz_cell ? esc_html( $pz_cell ) : '—'; ?></td>
+							<?php foreach ( $pz_row as $pz_i => $pz_cell ) : ?>
+								<td data-label="<?php echo esc_attr( MenuSample::columns()[ $pz_i ] ?? '' ); ?>"><?php echo '' !== $pz_cell ? esc_html( $pz_cell ) : '—'; ?></td>
 							<?php endforeach; ?>
 						</tr>
 					<?php endforeach; ?>
@@ -68,17 +69,9 @@ foreach ( $pz_weeks as $pz_candidate ) {
 			<figcaption class="wp-element-caption">
 				<?php echo Icons::diet_mark( $pz_type, 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?>
 				<?php
-				$pz_first = $pz_week['days'][0]['date'] ?? '';
-				$pz_last  = $pz_week['days'][5]['date'] ?? '';
-				echo esc_html(
-					sprintf(
-						/* translators: 1: meal type, 2: first date, 3: last date. */
-						__( '%1$s lunches, %2$s to %3$s. The menu changes every week.', 'pazhamei-core' ),
-						$pz_label,
-						\Pazhamei\Domain\Dates::display( $pz_first ),
-						\Pazhamei\Domain\Dates::display( $pz_last )
-					)
-				);
+				// Which menu this is; no dates on public pages (owner, 17 Dec 2026).
+				/* translators: %s: meal type, e.g. "Vegetarian". */
+				echo esc_html( sprintf( __( '%s menu', 'pazhamei-core' ), $pz_label ) );
 				?>
 			</figcaption>
 		</figure>

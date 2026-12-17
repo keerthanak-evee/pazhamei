@@ -218,7 +218,7 @@
 
 .wp-block-table.is-style-pz-menu-table table {
 	width: 100%;
-	min-width: 620px;
+	min-width: 700px;
 	border-collapse: collapse;
 	font-size: var(--wp--preset--font-size--small);
 	line-height: 1.4;
@@ -254,6 +254,61 @@
 	color: #6b5a45;
 	font-size: 12px;
 	text-align: left;
+}
+
+/* The Calories column (last, from pz/menu-sample): one line. */
+.wp-block-table.is-style-pz-menu-table td[data-label="Calories"] {
+	white-space: nowrap;
+}
+
+/*
+ * Phones: each day becomes a small card (day name on top, then label and dish
+ * per line), so all seven columns are readable without scrolling sideways.
+ * Only tables whose cells carry data-label (the sample menu) change.
+ */
+@media (max-width: 600px) {
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) table {
+		min-width: 0;
+	}
+
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+	}
+
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) :is(tbody, tr, td) {
+		display: block;
+	}
+
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) tbody tr {
+		padding: 10px 12px;
+	}
+
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) tbody td {
+		display: grid;
+		grid-template-columns: 6.5rem 1fr;
+		gap: 8px;
+		padding: 3px 0;
+	}
+
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) tbody td::before {
+		content: attr(data-label);
+		color: #6b5a45;
+		font-weight: 600;
+	}
+
+	/* The day name is the card's heading. */
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) tbody td:first-child {
+		display: block;
+		padding-bottom: 4px;
+	}
+
+	.wp-block-table.is-style-pz-menu-table:has(td[data-label]) tbody td:first-child::before {
+		content: none;
+	}
 }
 
 /* ---------- About Us: philosophy band, route, closing band ---------- */

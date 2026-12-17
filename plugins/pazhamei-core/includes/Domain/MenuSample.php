@@ -26,12 +26,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class MenuSample {
 
 	/**
-	 * Column headings: Day, then the plate slots.
+	 * Column headings: Day, then the plate slots, then Calories (the day's total).
 	 *
 	 * @return string[]
 	 */
 	public static function columns(): array {
-		return array_merge( array( 'Day' ), array_values( MealSlots::ALL ) );
+		return array_merge( array( 'Day' ), array_values( MealSlots::ALL ), array( 'Calories' ) );
 	}
 
 	/**
@@ -51,9 +51,19 @@ final class MenuSample {
 			foreach ( $row['slots'] as $meal ) {
 				$cells[] = $meal ? (string) $meal['name'] : '';
 			}
-			$rows[] = $cells;
+			$cells[] = self::calories( (int) ( $row['nutrition']['kcal'] ?? 0 ) );
+			$rows[]  = $cells;
 		}
 		return $rows;
+	}
+
+	/**
+	 * The day's total calories for the Calories column: "520 kcal", or '' (shown as a dash) when none of the day's meals has a calorie value.
+	 *
+	 * @param int $kcal Sum of the day's meals' kcal (0 = not given).
+	 */
+	public static function calories( int $kcal ): string {
+		return $kcal > 0 ? $kcal . ' kcal' : '';
 	}
 
 	/**
