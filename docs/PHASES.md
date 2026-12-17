@@ -769,8 +769,23 @@ Things the owner should know (sentences in the owner's text the app does not do 
 - The plan cards still say "Skip or pause by 8 pm" (pre-existing text in `pz/plan-cards`, not from Settings).
 - Still missing from the owner: FSSAI number, served pincodes, grievance officer.
 
+Second round (owner, 17 Dec 2026, before staging):
+14. **Header menu: Home, Plans, Our story, Contact us** (phone menu and footer the same; footer "Meal plans" → "Plans"). "The menu" left the header; there is no separate public menu page (`/manage/menu` is the admin portal's), so nothing to redirect; `/plans/#menu` still works. The installer replaces the Storefront menu only while it is one of our earlier default sets.
+15. **FAQ:** "A pause ends on the date you choose, or lasts until you resume it if you don’t choose one."
+16. **Plan cards** take the cut-off time from `cutoff_time` (`{cutoff}` in the lines; an old typed "8 pm" is replaced too; hint in Plans & Prices).
+17. **Home "What's cooking":** six fixed dish cards (name and photo), no day names, no "Menu coming soon" note, no "View this week's menu" link; plain editable blocks, not menu data.
+18. **Plans menu table:** a Calories column after Finish (the day's total kcal from the meals' calorie values, "760 kcal", or "—"); no dates on public pages (the caption is only "Vegetarian menu" etc.); on phones each day is a card. Local sample meals already had calorie values (from the local seeder), so nothing was added. **Staging and production have no meals yet: the owner enters real calories; none were invented.**
+
+Deployed to staging, 17 Dec 2026 ~17:25 IST: `fb36b0f` (theme 0.14.0, plugin 0.8.0; 431 files, `git -c core.autocrlf=false archive` → `tar -x --no-overwrite-dir`; all 431 byte-identical to the archive by md5; tar's "Cannot change mode" on the two top folders is harmless).
+- [x] Removed by hand: `themes/pazhamei-theme/patterns/page-about-contact.php`, `page-about-route.php`, `page-about-cta.php`.
+- [x] `wp pz install-pages --skip=about-us,faq,terms,privacy-policy,refund-policy,delivery-policy`: `/contact/` created (ID 121); Home, Plans, account and kitchen pages refreshed (unedited); Storefront menu replaced (Home, Plans, Our story, Contact us); footer (ID 96) migrated (logo, links, Porur, copyright); emblem imported (attachment 129).
+- [x] `wp pz owner-text <page> --apply`, one page at a time (revisions keep the old text): about-us 51, faq 52, terms 53, privacy-policy 54, refund-policy 55, delivery-policy 56; all now marked owner text.
+- [x] Settings: phone, WhatsApp link, Instagram, Facebook, delivery window "by 11:30 AM", support hours; FSSAI, Maps link, Served pincodes and grievance officer left empty.
+- [x] Checks (headless Chrome, private-link cookie, 1440 and 375 px; screenshots `design/compare/ui-fixes/staging/`): 12 storefront pages including the three sign-in tabs: no sideways scroll, no broken images, no JS errors; each page's own text present; no Guindy, [EDIT], DRAFT, "Lunch plans" or "The menu" anywhere; header "Contact us". Contact form: `?plan=6-day` pre-selected, a real submission thanked (enquiry "UAT check (Claude, content pages)", mobile 9000000017), no popup on Contact. Enquire popup from a plan card (1440 and 375): opens on /plans/ with the plan, no Area, closes; `?enquire=26-day` opens with 26-day. Redirects: `/about-us/?plan=6-day`, `/enquire/`, `/register/`, `/about-contact/` all 301 to the right place. Portals as `uat_customer` (5 pages) and `uat_kitchen` (2 pages), short-lived sessions destroyed afterwards: FA icons, no text symbols, no JS errors. Plan card says "Skip or pause by 8:00 PM". Sample menu on Plans: "Menu coming soon" (no published menus on staging). PHP error log: nothing since 10 Dec.
+- Note for checks: a signed-in test user on staging also needs the private-link cookie, or staging serves "Coming soon".
+
 On staging (after the owner's OK) and production (at its CHECKPOINT):
-- [ ] Deploy; remove by hand `themes/pazhamei-theme/patterns/page-about-contact.php`, `page-about-route.php`, `page-about-cta.php` (and on production also `page-register.php`).
+- [x] Staging done (above). Production: deploy; remove by hand `themes/pazhamei-theme/patterns/page-about-contact.php`, `page-about-route.php`, `page-about-cta.php` and `page-register.php`.
 - [ ] `wp pz install-pages` (creates `/contact/`, menu, footer, emblem). Then `wp pz owner-text about-us faq terms privacy-policy refund-policy delivery-policy --apply` page by page (revisions keep the old text).
 - [ ] Settings from decision 4. Production stays Private, Store open off; avoid 19:45–20:15 IST.
 

@@ -13,7 +13,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 17 Dec 2026: Owner text on About Us, FAQ and policies; new Contact page; UI fixes
 
-**Live:** local. (Staging and production after the owner's OK.)
+**Live:** local, staging (17 Dec 2026, ~17:25 IST, code at `fb36b0f`). Production: not yet (waits for the owner's CHECKPOINT).
 
 What changed:
 - **About Us** ("Our story" in the menu) holds only the owner's story: the opening, the meaning of the
