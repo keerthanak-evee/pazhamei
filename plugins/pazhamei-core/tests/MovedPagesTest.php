@@ -23,12 +23,12 @@ final class MovedPagesTest extends TestCase {
 	}
 
 	public function test_enquire_goes_to_the_contact_section(): void {
-		$this->assertSame( '/about-us/#contact', MovedPages::target( '/enquire/' ) );
+		$this->assertSame( '/contact/#contact', MovedPages::target( '/enquire/' ) );
 	}
 
 	public function test_enquire_keeps_the_plan(): void {
-		$this->assertSame( '/about-us/?plan=6-day#contact', MovedPages::target( '/enquire/?plan=6-day' ) );
-		$this->assertSame( '/about-us/?plan=trial#contact', MovedPages::target( '/enquire?plan=trial' ) );
+		$this->assertSame( '/contact/?plan=6-day#contact', MovedPages::target( '/enquire/?plan=6-day' ) );
+		$this->assertSame( '/contact/?plan=trial#contact', MovedPages::target( '/enquire?plan=trial' ) );
 	}
 
 	public function test_register_goes_to_the_register_tab_of_sign_in(): void {
@@ -52,7 +52,7 @@ final class MovedPagesTest extends TestCase {
 	}
 
 	public function test_site_in_a_folder(): void {
-		$this->assertSame( '/about-us/#contact', MovedPages::target( '/shop-site/enquire/', '/shop-site/' ) );
+		$this->assertSame( '/contact/#contact', MovedPages::target( '/shop-site/enquire/', '/shop-site/' ) );
 		$this->assertSame( '', MovedPages::target( '/enquire/', '/shop-site/' ) );
 	}
 
@@ -60,7 +60,7 @@ final class MovedPagesTest extends TestCase {
 		$html = '<a href="/enquire">Send</a> <a href="/enquire?plan=26-day">Enquire</a> <a href="/about-contact">Story</a>';
 
 		$this->assertSame(
-			'<a href="/about-us/#contact">Send</a> <a href="/about-us/?plan=26-day#contact">Enquire</a> <a href="/about-us/">Story</a>',
+			'<a href="/contact/#contact">Send</a> <a href="/contact/?plan=26-day#contact">Enquire</a> <a href="/about-us/">Story</a>',
 			MovedPages::rewrite_links( $html, self::HOME )
 		);
 	}
@@ -73,7 +73,7 @@ final class MovedPagesTest extends TestCase {
 			MovedPages::rewrite_links( $menu, self::HOME . '/' )
 		);
 		$this->assertSame(
-			'<a href="http://pazhamei.local/about-us/#contact">x</a>',
+			'<a href="http://pazhamei.local/contact/#contact">x</a>',
 			MovedPages::rewrite_links( '<a href="http://pazhamei.local/enquire/">x</a>', self::HOME )
 		);
 	}

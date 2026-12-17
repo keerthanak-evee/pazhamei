@@ -10,7 +10,7 @@
  */
 
 $pz_plans = array(
-	array( 'plan-tasting', 'The Tasting Experience', '1-day plan', 'Experience Pazhamei for a day before settling into a subscription.', array( 'One lunch in the {window} delivery window', 'Choose vegetarian, non-vegetarian or mixed' ), 'trial' ),
+	array( 'plan-tasting', 'The Tasting Experience', '1-day plan', 'Experience Pazhamei for a day before settling into a subscription.', array( 'One lunch, delivered {window}', 'Choose vegetarian, non-vegetarian or mixed' ), 'trial' ),
 	array( 'plan-weekly', 'The Weekly Table', '6-day plan', 'Six thoughtfully planned lunches, from Monday to Saturday.', array( 'Six lunches on our Monday to Saturday schedule', 'See the calories and macros for each lunch' ), '6-day' ),
 	array( 'plan-monthly', 'The Monthly Tradition', '26-day plan', 'Your everyday lunch routine, taken care of. Keep your place at the table even when your schedule changes.', array( 'Twenty-six lunches on service days', 'Skip or pause by 8 pm the day before' ), '26-day' ),
 );
@@ -39,13 +39,13 @@ $pz_plans = array(
 
 <!-- wp:list {"className":"pz-checklist","fontSize":"small"} -->
 <ul class="wp-block-list pz-checklist has-small-font-size"><?php foreach ( $pz_plan[4] as $pz_item ) : ?><!-- wp:list-item -->
-<li><?php echo str_replace( '{window}', '<span data-pz="delivery_window">12:00–1:00 pm</span>', esc_html( $pz_item ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped; the span is fixed text, filled from Settings on the live site. ?></li>
+<li><?php echo str_replace( '{window}', '<span data-pz="delivery_window">by 11:30 AM</span>', esc_html( $pz_item ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped; the span is fixed text, filled from Settings on the live site. ?></li>
 <!-- /wp:list-item --><?php endforeach; ?></ul>
 <!-- /wp:list -->
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons"><!-- wp:button {"className":"pz-arrow pz-button-oxblood"} -->
-<div class="wp-block-button pz-arrow pz-button-oxblood"><a class="wp-block-button__link wp-element-button" href="/about-us/?plan=<?php echo esc_attr( $pz_plan[5] ); ?>#contact">Enquire</a></div>
+<div class="wp-block-button pz-arrow pz-button-oxblood"><a class="wp-block-button__link wp-element-button" href="/contact/?plan=<?php echo esc_attr( $pz_plan[5] ); ?>#contact">Enquire</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div>

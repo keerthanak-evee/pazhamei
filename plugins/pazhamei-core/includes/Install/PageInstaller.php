@@ -39,6 +39,13 @@ final class PageInstaller {
 	private const STARTER_HASH_META = '_pz_starter_hash';
 
 	/**
+	 * Page meta: 1 = the page holds the owner's own text (About Us, FAQ and the four
+	 * policies, 17 Dec 2026). The installer never touches such a page, as if it were
+	 * always named in `--skip`. Set by `wp pz owner-text <path>`.
+	 */
+	public const OWNER_TEXT_META = '_pz_owner_text';
+
+	/**
 	 * Lines describing what happened: array( 'type' => 'created|exists|updated|warning', 'text' => '...' ).
 	 *
 	 * @var array<int, array{type: string, text: string}>
@@ -77,11 +84,58 @@ final class PageInstaller {
 	}
 
 	/**
+	 * Paths of the pages marked as owner text.
+	 *
+	 * @return string[]
+	 */
+	public static function owner_text_paths(): array {
+		$paths = array();
+		foreach ( PageList::pages() as $page ) {
+			$path     = self::path( $page );
+			$existing = get_page_by_path( $path, OBJECT, 'page' );
+			if ( $existing && get_post_meta( $existing->ID, self::OWNER_TEXT_META, true ) ) {
+				$paths[] = $path;
+			}
+		}
+		return $paths;
+	}
+
+	/**
+	 * The starter content the installer has for a page path (theme patterns or
+	 * policy text), or null when the path is not one of our pages. Read-only.
+	 *
+	 * @param string $path Page path, e.g. 'terms'.
+	 */
+	public static function starter_for_path( string $path ): ?string {
+		foreach ( PageList::pages() as $page ) {
+			if ( self::path( $page ) === $path ) {
+				return self::starter_content( $page );
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The page template the installer gives a page path ('' = the default), or null.
+	 *
+	 * @param string $path Page path.
+	 */
+	public static function template_for_path( string $path ): ?string {
+		foreach ( PageList::pages() as $page ) {
+			if ( self::path( $page ) === $path ) {
+				return (string) $page['template'];
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Run every step and return the report.
 	 *
 	 * @return array<int, array{type: string, text: string}>
 	 */
 	public function run(): array {
+		$this->skip = array_values( array_unique( array_merge( $this->skip, self::owner_text_paths() ) ) );
 		$this->ensure_pretty_permalinks();
 		$this->report = array_merge( $this->report, MediaImporter::run() ); // Photos first: the Home content uses them.
 		$this->prepare_privacy_page();
@@ -108,7 +162,8 @@ final class PageInstaller {
 			$existing = get_page_by_path( $path, OBJECT, 'page' );
 
 			if ( $existing && in_array( $path, $this->skip, true ) ) {
-				$this->note( 'exists', "Page /{$path}/ (ID {$existing->ID}) left as it is (--skip)" );
+				$why = get_post_meta( $existing->ID, self::OWNER_TEXT_META, true ) ? 'owner text' : '--skip';
+				$this->note( 'exists', "Page /{$path}/ (ID {$existing->ID}) left as it is ({$why})" );
 				continue;
 			}
 			if ( $existing ) {
@@ -578,25 +633,35 @@ final class PageInstaller {
 	 *
 	 * @param array<string, string> $items Label => page path.
 	 */
-	private static function menu_content( array $items ): string {
+	public static function menu_content( array $items ): string {
 		$blocks = array();
 
 		foreach ( $items as $label => $path ) {
-			$page = get_page_by_path( $path, OBJECT, 'page' );
+			list( $page_path, $fragment ) = array_pad( explode( '#', $path, 2 ), 2, '' );
+			$page                         = get_page_by_path( $page_path, OBJECT, 'page' );
 			if ( ! $page ) {
 				continue;
 			}
 
+			// A link to a part of a page (e.g. /plans/#menu) is a custom link.
+			$attrs = '' === $fragment
+				? array(
+					'label' => $label,
+					'type'  => 'page',
+					'id'    => (int) $page->ID,
+					'url'   => get_permalink( $page ),
+					'kind'  => 'post-type',
+				)
+				: array(
+					'label' => $label,
+					'url'   => get_permalink( $page ) . '#' . $fragment,
+					'kind'  => 'custom',
+				);
+
 			$blocks[] = serialize_block(
 				array(
 					'blockName'    => 'core/navigation-link',
-					'attrs'        => array(
-						'label' => $label,
-						'type'  => 'page',
-						'id'    => (int) $page->ID,
-						'url'   => get_permalink( $page ),
-						'kind'  => 'post-type',
-					),
+					'attrs'        => $attrs,
 					'innerBlocks'  => array(),
 					'innerHTML'    => '',
 					'innerContent' => array(),

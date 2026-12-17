@@ -1,11 +1,21 @@
 <?php
 /**
- * PolicyContent: draft text for the four policy pages Razorpay asks for.
+ * PolicyContent: the owner's text for the four policy pages.
  *
- * Terms, Privacy, Refund & Cancellation and Delivery. Each starts with a
- * "DRAFT – review before launch" note and follows the business rules in
- * CLAUDE.md. These are drafts, not legal advice: the owner must review them
- * (ideally with a lawyer) before go-live. [EDIT] marks details to fill in.
+ * Terms & Conditions, Privacy Policy, Refund & Cancellation and Delivery,
+ * word for word from docs/content/website-policies.pdf (17 Dec 2026), with
+ * the owner's changes from docs/prompts/content-pages.md and
+ * content-pages-answers.md:
+ * - the skip/pause sentences describe the app (from the account, until the
+ *   cut-off, days added to the end of the plan);
+ * - the support email, phone, cut-off time and Maps link come from
+ *   Pazhamei → Settings (data-pz markers, filled by Storefront\SiteText);
+ * - the legal entity line, the allergy, retention and provider wording in the
+ *   Privacy Policy, and a Grievance officer section that shows only when the
+ *   three grievance settings are filled.
+ *
+ * The pages are marked as owner text (`wp pz owner-text`), so the installer
+ * never overwrites them; this file is the text a new site starts with.
  *
  * @package Pazhamei
  */
@@ -19,12 +29,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Policy page drafts.
+ * Policy page text.
  */
 final class PolicyContent {
 
-	/** Business name used in the policies. */
-	private const BUSINESS = 'Pazhamei Fuel Meals';
+	/** The date on every policy. */
+	private const EFFECTIVE = 'Effective date: 17 December 2026';
+
+	/** Registered office (also the Delivery Policy's address box). */
+	public const REGISTERED_OFFICE = 'Flat No. 2, Plot No. 1051, I Block, 35th Street, Anna Nagar, Chennai 600040';
 
 	/**
 	 * Content for a policy page path, or null.
@@ -47,10 +60,46 @@ final class PolicyContent {
 	}
 
 	/**
-	 * The "who we are" line shared by every policy.
+	 * The support email link.
+	 */
+	public static function email(): string {
+		return '<a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a>';
+	}
+
+	/**
+	 * The phone link, shown only while the Phone setting is filled.
+	 *
+	 * @param string $before Words before the number, e.g. " or ".
+	 */
+	public static function phone( string $before = ' or ' ): string {
+		return '<span data-pz-if="phone">' . $before . '<a data-pz="phone" href="tel:+919884210108">9884210108</a></span>';
+	}
+
+	/**
+	 * The cut-off time from the cutoff_time setting.
+	 */
+	public static function cutoff(): string {
+		return '<span data-pz="cutoff_time">8:00 PM</span>';
+	}
+
+	/**
+	 * "pazhamei.com is operated by ..." (owner, 17 Dec 2026).
 	 */
 	private static function who(): string {
-		return 'This website is run by ' . self::BUSINESS . ' ("Pazhamei", "we"), [EDIT: legal entity type and registered address], Chennai, Tamil Nadu, India. Contact: <a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a>, +91 98409 72110 [EDIT].';
+		return 'pazhamei.com is operated by PAZHAMEI PRIVATE LIMITED, a private limited company with its registered office at ' . self::REGISTERED_OFFICE . '.';
+	}
+
+	/**
+	 * The Grievance officer section: left out of the page until all three settings are filled.
+	 */
+	private static function grievance(): string {
+		return B::group(
+			'pz-if-grievance',
+			array(
+				B::heading( 'Grievance officer' ),
+				B::paragraph( 'Name: <span data-pz="grievance_name">(from Settings)</span><br>Designation: <span data-pz="grievance_designation">(from Settings)</span><br>Email: <a data-pz="grievance_email" href="mailto:support@pazhamei.com">(from Settings)</a>' ),
+			)
+		);
 	}
 
 	/**
@@ -59,41 +108,25 @@ final class PolicyContent {
 	private static function terms(): string {
 		return B::join(
 			array(
-				B::draft_note(),
+				B::small( self::EFFECTIVE ),
 				B::paragraph( self::who() ),
-				B::paragraph( 'By buying a plan or using this website you agree to these terms. Last updated: [EDIT: date].' ),
-				B::heading( 'Plans' ),
-				B::list(
-					array(
-						'A plan is a prepaid pack of lunches: Trial (1 lunch), 6-day (6 lunches) or 26-day (26 lunches).',
-						'You choose Vegetarian, Non-vegetarian or Mixed when you buy. It cannot be changed for that pack.',
-						'We deliver one lunch per customer per day.',
-						'Lunches are delivered on service days: Monday to Saturday. Sundays and kitchen holidays we announce are not service days.',
-						'You choose your start date at checkout. It must be a service day within the next 30 days that is still open for changes.',
-						'Your plan ends on the day of its last scheduled lunch. Skips, pauses and holidays move that day later.',
-					)
-				),
-				B::heading( 'Changes, skips and pauses' ),
-				B::list(
-					array(
-						'You can change a day’s lunch (skip it, or start a pause from it) until 8 pm IST on the day before. After that, that day is locked.',
-						'A skipped lunch moves to the end of your plan. You can undo a skip until the same cutoff.',
-						'You can pause from any day that is not locked, until a date you choose or until you resume. Paused lunches move to the end of your plan.',
-						'There is no limit on how long you can pause. A pause without an end date lasts until you resume it; we never restart your lunches for you.',
-					)
-				),
-				B::heading( 'Renewals' ),
-				B::paragraph( 'If you buy a new pack while one is still running, the new pack starts on the next service day after the current pack ends.' ),
-				B::heading( 'Trial' ),
-				B::paragraph( 'The Trial is offered only when we open it, and once per customer. We check this by account, mobile number and delivery address. We may cancel and refund a trial bought against this rule.' ),
-				B::heading( 'Prices and payment' ),
-				B::paragraph( 'Prices are in Indian Rupees and include [EDIT: GST details]. You pay in full when you buy, through Razorpay. We may change prices for future packs; a pack you have paid for keeps its price.' ),
-				B::heading( 'Food, allergies and delivery' ),
-				B::paragraph( 'Tell us about allergies in your account. Our kitchen also handles common allergens, so we cannot guarantee any meal is free from them. Delivery is covered by our <a href="/delivery-policy">Delivery Policy</a>; refunds by our <a href="/refund-policy">Refund &amp; Cancellation Policy</a>.' ),
-				B::heading( 'Your account' ),
-				B::paragraph( 'Keep your password private and your phone number and address up to date. You are responsible for changes made from your account.' ),
-				B::heading( 'Liability and law' ),
-				B::paragraph( '[EDIT: limitation of liability, wording to be reviewed by a lawyer.] These terms are governed by the laws of India, and the courts of Chennai have jurisdiction.' ),
+				B::paragraph( 'Welcome to PAZHAMEI. By visiting our website or placing an order, you agree to the following terms.' ),
+				B::heading( 'Orders and payments' ),
+				B::paragraph( 'Please check your order, delivery address and contact number before completing payment. Product prices, applicable taxes and delivery charges will be displayed at checkout. Orders are subject to product availability and confirmation.' ),
+				B::heading( 'Products and meals' ),
+				B::paragraph( 'Product descriptions, ingredients, quantities and prices will be shown on the relevant product page. Food photographs are for illustration; actual appearance may vary slightly. Menus and ingredients may change due to seasonal availability.' ),
+				B::heading( 'Meal subscriptions' ),
+				B::paragraph( 'PAZHAMEI plans may be offered for 1 day, 6 days or 26 days, as displayed on the website. The selected plan page will show its meal schedule, inclusions and price. Subscription meals are available in Chennai and are scheduled Monday to Saturday.' ),
+				B::heading( 'Skipping or pausing a subscription' ),
+				B::paragraph( 'You can skip a scheduled meal or pause your subscription from your PAZHAMEI account until ' . self::cutoff() . ' on the previous day. Changes made before the cut-off take effect immediately and are shown in your account. After the cut-off, the next day’s meal is already being prepared and can’t be changed. Skipped and paused days are added to the end of your plan.' ),
+				B::heading( 'Food safety' ),
+				B::paragraph( 'Please review the ingredient and allergen information shown for a product or meal. Follow the storage and consumption instructions provided with the food. Contact PAZHAMEI promptly if an order arrives damaged or appears unsafe.' ),
+				B::heading( 'Website content' ),
+				B::paragraph( 'The PAZHAMEI name, logo, photographs, text and other brand content may not be copied, reproduced or used commercially without permission.' ),
+				B::heading( 'Contact and applicable law' ),
+				B::paragraph( 'For questions or complaints, contact ' . self::email() . self::phone() . '. These terms are subject to the laws of India and applicable consumer-protection rights.' ),
+				B::note( 'Nothing in these Terms limits any consumer right or remedy that cannot legally be excluded.' ),
+				self::grievance(),
 			)
 		);
 	}
@@ -104,35 +137,33 @@ final class PolicyContent {
 	private static function privacy(): string {
 		return B::join(
 			array(
-				B::draft_note(),
+				B::small( self::EFFECTIVE ),
 				B::paragraph( self::who() ),
-				B::paragraph( 'This policy explains what personal data we collect, why, and your rights under India’s Digital Personal Data Protection Act, 2023. Last updated: [EDIT: date].' ),
-				B::heading( 'What we collect' ),
+				B::paragraph( 'PAZHAMEI respects your privacy. This policy explains how we use the information you share with us.' ),
+				B::heading( 'Information we collect' ),
+				B::paragraph( 'We may collect your name, phone number, email address, delivery address, order details, subscription preferences and messages sent to our team. We may receive payment status and transaction references from our payment provider.' ),
+				B::paragraph( 'If you tell us about allergies or dietary needs, we use them only to prepare your meals and share them only with our kitchen team.' ),
+				B::heading( 'How we use your information' ),
+				B::paragraph( 'We use your information to confirm and deliver orders, manage subscriptions, process payments, respond to questions, send important order updates and improve our website and services.' ),
+				B::heading( 'Sharing information' ),
+				B::paragraph( 'We may share the information needed with service providers who help us operate the website, process payments, deliver orders or provide customer support. We may also share information where required by law. PAZHAMEI does not sell your personal information.' ),
+				B::paragraph( 'Our service providers are:' ),
 				B::list(
 					array(
-						'<strong>Enquiries:</strong> name, mobile number, email (optional), area and pincode, the plan and meal type you are interested in, preferred start date and your message.',
-						'<strong>Customer accounts:</strong> name, email, mobile number, delivery address, meal type, allergies and delivery instructions, and your plan, delivery and order history.',
-						'<strong>Payments:</strong> handled by Razorpay. We receive the payment status and reference, never your full card or bank details.',
-						'<strong>Technical data:</strong> cookies needed for signing in and checkout. To stop spam, the enquiry form briefly keeps a scrambled (hashed) form of your IP address for 15 minutes; we never store the IP address itself.',
+						'Payment processing by Razorpay (we don’t store card details).',
+						'Website hosting by WordPress.com (Automattic).',
+						'Emails sent through our hosting provider’s mail service and our email provider (Titan).',
 					)
 				),
-				B::heading( 'Why we use it' ),
-				B::list(
-					array(
-						'To reply to your enquiry.',
-						'To cook and deliver your lunches, including showing your allergies and instructions to our kitchen and delivery staff.',
-						'To send you emails about your orders, plan and account.',
-						'To meet tax and accounting law.',
-					)
-				),
-				B::heading( 'Who we share it with' ),
-				B::paragraph( 'Only the services we need to run Pazhamei: Razorpay (payments), our website host WordPress.com (Automattic), our email delivery service [EDIT], and our delivery staff or partners [EDIT]. We do not sell your data.' ),
-				B::heading( 'How long we keep it' ),
-				B::paragraph( '[EDIT: e.g. enquiries for 12 months; account and order records for as long as your account is open, and order records for 8 years for tax law.]' ),
-				B::heading( 'Your rights' ),
-				B::paragraph( 'You can ask to see, correct or delete your personal data, or withdraw your consent, by writing to us. We will reply within [EDIT: 30] days. If you are not satisfied, you may complain to the Data Protection Board of India.' ),
-				B::heading( 'Grievance officer' ),
-				B::paragraph( '[EDIT: name, email and phone of the person who handles privacy complaints.]' ),
+				B::heading( 'Cookies and security' ),
+				B::paragraph( 'Our website may use essential cookies to support features such as login and the shopping cart. We take reasonable steps to protect personal information, but no online service can guarantee complete security.' ),
+				B::heading( 'How long we keep information' ),
+				B::paragraph( 'We retain personal information only for as long as it is reasonably necessary for the purposes described in this Privacy Policy, including processing orders, managing subscriptions, customer support, accounting, tax and legal compliance, and resolving disputes. When information is no longer required for these purposes, we take reasonable steps to delete it or securely anonymise it, unless retention is required by law.' ),
+				B::heading( 'Your choices' ),
+				B::paragraph( 'You may contact us at ' . self::email() . ' to request correction of your information or ask about deletion, subject to information we are required to retain by law. You may also ask to stop receiving promotional messages.' ),
+				B::heading( 'Contact' ),
+				B::paragraph( 'For privacy-related questions, contact ' . self::email() . self::phone() . '.' ),
+				self::grievance(),
 			)
 		);
 	}
@@ -143,26 +174,19 @@ final class PolicyContent {
 	private static function refund(): string {
 		return B::join(
 			array(
-				B::draft_note(),
-				B::paragraph( self::who() ),
-				B::heading( 'Skips and pauses are not refunds' ),
-				B::paragraph( 'Skipping or pausing never loses a lunch: the lunch moves to the end of your plan. So no refund is due for a skip or pause.' ),
-				B::heading( 'Cancelling a plan' ),
-				B::list(
-					array(
-						'You can cancel a plan by contacting us. Cancellation takes effect from the next day that is not yet locked (changes for a day close at 8 pm IST the day before).',
-						'We refund the lunches you have not received: the per-lunch price of your pack × lunches left, minus a cancellation fee of [EDIT: fee in rupees, or a percentage].',
-						'Lunches already delivered, and the next day’s lunch once it is locked, are not refunded.',
-						'A Trial cannot be cancelled once its day is locked. [EDIT: confirm]',
-						'A pack that has not started yet (for example a renewal waiting its turn) is refunded in full, minus [EDIT: fee, if any].',
-					)
-				),
-				B::heading( 'Missed or failed deliveries' ),
-				B::paragraph( 'If a lunch does not reach you because of a problem on our side, tell us the same day. We will add a lunch to your plan or refund it; we decide which case by case. [EDIT]' ),
-				B::heading( 'How refunds are paid' ),
-				B::paragraph( 'Refunds go back to your original payment method through Razorpay within [EDIT: 5–7] working days of approval.' ),
-				B::heading( 'Contact' ),
-				B::paragraph( 'For cancellations and refunds, email <a data-pz="support_email" href="mailto:support@pazhamei.com">support@pazhamei.com</a> with your name and registered mobile number.' ),
+				B::small( self::EFFECTIVE ),
+				B::paragraph( 'Please review your order carefully before payment. This policy applies to PAZHAMEI packaged food products and meal subscriptions.' ),
+				B::heading( 'Order cancellation' ),
+				B::paragraph( 'As a general policy, orders cannot be cancelled once payment is completed and the order has been confirmed. For fresh meals, preparation may begin shortly after confirmation. Please contact PAZHAMEI immediately if you notice an error in your order.' ),
+				B::heading( 'Meal subscriptions' ),
+				B::paragraph( 'You can skip or pause a scheduled meal from your account until ' . self::cutoff() . ' on the previous day. Skipped and paused days are added to the end of your plan. A skip or pause request is not the same as cancelling the full subscription. Subscription payments are not ordinarily refundable once the subscription is confirmed or commenced.' ),
+				B::heading( 'Packaged food orders' ),
+				B::paragraph( 'Packaged food orders are not ordinarily eligible for cancellation or change-of-mind refunds once confirmed. Please check the product details, quantity and delivery address before placing your order.' ),
+				B::heading( 'Problems with an order' ),
+				B::paragraph( 'If an order is not delivered, is incorrect, damaged, defective, unsafe or materially different from its description, please contact ' . self::email() . self::phone() . ' promptly with your order details. PAZHAMEI will review the issue and provide an appropriate resolution in accordance with applicable law.' ),
+				B::heading( 'Approved refunds' ),
+				B::paragraph( 'Where a refund is approved, PAZHAMEI aims to initiate it within 7–10 working days. The time taken for the amount to appear in your account may depend on your bank or payment provider.' ),
+				B::note( 'This policy does not remove any refund, replacement or other remedy that customers are entitled to under applicable law.' ),
 			)
 		);
 	}
@@ -173,30 +197,23 @@ final class PolicyContent {
 	private static function delivery(): string {
 		return B::join(
 			array(
-				B::draft_note(),
-				B::paragraph( self::who() ),
-				B::heading( 'Where we deliver' ),
-				B::paragraph( '[EDIT: delivery areas and pincodes.] We check your pincode before you buy. If we can’t deliver to you, we won’t take your order.' ),
-				B::heading( 'When we deliver' ),
-				B::list(
-					array(
-						'Monday to Saturday, <span data-pz="delivery_window">12:00–1:00 pm</span>.',
-						'No deliveries on Sundays or on kitchen holidays. We announce holidays in advance; your plan moves on to the next service day, so you don’t lose a lunch.',
-						'Your first lunch arrives on the start date you chose at checkout.',
-					)
-				),
-				B::heading( 'Changes before delivery' ),
-				B::paragraph( 'Skips, pauses and address changes for a day must be made by 8 pm IST the day before. After that the order has gone to the kitchen and can’t be changed.' ),
-				B::heading( 'At delivery' ),
-				B::list(
-					array(
-						'Please make sure someone can receive the lunch, or leave clear instructions in your account (for example "leave with security").',
-						'If we can’t deliver because nobody was available or the address was wrong, the lunch counts as delivered. [EDIT: confirm]',
-						'If a lunch is late, damaged or missing because of us, tell us the same day and we will make it right (see our <a href="/refund-policy">Refund &amp; Cancellation Policy</a>).',
-					)
-				),
+				B::small( self::EFFECTIVE ),
+				B::paragraph( 'PAZHAMEI aims to deliver your meals and products safely and reliably.' ),
+				B::heading( 'Delivery coverage' ),
+				B::paragraph( '<strong>Packaged food:</strong> Delivery is available across India, subject to serviceable PIN codes.<br><strong>Meal subscriptions:</strong> Subscription meal delivery is currently available in Chennai only.' ),
+				B::heading( 'Dispatch and delivery days' ),
+				B::paragraph( '<strong>Packaged food:</strong> Orders may be dispatched on all seven days of the week. Actual delivery time depends on the destination and courier service.<br><strong>Meal subscriptions:</strong> Meals are scheduled Monday to Saturday.' ),
 				B::heading( 'Delivery charges' ),
-				B::paragraph( '[EDIT: delivery is included in the plan price, or state the charge.]' ),
+				B::paragraph( 'Delivery charges are additional and depend on the delivery location. The applicable charge will be shown or communicated before the order is confirmed.' ),
+				B::heading( 'Receiving your order' ),
+				B::paragraph( 'Please provide a complete and accurate delivery address, PIN code and active phone number. Ensure someone is available to receive the order. Follow the storage and consumption instructions supplied with your food.' ),
+				B::heading( 'Delays or failed delivery' ),
+				B::paragraph( 'Delivery may be delayed due to weather, traffic, courier operations or other unexpected circumstances. If we are unable to deliver your order, we will contact you to discuss the next steps. If delivery cannot be completed because the address or contact details provided are incorrect, please contact our support team.' ),
+				B::heading( 'Subscription delivery changes' ),
+				B::paragraph( 'You can skip or pause a delivery from your account until ' . self::cutoff() . ' on the previous day. After the cut-off, the next day’s meal is already being prepared and can’t be changed. Skipped and paused days are added to the end of your plan.' ),
+				B::heading( 'Delivery support' ),
+				B::paragraph( 'For delivery-related questions, contact ' . self::email() . self::phone() . '.' ),
+				B::note( 'PAZHAMEI<br>Flat No. 2, Plot No. 1051, I Block, 35th Street,<br>Anna Nagar, Chennai – 600040<br>' . self::email() . self::phone( ' | ' ) . '<span data-pz-if="maps_url"><br><a data-pz="maps_url" href="https://www.google.com/maps">Google Maps location</a></span>' ),
 			)
 		);
 	}

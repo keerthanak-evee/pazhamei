@@ -77,7 +77,7 @@ final class Plugin {
 		Storefront\Testimonials::register();    // Home testimonials hidden while a quote still says "[EDIT".
 		AdminLockdown::register(); // Only administrators get wp-admin and the admin bar.
 		ShopRedirects::register(); // /my-account, shop, product and cart pages go to our pages.
-		MovedPages::register();    // /about-contact and /enquire go to /about-us (301).
+		MovedPages::register();    // /about-contact → /about-us, /enquire → /contact (301).
 		OrderReceived::register(); // "Go to my dashboard" button after payment.
 		HidePrices::register();    // No prices for visitors who are not signed in.
 		EnquiryController::register(); // REST routes for the storefront enquiry form.

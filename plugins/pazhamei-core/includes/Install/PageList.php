@@ -64,7 +64,8 @@ final class PageList {
 			self::row( 'home', 'Home', '', $s, self::PHASE_STOREFRONT ),
 			self::row( 'sign-in', 'Sign in', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // WooCommerce My Account page; tabs Login (with Resend link), Register, Reset (?view=login|register|reset), and the account view.
 			self::row( 'plans', 'Plans', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ),
-			self::row( 'about-us', 'About Us', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // Was /about-contact; holds the enquiry form (#contact).
+			self::row( 'about-us', 'About Us', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // Was /about-contact. "Our story" in the menu: the owner's text only.
+			self::row( 'contact', 'Contact', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ), // Contact details and the enquiry form (#contact), 17 Dec 2026.
 			self::row( 'faq', 'FAQ', '', $s, self::PHASE_STOREFRONT, self::LANDING_TEMPLATE ),
 			self::row( 'terms', 'Terms & Conditions', '', $s, self::PHASE_STOREFRONT ),
 			self::row( 'privacy-policy', 'Privacy Policy', '', $s, self::PHASE_STOREFRONT ),
@@ -106,10 +107,12 @@ final class PageList {
 	public static function menus(): array {
 		return array(
 			Portals::STOREFRONT => array(
-				'Home'     => 'home',
-				'Plans'    => 'plans',
-				'About Us' => 'about-us',
-				'FAQ'      => 'faq',
+				// The prototype's menu (owner, 17 Dec 2026). A path with "#" links to a part of a page.
+				'Home'        => 'home',
+				'The menu'    => 'plans#menu',
+				'Lunch plans' => 'plans',
+				'Our story'   => 'about-us',
+				'Contact'     => 'contact',
 			),
 			Portals::CUSTOMER   => array(
 				'Home'      => 'account',

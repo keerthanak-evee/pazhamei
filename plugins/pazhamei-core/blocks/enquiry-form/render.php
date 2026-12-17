@@ -56,7 +56,7 @@ $pz_fields = array(
 	'name'    => array( __( 'Your name', 'pazhamei-core' ), 'text', true, 'name', 'maxlength="100"' ),
 	'mobile'  => array( __( 'Mobile number', 'pazhamei-core' ), 'tel', true, 'tel', 'inputmode="tel" maxlength="16" placeholder="98765 43210"' ),
 	'email'   => array( __( 'Email (optional)', 'pazhamei-core' ), 'email', false, 'email', 'maxlength="100"' ),
-	'area'    => array( __( 'Area (optional)', 'pazhamei-core' ), 'text', false, 'address-level3', 'maxlength="100" placeholder="Guindy"' ),
+	'area'    => array( __( 'Area (optional)', 'pazhamei-core' ), 'text', false, 'address-level3', 'maxlength="100" placeholder="Porur"' ),
 	'pincode' => array( __( 'Pincode', 'pazhamei-core' ), 'text', true, 'postal-code', 'inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6"' ),
 );
 

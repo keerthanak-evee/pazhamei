@@ -18,7 +18,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Every lunch from our Guindy kitchen pairs heirloom grains with a portion of protein, vegetables and a daily calorie breakdown.</p>
+<p>Every lunch from our Porur kitchen pairs heirloom grains with a portion of protein, vegetables and a daily calorie breakdown.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:column -->
 

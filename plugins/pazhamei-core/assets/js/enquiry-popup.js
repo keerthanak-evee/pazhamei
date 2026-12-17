@@ -2,9 +2,10 @@
  * Enquiry popup (Storefront\EnquiryPopup).
  *
  * Opens the <dialog id="pz-enquiry-popup"> instead of following a link to the
- * About Us contact form, with the plan from the link pre-selected. The rules
+ * Contact page form, with the plan from the link pre-selected. The rules
  * match Domain\EnquiryLink (PHP):
- * - links to /about-us/…#contact (with or without ?plan=) and to /enquire/;
+ * - links to /contact/…#contact or the old /about-us/…#contact (with or without
+ *   ?plan=) and to /enquire/; a plain /contact/ link (the menu) opens the page;
  * - any page opened with ?enquire=<plan> (a shareable link);
  * - the pincode checker's "leave your details" button, which sends the
  *   event "pz:enquire" with { plan, pincode }.
@@ -12,7 +13,7 @@
  * Accessibility: showModal() makes the rest of the page inert and lets Esc
  * close it; focus moves to the first empty field and returns to the button
  * that opened it. The close button and a click on the backdrop close it too.
- * Without JavaScript the links still go to the About Us form.
+ * Without JavaScript the links still go to the Contact page form.
  */
 const PLANS = [ 'trial', '6-day', '26-day', 'not-sure' ];
 
@@ -46,7 +47,7 @@ function linkPlan( link ) {
 		return null;
 	}
 	const path = '/' + url.pathname.replace( /^\/+|\/+$/g, '' ) + '/';
-	const toContact = path === '/about-us/' && url.hash === '#contact';
+	const toContact = ( path === '/contact/' || path === '/about-us/' ) && url.hash === '#contact';
 	if ( ! toContact && path !== '/enquire/' ) {
 		return null;
 	}

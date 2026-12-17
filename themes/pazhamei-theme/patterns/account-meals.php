@@ -18,7 +18,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Monday to Saturday lunches from Guindy. See the dishes in each box, with calories and allergens, for this week and the next.</p>
+<p>Monday to Saturday lunches from Porur. See the dishes in each box, with calories and allergens, for this week and the next.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:column -->
 

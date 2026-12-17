@@ -23,14 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SiteInfo {
 
-	/** Default delivery window (owner will confirm the real one). */
-	public const DEFAULT_WINDOW = '12:00–1:00 pm';
+	/** Default delivery window (owner, 17 Dec 2026: lunch by 11:30 AM, Monday to Saturday). */
+	public const DEFAULT_WINDOW = 'by 11:30 AM';
 
 	/** One domain, one email (owner decision, 10 Dec 2026). */
 	public const DEFAULT_EMAIL = 'support@pazhamei.com';
 
 	/** Default share description. */
-	public const DEFAULT_DESCRIPTION = 'Home-style Tamil lunches cooked fresh in our Guindy kitchen and delivered across Chennai, Monday to Saturday. Veg, non-veg or mixed, with trial, 6-day and 26-day plans.';
+	public const DEFAULT_DESCRIPTION = 'Home-style Tamil lunches cooked fresh in our Porur kitchen and delivered across Chennai, Monday to Saturday. Veg, non-veg or mixed, with trial, 6-day and 26-day plans.';
 
 	/** Share title for the home page. */
 	public const SHARE_TITLE = 'Pazhamei — Tamil lunch delivery in Chennai';
@@ -39,7 +39,24 @@ final class SiteInfo {
 	public const WHATSAPP_MESSAGE = 'Hi Pazhamei, I would like to know more about your lunch plans.';
 
 	/** Setting keys this class reads. */
-	public const KEYS = array( 'delivery_window', 'support_email', 'phone', 'whatsapp', 'fssai', 'instagram_url', 'facebook_url', 'share_description' );
+	public const KEYS = array(
+		'delivery_window',
+		'support_email',
+		'phone',
+		'whatsapp',
+		'support_hours',
+		'fssai',
+		'instagram_url',
+		'facebook_url',
+		'maps_url',
+		'grievance_name',
+		'grievance_designation',
+		'grievance_email',
+		'share_description',
+	);
+
+	/** The grievance officer section shows only when all three of these are filled (never a placeholder). */
+	public const GRIEVANCE_KEYS = array( 'grievance_name', 'grievance_designation', 'grievance_email' );
 
 	/**
 	 * The clean values for every key.
@@ -58,10 +75,15 @@ final class SiteInfo {
 			'delivery_window'   => '' !== $window ? $window : self::DEFAULT_WINDOW,
 			'support_email'     => self::is_email( $email ) ? $email : self::DEFAULT_EMAIL,
 			'phone'             => self::phone_digits( $text( 'phone' ) ) ? $text( 'phone' ) : '',
-			'whatsapp'          => self::phone_digits( $text( 'whatsapp' ) ) ? $text( 'whatsapp' ) : '',
+			'whatsapp'          => self::whatsapp( $text( 'whatsapp' ) ),
+			'support_hours'     => self::short_text( $text( 'support_hours' ) ),
 			'fssai'             => preg_match( '/^[0-9A-Za-z\- ]{4,30}$/', $text( 'fssai' ) ) ? $text( 'fssai' ) : '',
 			'instagram_url'     => self::url( $text( 'instagram_url' ) ),
 			'facebook_url'      => self::url( $text( 'facebook_url' ) ),
+			'maps_url'          => self::url( $text( 'maps_url' ) ),
+			'grievance_name'        => self::short_text( $text( 'grievance_name' ) ),
+			'grievance_designation' => self::short_text( $text( 'grievance_designation' ) ),
+			'grievance_email'       => self::is_email( strtolower( $text( 'grievance_email' ) ) ) ? strtolower( $text( 'grievance_email' ) ) : '',
 			'share_description' => '' !== $desc ? $desc : self::DEFAULT_DESCRIPTION,
 		);
 	}
@@ -99,6 +121,9 @@ final class SiteInfo {
 	 * @param string $number As typed.
 	 */
 	public static function whatsapp_href( string $number ): string {
+		if ( self::is_whatsapp_link( $number ) ) {
+			return $number; // The owner's own chat link (it carries its own starting message).
+		}
 		$digits = self::phone_digits( $number );
 		return '' === $digits ? '' : 'https://wa.me/' . $digits . '?text=' . rawurlencode( self::WHATSAPP_MESSAGE );
 	}
@@ -110,6 +135,73 @@ final class SiteInfo {
 	 */
 	public static function fssai_line( string $number ): string {
 		return '' === $number ? '' : 'FSSAI Lic. No. ' . $number;
+	}
+
+	/**
+	 * The WhatsApp setting: a phone number, or a WhatsApp chat link
+	 * (https://wa.me/… or https://api.whatsapp.com/…). Anything else is ''.
+	 *
+	 * @param string $value As typed.
+	 */
+	private static function whatsapp( string $value ): string {
+		if ( self::is_whatsapp_link( $value ) ) {
+			return $value;
+		}
+		return self::phone_digits( $value ) ? $value : '';
+	}
+
+	/**
+	 * True for a https WhatsApp chat link.
+	 *
+	 * @param string $value As typed.
+	 */
+	public static function is_whatsapp_link( string $value ): bool {
+		return 1 === preg_match( '#^https://(wa\.me|api\.whatsapp\.com)/[A-Za-z0-9_\-/?=&%.]+$#', $value );
+	}
+
+	/**
+	 * The words a WhatsApp link shows: the number, or "Chat with PAZHAMEI" for a chat link.
+	 *
+	 * @param string $value Clean WhatsApp setting.
+	 */
+	public static function whatsapp_label( string $value ): string {
+		return self::is_whatsapp_link( $value ) ? 'Chat with PAZHAMEI' : $value;
+	}
+
+	/**
+	 * The cut-off time from the cutoff_time setting ("20:00") as the pages write it: "8:00 PM".
+	 *
+	 * @param string $time HH:MM (24-hour).
+	 */
+	public static function cutoff_label( string $time ): string {
+		if ( ! preg_match( '/^([01]?\d|2[0-3]):([0-5]\d)$/', trim( $time ), $m ) ) {
+			return '8:00 PM';
+		}
+		$hour = (int) $m[1];
+		return ( 0 === $hour % 12 ? 12 : $hour % 12 ) . ':' . $m[2] . ( $hour < 12 ? ' AM' : ' PM' );
+	}
+
+	/**
+	 * True when the grievance officer's name, designation and email are all set.
+	 *
+	 * @param array<string, string> $clean Values from from().
+	 */
+	public static function has_grievance_officer( array $clean ): bool {
+		foreach ( self::GRIEVANCE_KEYS as $key ) {
+			if ( '' === ( $clean[ $key ] ?? '' ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Short plain text (names, hours): no tags, at most 100 characters, else ''.
+	 *
+	 * @param string $value As typed.
+	 */
+	private static function short_text( string $value ): string {
+		return ( mb_strlen( $value ) <= 100 && false === strpbrk( $value, '<>' ) ) ? $value : '';
 	}
 
 	/**

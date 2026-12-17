@@ -4,7 +4,7 @@
  *
  * Owner decision (10 Dec 2026): every "Enquire" button opens an enquiry popup
  * on the same page with the plan pre-selected. The buttons stay ordinary links
- * to the About Us contact form (/about-us/?plan=<plan>#contact), so they still
+ * to the Contact page form (/contact/?plan=<plan>#contact, 17 Dec 2026), so they still
  * work without JavaScript; the popup script recognises them by these rules.
  * A shareable link is any page with ?enquire=<plan>, e.g. /?enquire=6-day.
  *
@@ -29,8 +29,8 @@ final class EnquiryLink {
 	/** Query argument of a shareable "open the enquiry popup" link. */
 	public const ARG = 'enquire';
 
-	/** Path of the page with the full contact form (the no-JavaScript fallback). */
-	public const ABOUT_PATH = '/about-us/';
+	/** Path of the page with the full enquiry form (the no-JavaScript fallback). */
+	public const CONTACT_PATH = '/contact/';
 
 	/**
 	 * A plan from ?enquire= or ?plan=, if it is one the form offers; '' otherwise.
@@ -43,7 +43,7 @@ final class EnquiryLink {
 	}
 
 	/**
-	 * Does this link open the popup? Links to the About Us contact section
+	 * Does this link open the popup? Links to the Contact form (#contact, or its old place on About Us)
 	 * (with or without ?plan=) and to the old /enquire address do.
 	 *
 	 * @param string $href Link address (absolute or relative).
@@ -66,7 +66,8 @@ final class EnquiryLink {
 		$query = array();
 		parse_str( (string) ( $parts['query'] ?? '' ), $query );
 
-		$to_contact = '/about-us/' === $path && 'contact' === ( $parts['fragment'] ?? '' );
+		// The form's anchor on /contact/, or its old place on /about-us/. A plain /contact/ link (the menu) opens the page.
+		$to_contact = in_array( $path, array( '/contact/', '/about-us/' ), true ) && 'contact' === ( $parts['fragment'] ?? '' );
 		$to_old     = '/enquire/' === $path;
 		if ( ! $to_contact && ! $to_old ) {
 			return $none;
@@ -78,12 +79,12 @@ final class EnquiryLink {
 	}
 
 	/**
-	 * The no-JavaScript address for a plan: the About Us contact form with the plan pre-selected.
+	 * The no-JavaScript address for a plan: the Contact page form with the plan pre-selected.
 	 *
 	 * @param string $plan Plan slug ('' = none).
 	 */
 	public static function fallback( string $plan ): string {
 		$plan = self::plan( $plan );
-		return self::ABOUT_PATH . ( '' !== $plan ? '?plan=' . rawurlencode( $plan ) : '' ) . '#contact';
+		return self::CONTACT_PATH . ( '' !== $plan ? '?plan=' . rawurlencode( $plan ) : '' ) . '#contact';
 	}
 }

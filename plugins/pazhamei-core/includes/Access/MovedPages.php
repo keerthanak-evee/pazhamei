@@ -3,11 +3,13 @@
  * MovedPages: storefront pages that moved, and the permanent (301) redirects for them.
  *
  * - /about-contact/  -> /about-us/            (the page was renamed "About Us")
- * - /enquire/        -> /about-us/#contact    (the enquiry form lives on About Us now)
+ * - /enquire/        -> /contact/#contact     (the enquiry form lives on Contact, 17 Dec 2026)
+ * - /about-us/?plan=… -> /contact/?plan=…#contact (old Enquire buttons; a bare
+ *   /about-us/#contact is sent on by a small script, as the server never sees "#")
  * - /register/       -> /sign-in/?view=register (Sign up is the Register tab of /sign-in, 10 Dec 2026)
  *
  * Any query string is kept, so /enquire/?plan=6-day lands on
- * /about-us/?plan=6-day#contact with the plan pre-selected.
+ * /contact/?plan=6-day#contact with the plan pre-selected.
  *
  * rewrite_links() updates old links inside saved content (menus, the footer,
  * edited pages); the page installer uses it. Both functions are plain string
@@ -30,7 +32,7 @@ final class MovedPages {
 	/** Old page path => array( new path, fragment ('' for none) ). */
 	public const MOVED = array(
 		'about-contact'      => array( '/about-us/', '' ),
-		'enquire'            => array( '/about-us/', 'contact' ),
+		'enquire'            => array( '/contact/', 'contact' ),
 		'register'           => array( '/sign-in/?view=register', '' ), // A new path may carry its own query.
 		'kitchen/production' => array( '/kitchen/', '' ), // Not needed (owner decision, Phase 7).
 		'kitchen/dispatch'   => array( '/kitchen/', '' ),
@@ -41,6 +43,19 @@ final class MovedPages {
 	 */
 	public static function register(): void {
 		add_action( 'template_redirect', array( self::class, 'redirect' ), 1 );
+		add_action( 'wp_head', array( self::class, 'old_contact_anchor' ), 1 );
+	}
+
+	/**
+	 * On About Us: an old link to /about-us/#contact (the form's old place) goes to
+	 * /contact/. The part after "#" never reaches the server, so a tiny script does it.
+	 */
+	public static function old_contact_anchor(): void {
+		if ( ! is_page( 'about-us' ) ) {
+			return;
+		}
+		$to = wp_make_link_relative( home_url( '/contact/' ) );
+		wp_print_inline_script_tag( 'if(location.hash==="#contact"){location.replace(' . wp_json_encode( $to ) . '+location.search+"#contact");}' );
 	}
 
 	/**
@@ -77,6 +92,13 @@ final class MovedPages {
 		}
 
 		$slug = trim( $path, '/' );
+
+		// An old Enquire button: /about-us/?plan=6-day(#contact) → the Contact form.
+		if ( 'about-us' === $slug ) {
+			parse_str( $query, $args );
+			return isset( $args['plan'] ) ? '/contact/?' . $query . '#contact' : '';
+		}
+
 		if ( ! isset( self::MOVED[ $slug ] ) ) {
 			return '';
 		}
@@ -99,6 +121,13 @@ final class MovedPages {
 		$slugs = implode( '|', array_map( 'preg_quote', array_keys( self::MOVED ) ) );
 		// href=" or a block's "url":" ; optional site address ; /slug ; optional / ; optional ?query ; then " or #.
 		$pattern = '#(href="|"url":")(' . preg_quote( $home, '#' ) . ')?/(' . $slugs . ')/?(\?[^"\#]*)?(?=["\#])#';
+
+		// The enquiry form moved from /about-us/#contact to /contact/#contact (17 Dec 2026).
+		$content = (string) preg_replace(
+			'#(href="|"url":")(' . preg_quote( $home, '#' ) . ')?/about-us/?(\?[^"\#]*)?\#contact"#',
+			'$1$2/contact/$3#contact"',
+			$content
+		);
 
 		return (string) preg_replace_callback(
 			$pattern,

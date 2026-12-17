@@ -88,7 +88,7 @@ final class EmailTemplateTest extends TestCase {
 		$html = Template::render( 'Your lunches are booked', 'Anjali', Messages::body( 'pack_activated', self::data() ) );
 		$this->assertStringContainsString( 'Call us on +91 98409 72110', $html );
 		$this->assertStringContainsString( 'mailto:kitchen@pazhamei.com', $html );
-		$this->assertStringContainsString( 'Delivery window: 12:15–1:15 pm', $html );
+		$this->assertStringContainsString( 'Lunch delivery: 12:15–1:15 pm', $html );
 		Messages::set_contact( '', '', '' ); // Back to the defaults for the other tests.
 		$this->assertStringContainsString( Template::OXBLOOD, $html );
 		$this->assertStringContainsString( Template::CREAM, $html );

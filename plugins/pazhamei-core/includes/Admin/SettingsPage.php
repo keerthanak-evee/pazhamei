@@ -94,10 +94,12 @@ final class SettingsPage {
 		$site['support_email']  = sanitize_email( $site['support_email'] );
 		$site['instagram_url']  = esc_url_raw( $site['instagram_url'], array( 'https', 'http' ) );
 		$site['facebook_url']   = esc_url_raw( $site['facebook_url'], array( 'https', 'http' ) );
+		$site['maps_url']       = esc_url_raw( $site['maps_url'], array( 'https', 'http' ) );
+		$site['grievance_email'] = sanitize_email( $site['grievance_email'] );
 		$clean                  = SiteInfo::from( $site );
-		foreach ( array( 'phone', 'whatsapp', 'fssai', 'instagram_url', 'facebook_url' ) as $key ) {
+		foreach ( array( 'phone', 'whatsapp', 'support_hours', 'fssai', 'instagram_url', 'facebook_url', 'maps_url', 'grievance_name', 'grievance_designation', 'grievance_email' ) as $key ) {
 			if ( '' !== $site[ $key ] && '' === $clean[ $key ] ) {
-				AdminUi::back( self::SLUG, array(), '', 'Contact details: "' . $site[ $key ] . '" doesn’t look right. Phone numbers need 10 digits (or +91 and 10 digits); links must start with https://.' );
+				AdminUi::back( self::SLUG, array(), '', 'Contact details: "' . $site[ $key ] . '" doesn’t look right. Phone numbers need 10 digits (or +91 and 10 digits); WhatsApp takes a number or a https://wa.me/… link; other links must start with https://; emails must be valid; text at most 100 characters.' );
 			}
 		}
 		$share_image = absint( AdminUi::post( 'share_image_id' ) );
@@ -197,13 +199,21 @@ final class SettingsPage {
 				?>
 				<table class="form-table"><tbody>
 					<?php
-					$pz_text( 'delivery_window', 'Delivery window', 'e.g. 12:00–1:00 pm. Empty = ' . SiteInfo::DEFAULT_WINDOW . '. Used everywhere the delivery time appears.' );
-					$pz_text( 'support_email', 'Support email', 'Footer, emails, and the From / Reply-To of site emails. Empty = ' . SiteInfo::DEFAULT_EMAIL . '.', 'email' );
-					$pz_text( 'phone', 'Phone', 'e.g. +91 98409 72110. Footer and the call icon on phones.' );
-					$pz_text( 'whatsapp', 'WhatsApp number', 'e.g. +91 98409 72110. Footer and the floating WhatsApp button on storefront pages.' );
+					$pz_text( 'delivery_window', 'Delivery window', 'e.g. by 11:30 AM. Pages read "Monday to Saturday, by 11:30 AM". Empty = ' . SiteInfo::DEFAULT_WINDOW . '.' );
+					$pz_text( 'support_email', 'Support email', 'Footer, emails, policies, and the From / Reply-To of site emails. Empty = ' . SiteInfo::DEFAULT_EMAIL . '.', 'email' );
+					$pz_text( 'phone', 'Phone', 'e.g. 98842 10108. Footer, About Us, FAQ, policies and the call icon on phones.' );
+					$pz_text( 'whatsapp', 'WhatsApp', 'A number (e.g. 98842 10108) or a chat link (https://wa.me/…). Footer, About Us and the floating WhatsApp button.' );
+					$pz_text( 'support_hours', 'Support hours', 'e.g. 8:00 AM to 6:00 PM. About Us and the FAQ.' );
 					$pz_text( 'fssai', 'FSSAI licence number', 'Shown as "FSSAI Lic. No. …" in the footer.' );
 					$pz_text( 'instagram_url', 'Instagram URL', 'https://www.instagram.com/…', 'url' );
 					$pz_text( 'facebook_url', 'Facebook URL', 'https://www.facebook.com/…', 'url' );
+					$pz_text( 'maps_url', 'Google Maps link', 'Link to the registered office on Google Maps (never the kitchen). About Us and the Delivery Policy.', 'url' );
+					?>
+					<tr><th colspan="2"><h3 style="margin:0">Grievance officer</h3><p class="description" style="font-weight:normal">Shown on the Terms and the Privacy Policy only when all three boxes are filled.</p></th></tr>
+					<?php
+					$pz_text( 'grievance_name', 'Name', 'The person who handles complaints.' );
+					$pz_text( 'grievance_designation', 'Designation', 'e.g. Director.' );
+					$pz_text( 'grievance_email', 'Email', 'Where complaints go.', 'email' );
 					$pz_text( 'share_description', 'Share description', 'The text under the link when someone shares the site. Empty = "' . SiteInfo::DEFAULT_DESCRIPTION . '"' );
 					$pz_image = (int) Settings::get( 'share_image_id' );
 					?>

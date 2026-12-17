@@ -48,7 +48,7 @@ document.querySelectorAll( '.pz-pincode-check' ).forEach( ( box ) => {
 		}
 		const line = say( 'is-no', 'Not yet in your area — ' );
 		const link = document.createElement( 'a' );
-		link.href = '/about-us/#contact';
+		link.href = '/contact/#contact';
 		link.textContent = 'leave your details';
 		link.addEventListener( 'click', ( clickEvent ) => {
 			if ( ! document.getElementById( 'pz-enquiry-popup' ) ) {

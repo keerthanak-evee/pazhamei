@@ -783,3 +783,114 @@ body.pz-auth-view--account .pz-auth__layout {
 		transform: translateY(-2px);
 	}
 }
+
+/* ---------- Content pages (owner text, 17 Dec 2026) ---------- */
+
+/* Small uppercase label above a title ("About us", "A few things you may like to know"). */
+.pz-eyebrow {
+	margin-bottom: 10px;
+	color: var(--wp--preset--color--leaf);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+/* About Us: the story sheet, the Tamil words and the closing line. */
+.pz-about-story .pz-section-title:not(:first-child) {
+	margin-top: clamp(28px, 4vw, 52px);
+}
+
+.pz-about-story p,
+.pz-about-note p {
+	line-height: 1.7;
+}
+
+.pz-tamil-name {
+	margin-block: 4px 18px;
+	color: var(--wp--preset--color--oxblood);
+	font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.pz-about-tagline {
+	margin-top: 22px;
+	color: var(--wp--preset--color--oxblood);
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+}
+
+/* Contact: label on the left, details on the right, a thin line between rows.
+   Rows whose setting is empty are left out by the plugin (pz-if-<setting>). */
+.pz-contact-rows {
+	margin-top: 10px;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.45;
+}
+
+.pz-contact-rows > .pz-contact-row {
+	display: grid;
+	grid-template-columns: 33% 1fr;
+	gap: 12px;
+	margin: 0;
+	padding: 12px 0;
+	border-bottom: 1px solid #d9cbb6;
+	overflow-wrap: anywhere;
+}
+
+.pz-contact-row strong {
+	color: #5f3020;
+}
+
+.pz-contact-row a,
+.pz-contact-grievance a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.pz-contact-grievance {
+	margin-top: 24px;
+}
+
+/* FAQ: group headings inside the sheet, and the contact block under it. */
+.is-style-pz-faq-sheet .pz-faq-group {
+	margin: 0;
+	padding: 8px 0 6px;
+	color: var(--wp--preset--color--leaf);
+	font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+	font-weight: 700;
+	border-bottom: 2px solid #cfbd98;
+}
+
+.is-style-pz-faq-sheet .wp-block-details + .pz-faq-group {
+	margin-top: clamp(26px, 3vw, 40px);
+}
+
+.is-style-pz-faq-sheet .pz-faq-group + .wp-block-details {
+	border-top: 0;
+}
+
+.pz-faq-contact {
+	margin-top: clamp(24px, 3vw, 40px);
+	padding-top: 18px;
+	border-top: 1px solid #cfbd98;
+	line-height: 1.7;
+}
+
+/* Policies: the effective date, and the closing note in a cream box. */
+.pz-effective-date {
+	color: #7a6a55;
+}
+
+.pz-policy-note {
+	padding: 14px 18px;
+	border: 1px solid #e6d5bb;
+}
+
+@media (max-width: 600px) {
+	.pz-contact-rows > .pz-contact-row {
+		grid-template-columns: 1fr;
+		gap: 2px;
+	}
+}

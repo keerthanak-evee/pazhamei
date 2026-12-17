@@ -6,7 +6,7 @@
  * summary, the "what's included" list (edited in Plans & Prices) and the actions.
  *
  * Two modes (the wrapper's data-mode):
- * - "enquire" (visitors): an Enquire button to /about-us/?plan=<plan>#contact. No prices.
+ * - "enquire" (visitors): an Enquire button to /contact/?plan=<plan>#contact. No prices.
  * - "buy" (signed-in customers): a Veg / Non-Veg / Mixed choice, the price of
  *   the chosen type (from Plans & Prices, i.e. the WooCommerce variations) and
  *   a Buy button that goes straight to the checkout (Woo\BuyLink), next to
@@ -145,7 +145,7 @@ if ( $pz_customer ) {
 					</div>
 				<?php endif; ?>
 				<div class="wp-block-button<?php echo $pz_customer ? ' is-style-outline' : ''; ?>">
-					<a class="wp-block-button__link wp-element-button pz-plan-card__enquire" href="<?php echo esc_url( add_query_arg( 'plan', $pz_slug, home_url( '/about-us/' ) ) . '#contact' ); ?>">
+					<a class="wp-block-button__link wp-element-button pz-plan-card__enquire" href="<?php echo esc_url( add_query_arg( 'plan', $pz_slug, home_url( '/contact/' ) ) . '#contact' ); ?>">
 						<?php echo esc_html__( 'Enquire', 'pazhamei-core' ); ?>
 						<span class="screen-reader-text"><?php echo esc_html( sprintf( /* translators: %s: plan name. */ __( 'about %s', 'pazhamei-core' ), $pz_plan['name'] ) ); ?></span>
 					</a>

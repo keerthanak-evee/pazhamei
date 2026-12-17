@@ -25,7 +25,7 @@ $pz_tiers = array(
 <div class="wp-block-group alignfull pz-home" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)"><!-- wp:group {"align":"wide","className":"pz-home__feature","layout":{"type":"default"}} -->
 <div class="wp-block-group alignwide pz-home__feature"><!-- wp:group {"className":"pz-home__intro","layout":{"type":"default"}} -->
 <div class="wp-block-group pz-home__intro"><!-- wp:paragraph {"className":"pz-home__eyebrow"} -->
-<p class="pz-home__eyebrow">Guindy Kitchen · Chennai Delivery</p>
+<p class="pz-home__eyebrow">Porur Kitchen · Chennai Delivery</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":1,"className":"pz-home__title"} -->
@@ -33,7 +33,7 @@ $pz_tiers = array(
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"className":"pz-home__lead"} -->
-<p class="pz-home__lead">Heirloom rice, freshly ground spices and a measured portion of protein. Cooked each morning in Guindy for your lunch break.</p>
+<p class="pz-home__lead">Heirloom rice, freshly ground spices and a measured portion of protein. Cooked each morning in Porur for your lunch break.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:pz/customer-welcome /-->

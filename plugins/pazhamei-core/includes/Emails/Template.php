@@ -83,7 +83,7 @@ final class Template {
 		}
 
 		$html .= '</td></tr>';
-		$html .= '<tr><td style="padding:14px 22px;border-top:1px solid #e6dac1;font-size:13px;line-height:1.5;color:#6a5439;">Pazhamei kitchen, Guindy, Chennai<br>' . self::contact_html() . '</td></tr>';
+		$html .= '<tr><td style="padding:14px 22px;border-top:1px solid #e6dac1;font-size:13px;line-height:1.5;color:#6a5439;">Pazhamei kitchen, Porur, Chennai<br>' . self::contact_html() . '</td></tr>';
 		$html .= '</table></td></tr></table></body></html>';
 
 		return $html;

@@ -1,0 +1,168 @@
+# Pazhamei change log
+
+Newest first. Each entry says what changed in plain words (what a visitor, customer,
+kitchen or admin would notice), where it is live, and the commits.
+
+**Where it is live:** `local` (LocalWP only), `staging` (https://staging-6adc-cultshion.wpcomstaging.com),
+`production` (https://pazhamei.com). When something reaches staging or production later,
+update that entry's line here.
+
+Rule (CLAUDE.md): update this file in every session, before committing.
+
+---
+
+## 17 Dec 2026: Owner text on About Us, FAQ and policies; new Contact page; UI fixes
+
+**Live:** local. (Staging and production after the owner's OK.)
+
+What changed:
+- **About Us** ("Our story" in the menu) holds only the owner's story: the opening, the meaning of the
+  name (with the Tamil words), our story, tradition, the two ways to enjoy PAZHAMEI and a note from us.
+- **New Contact page** (`/contact/`): phone, WhatsApp, email, support hours, lunch delivery time,
+  the cut-off, the kitchen area (Porur), the registered office, Instagram and Facebook, and the full
+  enquiry form. A grievance officer section appears only once all three of its settings are filled.
+  Old links to the form on About Us now go to `/contact/`, with the plan still pre-selected.
+- **Header menu:** Home, The menu, Lunch plans, Our story, Contact (as in the prototype).
+- **FAQ:** the owner's questions in three groups (meal subscriptions, packaged food, orders and support),
+  with the app's real skip, pause, address and allergen answers.
+- **Terms, Privacy, Refund & Cancellation, Delivery:** the owner's text, effective 17 December 2026,
+  with PAZHAMEI PRIVATE LIMITED and its registered office. No more DRAFT notes or [EDIT] text.
+- **The kitchen is in Porur:** every "Guindy" on the site and in emails now says Porur.
+- **New settings** (Pazhamei → Settings): support hours, Google Maps link, grievance officer
+  (name, designation, email). WhatsApp now takes a chat link as well as a number.
+  The delivery window reads "by 11:30 AM".
+- The cut-off time in the page text follows the cut-off setting.
+- Footer copyright: "© 2026 PAZHAMEI PRIVATE LIMITED".
+- Admin: `wp pz owner-text <page>` puts the owner's text on a page and marks it, so
+  `wp pz install-pages` never overwrites it again.
+
+Commits: see the commits of 17 Dec 2026 (content pages, UI fixes).
+
+## 10 Dec 2026 (evening): Sign-in screen with Login | Register | Reset tabs
+
+**Live:** staging (production waits for the owner's go).
+
+- One sign-in page with three tabs, as in the prototype: a maroon welcome panel and a white card.
+  Register needs a ticked "I accept the terms and privacy policy". Reset gives the same reply
+  whether or not the email has an account. `/register` now opens the Register tab.
+- The header shows one "Sign in" button to visitors.
+- Fix: pages created by the installer keep escaped dashes, so they aren't later seen as "edited".
+
+Commits: `524cf6d`, `03ef3ec`, `7bbf80f`.
+
+## 10 Dec 2026: Feedback fixes
+
+**Live:** staging (production waits for the owner's go).
+
+- **Sign up with email confirmation:** new accounts must open a link in their email before they can
+  sign in or buy; "Resend link" on the sign-in page.
+- **Enquire popup:** every Enquire button opens a short enquiry form on the same page, plan pre-selected.
+- **No prices for anonymous visitors anywhere,** including WooCommerce's Store API.
+- **Pincode checker** on the Home hero (hidden while "Served pincodes" is empty).
+- **Settings for contact details:** delivery window, support email, phone, WhatsApp, FSSAI, Instagram,
+  Facebook, share image and text. Pages and the footer read them; empty ones are hidden.
+  Floating WhatsApp button and a call icon on phones.
+- Comments closed; veg and non-veg marks; better alt text; link previews for sharing;
+  "What's cooking" shows the real menu; placeholder testimonials stay hidden.
+- Fix: no stray "·" when a contact link is hidden; the popup has no Area field.
+
+Commits: `f675afb`, `af397db`, `ae82c96`, `a587993`, `f5c143b`, `8737796`.
+
+## 10 Dec 2026: Kitchen portal and menus deployed
+
+**Live:** local, staging, production.
+
+- `wp pz install-pages --skip=…` leaves named pages exactly as they are (used to keep the unreviewed
+  policy pages unchanged on the servers).
+- Phases 7 and 8a deployed to staging and production; jobs checked (no drift).
+
+Commits: `fc60178`, `95d2ce8`.
+
+## 8 Dec 2026: Phases 7 and 8a, kitchen portal, menus and support replies
+
+**Live:** local, staging, production (deployed 10 Dec).
+
+- **Kitchen** (`/kitchen`): today's and tomorrow's Veg / Non-Veg / Mixed counts, and a printable list of
+  orders with allergies (cards on phones).
+- **Menus (admin, wp-admin):** meals with details, weekly template with rotation, drafts every Saturday,
+  edit and publish a day or week, replace a meal.
+- **Customers** see the real published menu on Meals and on Plans.
+- **Support:** the owner replies to tickets in wp-admin; the customer gets an email.
+
+Commits: `620f11e`, `c303174`, `64403db`, `381312d`, `abea6d6`, `0664b85`, `4235554`.
+
+## 8 Dec 2026: Daily jobs on time; deploy workflow; policy fixes
+
+**Live:** cron fix on staging and production; workflow on GitHub; policy text local only (until 17 Dec).
+
+- The 20:00 lock and the other daily jobs no longer drift later each day.
+- GitHub workflow that tests and packages the theme and plugin for WordPress.com deploys.
+- Terms: no limit on pauses; Privacy: WordPress.com named as the host.
+
+Commits: `aa1c1c5`, `50060a9`, `c637042`, `b5b23e3`, `584b258`.
+
+## 7 Dec 2026: Store open deployed; production made Private
+
+**Live:** production, staging.
+
+- The "Store open" switch (cart and checkout closed until go-live) reached production.
+- Findings on cron, caching, client IP, email DNS and Razorpay KYC readiness.
+
+Commits: `0de7c31`, `c1809b0`.
+
+## 29 Nov 2026: Phase 2, production and staging on WordPress.com
+
+**Live:** production, staging.
+
+- Production (pazhamei.com on WordPress.com Commerce) built from our code: pages, menus, photos, plan
+  products, INR. Staging refreshed from production and set up for testing.
+- **Store open** setting: purchases stay closed until go-live; administrators can still test.
+- Jetpack's automatic share and Like blocks are kept off our pages.
+
+Commits: `7b2c876`, `001830a`, `f20586c`, `09bd2b9`, `4c144e0`, `d173418`, `cb1bbe9`.
+
+## 29 Nov 2026: Phases 5 and 6, the owner's tools and emails
+
+**Live:** local, staging, production.
+
+- **wp-admin for the owner:** subscriptions (skip, pause, resume, credit a meal, change meal type,
+  cancel, allow another trial), create a pack for an offline payment, holidays with an impact preview,
+  settings with "Run lock now", CSV exports.
+- **Emails:** pack confirmed, change confirmed, tomorrow's lunch, renewal, pack completed, holiday,
+  paused a while, kitchen summary, enquiry thank-you. Never sent twice; off production, all mail goes
+  to the admin.
+- **Customer portal** matched to the prototype: left account menu, history table, meals page, home.
+
+Commits: `28c92b9`, `dfa058b`, `96fbb46`, `a71268c`, `215c388`, `286b891`, `b6c77ba`, `61ebb8f`, `8de7c5c`.
+
+## 27–28 Nov 2026: Phase 4, customer portal
+
+**Live:** local, staging, production.
+
+- Sign in / register, plan cards with prices and Buy for signed-in customers, checkout with a start-date
+  picker, pincode check and allergen/terms boxes.
+- `/account`: dashboard with calendar, skip, pause and resume; profile; support tickets; history; meals.
+- Admin: Plans & Prices screen.
+
+Commits: `4b59910` to `6cda514`.
+
+## 27 Nov 2026: Phase 3, subscription engine; design update
+
+**Live:** local, staging, production.
+
+- The rules engine: service days, the 20:00 cut-off, start dates, trials, reflow of end dates, skip,
+  pause, resume, holidays, renewals, cancellations, the nightly lock and close-day jobs.
+- Plan products and the start-date field at checkout.
+- Design update: Plans, About Us (with the contact form) and FAQ pages from the prototype.
+
+Commits: `067641d` to `1418c76`, `45458ec`.
+
+## 26–27 Nov 2026: Phases 0 and 1, foundation and storefront
+
+**Live:** local, staging, production.
+
+- Theme, plugin, roles, portals and the portal guard; `wp pz install-pages`; test users.
+- Storefront: Home matched to the prototype, Plans, About & Contact, FAQ, four policy drafts,
+  enquiry form and the admin Enquiries list. No prices for visitors.
+
+Commits: `3943be9` to `5d24478`.

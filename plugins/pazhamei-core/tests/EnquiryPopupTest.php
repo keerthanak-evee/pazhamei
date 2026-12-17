@@ -43,9 +43,9 @@ final class EnquiryPopupTest extends TestCase {
 	}
 
 	public function test_no_javascript_fallback_goes_to_the_about_us_form(): void {
-		$this->assertSame( '/about-us/?plan=26-day#contact', EnquiryLink::fallback( '26-day' ) );
-		$this->assertSame( '/about-us/#contact', EnquiryLink::fallback( '' ) );
-		$this->assertSame( '/about-us/#contact', EnquiryLink::fallback( 'bogus' ) );
+		$this->assertSame( '/contact/?plan=26-day#contact', EnquiryLink::fallback( '26-day' ) );
+		$this->assertSame( '/contact/#contact', EnquiryLink::fallback( '' ) );
+		$this->assertSame( '/contact/#contact', EnquiryLink::fallback( 'bogus' ) );
 	}
 
 	public function test_pincode_checker(): void {

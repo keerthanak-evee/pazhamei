@@ -24,7 +24,7 @@ final class SiteInfoTest extends TestCase {
 
 	public function test_empty_settings_fall_back_to_the_defaults(): void {
 		$info = SiteInfo::from( array() );
-		$this->assertSame( '12:00–1:00 pm', $info['delivery_window'] );
+		$this->assertSame( 'by 11:30 AM', $info['delivery_window'] );
 		$this->assertSame( 'support@pazhamei.com', $info['support_email'] );
 		$this->assertSame( SiteInfo::DEFAULT_DESCRIPTION, $info['share_description'] );
 		foreach ( array( 'phone', 'whatsapp', 'fssai', 'instagram_url', 'facebook_url' ) as $key ) {
@@ -43,7 +43,7 @@ final class SiteInfoTest extends TestCase {
 				'fssai'           => '<b>x</b>',
 			)
 		);
-		$this->assertSame( '12:00–1:00 pm', $info['delivery_window'] );
+		$this->assertSame( 'by 11:30 AM', $info['delivery_window'] );
 		$this->assertSame( 'support@pazhamei.com', $info['support_email'] );
 		$this->assertSame( '', $info['phone'] );
 		$this->assertSame( '', $info['instagram_url'] );

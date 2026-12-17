@@ -8,7 +8,7 @@
  * - The popup is a native <dialog> printed once after the footer, holding the
  *   short form (pz/enquiry-form, variant "popup"): same REST handler,
  *   honeypot, rate limit and enquiries table as the About Us form.
- * - assets/js/enquiry-popup.js opens it for links to /about-us/…#contact
+ * - assets/js/enquiry-popup.js opens it for links to /contact/…#contact
  *   (Domain\EnquiryLink), for ?enquire=<plan> on any page, and for the
  *   pincode checker ("leave your details"). Without JavaScript those links
  *   simply go to the About Us form, as before.
@@ -50,7 +50,7 @@ final class EnquiryPopup {
 		if ( is_admin() || wp_is_serving_rest_request() || Portals::STOREFRONT !== PagePortal::current() ) {
 			return false;
 		}
-		if ( is_page( 'about-us' ) || is_page( 'sign-in' ) || is_page( 'register' ) ) {
+		if ( is_page( 'contact' ) || is_page( 'sign-in' ) || is_page( 'register' ) ) {
 			return false;
 		}
 		if ( function_exists( 'is_checkout' ) && ( is_checkout() || is_cart() ) ) {

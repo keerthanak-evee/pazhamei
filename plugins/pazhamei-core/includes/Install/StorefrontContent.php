@@ -49,16 +49,20 @@ final class StorefrontContent {
 		'pazhamei/page-plans-health',
 	);
 
-	/** About Us sections: the About part first, then Contact with the enquiry form (#contact). */
+	/** About Us ("Our story"): the owner's text only (17 Dec 2026). Contact details and the enquiry form are on /contact/. */
 	public const ABOUT_PATTERNS = array(
 		'pazhamei/page-about-hero',
+		'pazhamei/page-about-story',
 		'pazhamei/page-about-philosophy',
-		'pazhamei/page-about-route',
-		'pazhamei/page-about-cta',
-		'pazhamei/page-about-contact',
+		'pazhamei/page-about-note',
 	);
 
-	/** FAQ: one pattern with the questions and the 8 pm rule. */
+	/** Contact: details from Settings and the enquiry form (#contact). */
+	public const CONTACT_PATTERNS = array(
+		'pazhamei/page-contact',
+	);
+
+	/** FAQ: one pattern with the questions and the cut-off rule. */
 	public const FAQ_PATTERNS = array(
 		'pazhamei/page-faq',
 	);
@@ -96,6 +100,8 @@ final class StorefrontContent {
 				return self::from_patterns( self::PLANS_PATTERNS );
 			case 'about-us':
 				return self::from_patterns( self::ABOUT_PATTERNS );
+			case 'contact':
+				return self::from_patterns( self::CONTACT_PATTERNS );
 			case 'faq':
 				return self::from_patterns( self::FAQ_PATTERNS );
 			case 'sign-in':
@@ -114,7 +120,7 @@ final class StorefrontContent {
 	 * @param string $path Page path.
 	 */
 	public static function uses_patterns( string $path ): bool {
-		return in_array( $path, array( 'home', 'plans', 'about-us', 'faq', 'sign-in' ), true ) || isset( self::ACCOUNT_PATTERNS[ $path ] );
+		return in_array( $path, array( 'home', 'plans', 'about-us', 'contact', 'faq', 'sign-in' ), true ) || isset( self::ACCOUNT_PATTERNS[ $path ] );
 	}
 
 	/**

@@ -34,8 +34,12 @@ if ( 'contact' === $pz_part ) {
 		$pz_rows[] = array( 'phone', $pz_phone, SiteInfo::tel_href( $pz_phone ), sprintf( __( 'Call the kitchen on %s', 'pazhamei-core' ), $pz_phone ), false );
 	}
 	if ( '' !== $pz_wa ) {
-		/* translators: %s: WhatsApp number. */
-		$pz_rows[] = array( 'whatsapp', $pz_wa, SiteInfo::whatsapp_href( $pz_wa ), sprintf( __( 'WhatsApp the kitchen on %s (opens in a new tab)', 'pazhamei-core' ), $pz_wa ), true );
+		// A chat link shows "Chat with PAZHAMEI"; a number shows the number.
+		$pz_wa_label = SiteInfo::is_whatsapp_link( $pz_wa )
+			? __( 'Chat with PAZHAMEI on WhatsApp (opens in a new tab)', 'pazhamei-core' )
+			/* translators: %s: WhatsApp number. */
+			: sprintf( __( 'WhatsApp the kitchen on %s (opens in a new tab)', 'pazhamei-core' ), $pz_wa );
+		$pz_rows[]   = array( 'whatsapp', SiteInfo::whatsapp_label( $pz_wa ), SiteInfo::whatsapp_href( $pz_wa ), $pz_wa_label, true );
 	}
 	$pz_rows[] = array( 'mail', $pz_email, 'mailto:' . $pz_email, '', false );
 } elseif ( 'social' === $pz_part ) {

@@ -4,9 +4,10 @@
  *
  * - /about-contact/ is renamed to /about-us/ ("About Us"); the page keeps its ID.
  * - /enquire/ is retired: moved to the Trash if nobody edited it. The enquiry
- *   form now lives on /about-us/#contact; pz/enquiry-form and its REST route stay.
- * - The Storefront menu gets one "About Us" link in place of the About/Contact
- *   link (whatever its label), and loses its Enquire link. Other items stay.
+ *   form now lives on /contact/#contact (17 Dec 2026; before that on
+ *   /about-us/#contact); pz/enquiry-form and its REST route stay.
+ * - The Storefront menu becomes the prototype's Home, The menu, Lunch plans,
+ *   Our story, Contact, once (17 Dec 2026).
  * - Old links in saved content (the Site Editor copies of the header and footer,
  *   menus, and pages someone edited) are pointed at the new addresses.
  *
@@ -156,60 +157,31 @@ final class MovedPagesMigration {
 	}
 
 	/**
-	 * Storefront menu: one "About Us" link where the About/Contact link was, and no Enquire link.
+	 * Storefront menu (owner, 17 Dec 2026): the prototype's five links, Home, The menu,
+	 * Lunch plans, Our story and Contact (PageList::menus()). Done once: a menu that
+	 * already links to /contact/ is left alone, so later edits in the Site Editor stay.
 	 *
 	 * @return array<int, array{type: string, text: string}>
 	 */
 	private static function update_storefront_menu(): array {
 		$menu_id = PortalMenus::find( Portals::STOREFRONT );
-		$about   = get_page_by_path( 'about-us', OBJECT, 'page' );
-		if ( $menu_id <= 0 || ! $about ) {
+		if ( $menu_id <= 0 || ! get_page_by_path( 'contact', OBJECT, 'page' ) ) {
 			return array();
 		}
 
-		$menu    = get_post( $menu_id );
-		$blocks  = parse_blocks( (string) $menu->post_content );
-		$kept    = array();
-		$has_one = false;
-
-		foreach ( $blocks as $block ) {
-			if ( 'core/navigation-link' === $block['blockName'] ) {
-				$path = trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' );
-				$id   = (int) ( $block['attrs']['id'] ?? 0 );
-
-				if ( 'enquire' === $path ) {
-					continue; // The enquiry form is on About Us now.
-				}
-				if ( in_array( $path, array( 'about-contact', 'about-us' ), true ) || $id === (int) $about->ID ) {
-					if ( $has_one ) {
-						continue; // Only one About Us link.
-					}
-					$has_one        = true;
-					$block['attrs'] = array_merge(
-						$block['attrs'],
-						array(
-							'label' => 'About Us',
-							'type'  => 'page',
-							'id'    => (int) $about->ID,
-							'url'   => get_permalink( $about ),
-							'kind'  => 'post-type',
-						)
-					);
-				}
-			} elseif ( null === $block['blockName'] && '' === trim( $block['innerHTML'] ) && $kept && null === end( $kept )['blockName'] ) {
-				continue; // Don't leave two blank gaps where a link was removed.
+		$menu = get_post( $menu_id );
+		foreach ( parse_blocks( (string) $menu->post_content ) as $block ) {
+			$path = trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' );
+			if ( 'core/navigation-link' === $block['blockName'] && 'contact' === $path ) {
+				return array(); // Already the new menu.
 			}
-			$kept[] = $block;
 		}
 
-		$content = serialize_blocks( $kept );
-		if ( $content === $menu->post_content ) {
-			return array();
-		}
-
+		$items   = PageList::menus()[ Portals::STOREFRONT ];
+		$content = PageInstaller::menu_content( $items );
 		// wp_update_post() strips backslashes, which would break escapes in block attributes.
 		wp_update_post( wp_slash( array( 'ID' => $menu_id, 'post_content' => $content ) ) );
-		return array( self::line( 'updated', "Menu 'Storefront' (ID {$menu_id}): one \"About Us\" link to /about-us/, no Enquire link; other items unchanged" ) );
+		return array( self::line( 'updated', "Menu 'Storefront' (ID {$menu_id}): now " . implode( ', ', array_keys( $items ) ) . ' (the old links were replaced; a revision keeps them)' ) );
 	}
 
 	/**

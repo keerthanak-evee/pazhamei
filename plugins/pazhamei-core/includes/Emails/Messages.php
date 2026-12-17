@@ -235,7 +235,7 @@ final class Messages {
 
 			case 'enquiry_thanks':
 				$p[]   = 'Thank you for asking about Pazhamei lunches. Our kitchen will call you on ' . ( $data['mobile'] ?? 'your number' ) . ' to help you choose a plan.';
-				$p[]   = 'Lunches are cooked fresh each morning in Guindy and delivered Monday to Saturday (delivery window: ' . self::$contact['window'] . ').';
+				$p[]   = 'Lunches are cooked fresh each morning in Porur and delivered Monday to Saturday (lunch delivery: ' . self::$contact['window'] . ').';
 				$label = 'See our plans';
 				$url   = (string) ( $data['site_url'] ?? '' );
 				break;
@@ -243,7 +243,7 @@ final class Messages {
 			case 'pack_activated':
 				$p[]   = 'Your ' . ( $data['plan'] ?? 'pack' ) . ' (' . ( $data['meal_type'] ?? '' ) . ') is confirmed. First lunch: ' . ( $data['start'] ?? '' ) . '. Last lunch: ' . ( $data['end'] ?? '' ) . '.';
 				$lines = array_map( 'strval', (array) ( $data['dates'] ?? array() ) );
-				$p[]   = 'Delivery window: ' . self::$contact['window'] . '. You can skip or pause any lunch until 8 pm the evening before. Skipped days move to the end of your pack.';
+				$p[]   = 'Lunch delivery: ' . self::$contact['window'] . '. You can skip or pause any lunch until 8 pm the evening before. Skipped days move to the end of your pack.';
 				break;
 
 			case 'change_confirmed':

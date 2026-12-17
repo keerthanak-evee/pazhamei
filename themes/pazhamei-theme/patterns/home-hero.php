@@ -47,7 +47,7 @@ if ( $pz_hero['id'] > 0 ) {
 <!-- /wp:separator -->
 
 <!-- wp:paragraph {"style":{"color":{"text":"#f6e7d6"}}} -->
-<p class="has-text-color" style="color:#f6e7d6">From traditional Tamil kitchens to your everyday lunch table. Prepared each morning in Guindy and delivered across Chennai, Monday to Saturday, <span data-pz="delivery_window">12:00–1:00 pm</span>.</p>
+<p class="has-text-color" style="color:#f6e7d6">From traditional Tamil kitchens to your everyday lunch table. Prepared each morning in Porur and delivered across Chennai, Monday to Saturday, <span data-pz="delivery_window">by 11:30 AM</span>.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->

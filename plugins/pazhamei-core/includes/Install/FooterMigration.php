@@ -29,13 +29,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class FooterMigration {
 
 	/** The new delivery line. */
-	public const NEW_DELIVERY = '<p>Guindy, Chennai<br>Lunch delivery · Mon–Sat, <span data-pz="delivery_window">12:00–1:00 pm</span></p>';
+	public const NEW_DELIVERY = '<p>Porur, Chennai<br>Lunch delivery · Mon–Sat, <span data-pz="delivery_window">by 11:30 AM</span></p>';
+
+	/** The footer's copyright line (owner, 17 Dec 2026). */
+	public const COPYRIGHT = '© 2026 PAZHAMEI PRIVATE LIMITED';
 
 	/** The blocks that replace the old Phone / Email paragraph. */
 	public const NEW_CONTACT = "<!-- wp:pz/site-contact {\"part\":\"contact\"} /-->\n\n<!-- wp:pz/site-contact {\"part\":\"social\",\"style\":{\"spacing\":{\"margin\":{\"top\":\"var:preset|spacing|30\"}}}} /-->\n\n<!-- wp:pz/site-contact {\"part\":\"fssai\",\"style\":{\"spacing\":{\"margin\":{\"top\":\"var:preset|spacing|30\"}}}} /-->";
 
 	/** Texts that must not be left in the footer. */
-	public const OLD_TEXTS = array( 'pazhameifuelmeals', 'pazhamei.in', 'noon–1 pm', 'noon to 1 pm' );
+	public const OLD_TEXTS = array( 'pazhameifuelmeals', 'pazhamei.in', 'noon–1 pm', 'noon to 1 pm', 'Guindy' );
 
 	/**
 	 * Update a footer's content (plain PHP, unit-tested).
@@ -45,6 +48,26 @@ final class FooterMigration {
 	 */
 	public static function update( string $content ): string {
 		$content = str_replace( '<p>Guindy, Chennai<br>Lunch delivery · Mon–Sat, noon–1 pm</p>', self::NEW_DELIVERY, $content );
+
+		// Content pages (17 Dec 2026): the kitchen is in Porur; "Our story" and "Contact"
+		// links; the legal entity in the copyright line. Only our own exact texts change.
+		$content = str_replace(
+			array(
+				'<p>Guindy, Chennai<br>Lunch delivery · Mon–Sat, <span data-pz="delivery_window">12:00–1:00 pm</span></p>',
+				'<li><a href="/about-us/">About Us</a></li>',
+				'<li><a href="/about-us/#contact">Enquire</a></li>',
+				'<li><a href="/contact/#contact">Enquire</a></li>',
+				'<p class="alignwide">© 2026 Pazhamei. All rights reserved.</p>',
+			),
+			array(
+				self::NEW_DELIVERY,
+				'<li><a href="/about-us/">Our story</a></li>',
+				'<li><a href="/contact/">Contact</a></li>',
+				'<li><a href="/contact/">Contact</a></li>',
+				'<p class="alignwide">' . self::COPYRIGHT . '</p>',
+			),
+			$content
+		);
 
 		$old_contact = '#<!-- wp:paragraph -->\s*<p>Phone: <a href="tel:\+919840972110">\+91 98409 72110</a><br>Email: <a href="mailto:[a-z.@]+">[a-z.@]+</a></p>\s*<!-- /wp:paragraph -->#u';
 		return (string) preg_replace( $old_contact, self::NEW_CONTACT, $content );

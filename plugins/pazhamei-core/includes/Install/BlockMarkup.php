@@ -54,6 +54,36 @@ final class BlockMarkup {
 	}
 
 	/**
+	 * Small grey line, e.g. "Effective date: 17 December 2026".
+	 *
+	 * @param string $html Inline HTML.
+	 */
+	public static function small( string $html ): string {
+		return "<!-- wp:paragraph {\"className\":\"pz-effective-date\",\"fontSize\":\"small\"} -->\n<p class=\"pz-effective-date has-small-font-size\">" . wp_kses_post( $html ) . "</p>\n<!-- /wp:paragraph -->";
+	}
+
+	/**
+	 * A bold note in a cream box (the closing line of each policy).
+	 *
+	 * @param string $html Inline HTML.
+	 */
+	public static function note( string $html ): string {
+		return "<!-- wp:paragraph {\"className\":\"pz-policy-note\",\"style\":{\"typography\":{\"fontWeight\":\"700\"}},\"backgroundColor\":\"cream\",\"textColor\":\"maroon\"} -->\n"
+			. '<p class="pz-policy-note has-maroon-color has-cream-background-color has-text-color has-background" style="font-weight:700">' . wp_kses_post( $html ) . "</p>\n<!-- /wp:paragraph -->";
+	}
+
+	/**
+	 * A group of blocks with a class, e.g. "pz-if-grievance" (left out of the page while that setting is empty).
+	 *
+	 * @param string   $class_name Class name.
+	 * @param string[] $blocks     Inner block markup.
+	 */
+	public static function group( string $class_name, array $blocks ): string {
+		return "<!-- wp:group {\"className\":\"" . esc_attr( $class_name ) . "\",\"layout\":{\"type\":\"constrained\"}} -->\n<div class=\"wp-block-group " . esc_attr( $class_name ) . "\">"
+			. implode( "\n\n", $blocks ) . "</div>\n<!-- /wp:group -->";
+	}
+
+	/**
 	 * Bulleted list block.
 	 *
 	 * @param string[] $items Items (inline HTML allowed).

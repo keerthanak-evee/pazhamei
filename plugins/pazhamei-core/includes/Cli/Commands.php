@@ -3,6 +3,7 @@
  * Commands: the `wp pz ...` WP-CLI commands.
  *
  *   wp pz install-pages   Create missing pages and menus (never overwrites).
+ *   wp pz owner-text      Put the owner's text on About Us, FAQ or a policy page and mark it.
  *   wp pz seed            Create the three test users and print their passwords.
  *
  * @package Pazhamei
@@ -77,6 +78,69 @@ final class Commands {
 				$counts['warning'] ?? 0
 			)
 		);
+	}
+
+	/**
+	 * Put the owner's text on a page and mark it as owner text.
+	 *
+	 * Writes the page's current text from the theme patterns or the policy
+	 * text in the plugin (the same text `install-pages` would use), sets its
+	 * template, and marks it `_pz_owner_text`, so `install-pages` never
+	 * touches it again. WordPress keeps the old content as a revision.
+	 * Without --apply it only reports what would change.
+	 *
+	 * Use this instead of `wp post update <id> <file>`: that strips one level
+	 * of backslashes, which breaks escapes such as - in block attributes.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <path>...
+	 * : Page paths, e.g. about-us faq terms privacy-policy refund-policy delivery-policy.
+	 *
+	 * [--apply]
+	 * : Save the change. Without it nothing is written.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp pz owner-text terms
+	 *     wp pz owner-text terms --apply
+	 *
+	 * @subcommand owner-text
+	 *
+	 * @param array<int, string>    $args       Page paths.
+	 * @param array<string, string> $assoc_args --apply.
+	 */
+	public function owner_text( array $args, array $assoc_args = array() ): void {
+		$apply = isset( $assoc_args['apply'] );
+		foreach ( PageInstaller::skip_paths( implode( ',', $args ) ) as $path ) {
+			$page    = get_page_by_path( $path, OBJECT, 'page' );
+			$content = PageInstaller::starter_for_path( $path );
+			if ( ! $page || null === $content ) {
+				WP_CLI::warning( "/{$path}/: no such page, or no text for it (is pazhamei-theme active?)." );
+				continue;
+			}
+			$same = trim( str_replace( "\r\n", "\n", $page->post_content ) ) === trim( str_replace( "\r\n", "\n", $content ) );
+			$line = sprintf( '/%s/ (ID %d): %s, %d → %d characters', $path, $page->ID, $same ? 'text already current' : 'text changes', strlen( $page->post_content ), strlen( $content ) );
+			if ( ! $apply ) {
+				WP_CLI::log( 'would   ' . $line );
+				continue;
+			}
+			if ( ! $same ) {
+				// wp_slash(): wp_update_post() strips one level of backslashes.
+				$result = wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $content ) ), true );
+				if ( is_wp_error( $result ) ) {
+					WP_CLI::warning( "/{$path}/: " . $result->get_error_message() );
+					continue;
+				}
+			}
+			$template = PageInstaller::template_for_path( $path );
+			if ( null !== $template && get_page_template_slug( $page->ID ) !== $template ) {
+				update_post_meta( $page->ID, '_wp_page_template', '' === $template ? 'default' : $template );
+			}
+			update_post_meta( $page->ID, PageInstaller::OWNER_TEXT_META, 1 );
+			WP_CLI::log( 'updated ' . $line . ', marked as owner text' );
+		}
+		WP_CLI::success( $apply ? 'Done.' : 'Nothing written (add --apply).' );
 	}
 
 	/**
