@@ -13,7 +13,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 17 Dec 2026 (evening): Sample menu on Plans; real menus only for customers
 
-**Live:** local, staging (17 Dec 2026, ~18:10 IST, code at `e34b995`). Production: not yet (waits for the owner's CHECKPOINT).
+**Live:** local, staging (17 Dec 2026, ~18:10 IST, code at `e34b995`; Mixed tab ~18:20 IST, `d428184`). Production: not yet (waits for the owner's CHECKPOINT).
 
 - **Plans page:** the menu section is now a *sample* menu, written as ordinary tables the owner can edit
   in the block editor: a "Sample menu" label, Vegetarian and Non-Vegetarian tabs, and the columns Day,
@@ -24,8 +24,11 @@ Rule (CLAUDE.md): update this file in every session, before committing.
   WordPress REST API; only admins and menu managers get it.
 - Customers still see the real week in My meals (`/account/meals`); the kitchen portal is unchanged.
 - The test enquiry from the staging check was deleted.
+- **Mixed tab** after Non-Vegetarian: the same table, with both marks (veg and non-veg) under it. Mixed is
+  its own menu in the app, so the tab shows the local Mixed sample week (vegetarian and non-vegetarian
+  mains through the week, e.g. egg roast on Monday, paneer on Wednesday).
 
-Commits: `c104a5a`, `e34b995`.
+Commits: `c104a5a`, `e34b995`, `c11557e`, `d428184`.
 
 ---
 
