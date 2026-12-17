@@ -48,7 +48,19 @@ UI fixes:
   The phone menu opens on cream instead of plain white.
 - This change log.
 
-Commits: `51f1445` (content pages), `ad64b71` (logo), `13f3a85` (pincode checker),
+Second round (same day):
+- **Menu:** Home, Plans, Our story, Contact us, in the header, the phone menu and the footer.
+  "The menu" left the header; the menu table is still on Plans.
+- **FAQ:** "A pause ends on the date you choose, or lasts until you resume it if you don't choose one."
+- **Plan cards:** the cut-off time ("by 8:00 PM") now follows the cut-off setting.
+- **Home "What's cooking":** six dish cards (name and photo) with no day names, no
+  "Menu coming soon" note and no "View this week's menu" link; plain editable content.
+- **Plans menu table:** a Calories column (the day's total, e.g. "760 kcal", or "—"); no dates on
+  the page, only "Vegetarian menu" etc.; on phones each day is a small card.
+
+Commits (second round): `4eb4278`, `5138e46`, `68e6d38`, `0c45c86`, `849fd83`, `161849a`.
+
+Commits (first round): `51f1445` (content pages), `ad64b71` (logo), `13f3a85` (pincode checker),
 `c12b7ce` (hero curve), `72c3c4b` (icons), `09f1b04` (screenshots), and the docs commit after them.
 
 ## 10 Dec 2026 (evening): Sign-in screen with Login | Register | Reset tabs
