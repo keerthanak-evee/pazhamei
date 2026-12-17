@@ -150,6 +150,7 @@ final class PageInstaller {
 		$this->report = array_merge( $this->report, FooterMigration::run() ); // Site Editor footer: delivery time and contact from Settings.
 		$this->set_site_logo();
 		$this->import_logo_emblem();
+		$this->import_site_icon();
 
 		return $this->report;
 	}
@@ -544,6 +545,57 @@ final class PageInstaller {
 		update_post_meta( (int) $emblem_id, MediaImporter::META_KEY, 'logo-emblem' );
 		update_post_meta( (int) $emblem_id, '_wp_attachment_image_alt', '' );
 		$this->note( 'created', "Logo emblem (transparent) imported from the theme (attachment ID {$emblem_id})" );
+	}
+
+	/**
+	 * The site icon (browser tab, bookmarks, phone home screen): the "P" emblem,
+	 * 512x512 with a transparent background, from the theme. Imported once
+	 * (_pz_media_key site-icon) and set only while the site has no icon, so an
+	 * icon the owner picks in Settings > General is never replaced.
+	 */
+	private function import_site_icon(): void {
+		$icon_id = MediaImporter::find( 'site-icon' );
+		if ( 0 === $icon_id ) {
+			$source = get_theme_file_path( 'assets/images/site-icon.png' );
+			if ( ! file_exists( $source ) ) {
+				return;
+			}
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+
+			// Also make WordPress's exact site icon sizes (32, 180, 192, 270 px).
+			require_once ABSPATH . 'wp-admin/includes/class-wp-site-icon.php';
+			$sizes = array( new \WP_Site_Icon(), 'additional_sizes' );
+			add_filter( 'intermediate_image_sizes_advanced', $sizes );
+
+			// media_handle_sideload() moves the file, so give it a temporary copy.
+			$temp    = wp_tempnam( 'pazhamei-site-icon.png' );
+			copy( $source, $temp );
+			$created = media_handle_sideload(
+				array(
+					'name'     => 'pazhamei-site-icon.png',
+					'tmp_name' => $temp,
+				),
+				0,
+				'Pazhamei site icon'
+			);
+			remove_filter( 'intermediate_image_sizes_advanced', $sizes );
+			if ( is_wp_error( $created ) ) {
+				wp_delete_file( $temp );
+				$this->note( 'warning', 'Could not import the site icon: ' . $created->get_error_message() );
+				return;
+			}
+			$icon_id = (int) $created;
+			update_post_meta( $icon_id, MediaImporter::META_KEY, 'site-icon' );
+			update_post_meta( $icon_id, '_wp_attachment_context', 'site-icon' );
+			$this->note( 'created', "Site icon imported from the theme (attachment ID {$icon_id})" );
+		}
+
+		if ( ! (int) get_option( 'site_icon' ) ) {
+			update_option( 'site_icon', $icon_id );
+			$this->note( 'updated', "Site icon set to the P emblem (attachment ID {$icon_id})" );
+		}
 	}
 
 	/**
