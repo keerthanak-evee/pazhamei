@@ -107,12 +107,11 @@ final class PageList {
 	public static function menus(): array {
 		return array(
 			Portals::STOREFRONT => array(
-				// The prototype's menu (owner, 17 Dec 2026). A path with "#" links to a part of a page.
-				'Home'        => 'home',
-				'The menu'    => 'plans#menu',
-				'Lunch plans' => 'plans',
-				'Our story'   => 'about-us',
-				'Contact'     => 'contact',
+				// Owner, 17 Dec 2026 (second round): four links; the menu section is reached from Plans.
+				'Home'       => 'home',
+				'Plans'      => 'plans',
+				'Our story'  => 'about-us',
+				'Contact us' => 'contact',
 			),
 			Portals::CUSTOMER   => array(
 				'Home'      => 'account',

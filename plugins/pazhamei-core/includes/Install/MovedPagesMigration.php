@@ -6,8 +6,8 @@
  * - /enquire/ is retired: moved to the Trash if nobody edited it. The enquiry
  *   form now lives on /contact/#contact (17 Dec 2026; before that on
  *   /about-us/#contact); pz/enquiry-form and its REST route stay.
- * - The Storefront menu becomes the prototype's Home, The menu, Lunch plans,
- *   Our story, Contact, once (17 Dec 2026).
+ * - The Storefront menu becomes Home, Plans, Our story, Contact us (17 Dec 2026),
+ *   only while it is still one of our earlier default menus.
  * - Old links in saved content (the Site Editor copies of the header and footer,
  *   menus, and pages someone edited) are pointed at the new addresses.
  *
@@ -157,9 +157,28 @@ final class MovedPagesMigration {
 	}
 
 	/**
-	 * Storefront menu (owner, 17 Dec 2026): the prototype's five links, Home, The menu,
-	 * Lunch plans, Our story and Contact (PageList::menus()). Done once: a menu that
-	 * already links to /contact/ is left alone, so later edits in the Site Editor stay.
+	 * The Storefront menu's earlier default link sets (labels in order). A menu that is
+	 * exactly one of these was never edited by hand, so it may be replaced.
+	 */
+	public const OLD_STOREFRONT_MENUS = array(
+		array( 'Home', 'Plans', 'About Us', 'FAQ' ),                          // Before 17 Dec 2026.
+		array( 'Home', 'The menu', 'Lunch plans', 'Our story', 'Contact' ), // 17 Dec 2026, first round.
+	);
+
+	/**
+	 * Should a Storefront menu with these link labels be replaced by the current one?
+	 * Only when it is one of our earlier defaults (plain PHP, unit-tested).
+	 *
+	 * @param string[] $labels The menu's link labels, in order.
+	 */
+	public static function storefront_menu_is_old( array $labels ): bool {
+		return in_array( array_values( $labels ), self::OLD_STOREFRONT_MENUS, true );
+	}
+
+	/**
+	 * Storefront menu (owner, 17 Dec 2026): Home, Plans, Our story, Contact us
+	 * (PageList::menus()). Only a menu that is still one of our earlier defaults is
+	 * replaced, so the owner's own edits in the Site Editor stay.
 	 *
 	 * @return array<int, array{type: string, text: string}>
 	 */
@@ -169,12 +188,15 @@ final class MovedPagesMigration {
 			return array();
 		}
 
-		$menu = get_post( $menu_id );
+		$menu   = get_post( $menu_id );
+		$labels = array();
 		foreach ( parse_blocks( (string) $menu->post_content ) as $block ) {
-			$path = trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' );
-			if ( 'core/navigation-link' === $block['blockName'] && 'contact' === $path ) {
-				return array(); // Already the new menu.
+			if ( in_array( $block['blockName'], array( 'core/navigation-link', 'core/navigation-submenu' ), true ) ) {
+				$labels[] = trim( wp_strip_all_tags( (string) ( $block['attrs']['label'] ?? '' ) ) );
 			}
+		}
+		if ( ! self::storefront_menu_is_old( $labels ) ) {
+			return array(); // Already current, or edited by hand.
 		}
 
 		$items   = PageList::menus()[ Portals::STOREFRONT ];

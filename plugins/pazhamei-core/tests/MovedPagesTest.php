@@ -83,4 +83,13 @@ final class MovedPagesTest extends TestCase {
 
 		$this->assertSame( $html, MovedPages::rewrite_links( $html, self::HOME ) );
 	}
+
+	public function test_only_our_earlier_default_storefront_menus_are_replaced(): void {
+		$this->assertTrue( \Pazhamei\Install\MovedPagesMigration::storefront_menu_is_old( array( 'Home', 'The menu', 'Lunch plans', 'Our story', 'Contact' ) ) );
+		$this->assertTrue( \Pazhamei\Install\MovedPagesMigration::storefront_menu_is_old( array( 'Home', 'Plans', 'About Us', 'FAQ' ) ) );
+		$this->assertFalse( \Pazhamei\Install\MovedPagesMigration::storefront_menu_is_old( array( 'Home', 'Plans', 'Our story', 'Contact us' ) ), 'Already current' );
+		$this->assertFalse( \Pazhamei\Install\MovedPagesMigration::storefront_menu_is_old( array( 'Home', 'Plans', 'Offers', 'Contact' ) ), 'Edited by hand' );
+		$this->assertSame( array( 'Home', 'Plans', 'Our story', 'Contact us' ), array_keys( \Pazhamei\Install\PageList::menus()['storefront'] ) );
+	}
+
 }

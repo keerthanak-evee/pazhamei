@@ -66,6 +66,9 @@ final class FooterMigration {
 				'<li><a href="/about-us/#contact">Enquire</a></li>',
 				'<li><a href="/contact/#contact">Enquire</a></li>',
 				'<p class="alignwide">© 2026 Pazhamei. All rights reserved.</p>',
+				// Second round: the footer links match the header menu (Plans, Contact us).
+				'<li><a href="/plans">Meal plans</a></li>',
+				'<li><a href="/contact/">Contact</a></li>',
 			),
 			array(
 				self::NEW_DELIVERY,
@@ -73,6 +76,8 @@ final class FooterMigration {
 				'<li><a href="/contact/">Contact</a></li>',
 				'<li><a href="/contact/">Contact</a></li>',
 				'<p class="alignwide">' . self::COPYRIGHT . '</p>',
+				'<li><a href="/plans">Plans</a></li>',
+				'<li><a href="/contact/">Contact us</a></li>',
 			),
 			$content
 		);
