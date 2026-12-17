@@ -5,7 +5,7 @@
  * - data-label on every cell (the column's heading), so on phones each day
  *   becomes a small card of "Grain  Ponni rice" lines;
  * - the veg or non-veg mark in front of the caption, for tables with the
- *   class pz-diet-veg or pz-diet-nonveg.
+ *   class pz-diet-veg, pz-diet-nonveg or pz-diet-mixed (both marks).
  * The owner edits the tables freely; nothing here reads menu data.
  *
  * @package Pazhamei
@@ -45,7 +45,7 @@ final class MenuTable {
 			return (string) $html;
 		}
 		$html = self::label_cells( (string) $html );
-		foreach ( array( 'pz-diet-veg' => 'VEG', 'pz-diet-nonveg' => 'NONVEG' ) as $diet_class => $type ) {
+		foreach ( array( 'pz-diet-veg' => 'VEG', 'pz-diet-nonveg' => 'NONVEG', 'pz-diet-mixed' => 'MIXED' ) as $diet_class => $type ) {
 			if ( preg_match( '/(^|\s)' . $diet_class . '(\s|$)/', $class ) ) {
 				$html = self::add_mark( $html, $type );
 			}

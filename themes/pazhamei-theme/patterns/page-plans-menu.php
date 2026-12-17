@@ -1,9 +1,9 @@
 <?php
 /**
- * Title: Plans: sample menu (Veg and Non-Veg tabs)
+ * Title: Plans: sample menu (Veg, Non-Veg and Mixed tabs)
  * Slug: pazhamei/page-plans-menu
  * Categories: pazhamei-pages
- * Description: A sample week as plain, editable tables (Day, Grain, Protein, Gravy, Vegetables, Finish, Calories), one per tab. Not the real weekly menu: customers see that in their account. No dates, no prices.
+ * Description: A sample week as plain, editable tables (Day, Grain, Protein, Gravy, Vegetables, Finish, Calories), one per tab: Vegetarian, Non-Vegetarian, Mixed. Not the real weekly menu: customers see that in their account. No dates, no prices.
  * Viewport Width: 1400
  *
  * @package pazhamei-theme
@@ -31,6 +31,18 @@ $pz_tabs = array(
 			array( 'Thursday', 'Lemon rice', 'Chicken chettinad', 'Pepper rasam', 'Beetroot poriyal', 'Banana', '795 kcal' ),
 			array( 'Friday', 'Matta red rice', 'Prawn thokku', 'Vatha kuzhambu', 'Avial', 'Curd', '790 kcal' ),
 			array( 'Saturday', 'Chicken biryani', 'Egg roast', 'Pepper rasam', 'Keerai poriyal', 'Semiya payasam', '930 kcal' ),
+		),
+	),
+	// Mixed: its own menu, vegetarian and non-vegetarian mains through the week (the local Mixed sample).
+	'Mixed'          => array(
+		'class' => 'pz-diet-mixed',
+		'rows'  => array(
+			array( 'Monday', 'Ponni rice', 'Egg roast', 'Drumstick sambar', 'Beans poriyal', 'Curd', '780 kcal' ),
+			array( 'Tuesday', 'Little millet rice', 'Meen varuval', 'Keerai kootu', 'Carrot poriyal', 'Papaya slices', '740 kcal' ),
+			array( 'Wednesday', 'Wheat chapati (2)', 'Paneer chettinad', 'Pepper rasam', 'Cabbage poriyal', 'Spiced buttermilk', '640 kcal' ),
+			array( 'Thursday', 'Lemon rice', 'Chicken chettinad', 'Mor kuzhambu', 'Beetroot poriyal', 'Banana', '845 kcal' ),
+			array( 'Friday', 'Matta red rice', 'Egg roast', 'Vatha kuzhambu', 'Avial', 'Curd', '780 kcal' ),
+			array( 'Saturday', 'Seeraga samba veg biryani', 'Chicken chettinad', 'Mor kuzhambu', 'Keerai poriyal', 'Semiya payasam', '980 kcal' ),
 		),
 	),
 );

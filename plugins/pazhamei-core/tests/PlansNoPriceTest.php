@@ -39,6 +39,8 @@ final class PlansNoPriceTest extends TestCase {
 		$this->assertStringContainsString( "'Day', 'Grain', 'Protein', 'Gravy', 'Vegetables', 'Finish', 'Calories'", $pattern );
 		$this->assertStringContainsString( 'pz-diet-veg', $pattern );
 		$this->assertStringContainsString( 'pz-diet-nonveg', $pattern );
+		$this->assertStringContainsString( 'pz-diet-mixed', $pattern );
+		$this->assertSame( 3, substr_count( $pattern, "\n\t\t'class' =>" ), 'Three tabs: Vegetarian, Non-Vegetarian, Mixed' );
 		$this->assertStringNotContainsString( '₹', $pattern );
 		$this->assertDoesNotMatchRegularExpression( '/\b20\d\d\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/', $pattern, 'No dates' );
 		$this->assertDoesNotMatchRegularExpression( '/this week/i', $pattern );
@@ -58,6 +60,7 @@ final class PlansNoPriceTest extends TestCase {
 		$marked = \Pazhamei\Storefront\MenuTable::add_mark( $out, 'VEG' );
 		$this->assertStringContainsString( '<figcaption class="wp-element-caption"><span class="pz-diet-mark pz-diet-mark--veg">', $marked );
 		$this->assertSame( $marked, \Pazhamei\Storefront\MenuTable::add_mark( $marked, 'VEG' ), 'One mark only' );
+		$this->assertSame( 2, substr_count( \Pazhamei\Storefront\MenuTable::add_mark( $out, 'MIXED' ), '<svg' ), 'Mixed: both marks' );
 	}
 
 	public function test_the_meals_rest_route_is_recognised(): void {
