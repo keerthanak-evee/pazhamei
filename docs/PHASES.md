@@ -867,13 +867,20 @@ Deployed 21 Dec 2026 (owner approved after the local checks; before 19:45 IST), 
 
 ### Signed-in Meals page: menu and plans (21 Dec 2026)
 
-Prompt: `docs/prompts/menu-plans-page.md`; prototype `design/menu-plan-page/Pazhamei-Box-Menu.html`. Built locally; staging and production wait for the owner's OK on the screenshots.
+Prompt: `docs/prompts/menu-plans-page.md`; prototype `design/menu-plan-page/Pazhamei-Box-Menu.html`. Built locally, owner approved, deployed 21 Dec 2026 (see Deployed below).
 
 Owner decisions:
 32. **Lunch photo is stored per weekly-menu template day** (rotation week × weekday × meal type, table `wp_pz_menu_template_photos`), copied into dated menus when drafts are generated and changeable per date (`wp_pz_menus.photo_id`). A date with no photo of its own uses the template photo, then the sample tray.
 33. **Trial card** says "Trial currently unavailable" when the switch is off OR this customer can't buy one (same wording, no reason).
 34. Only the Dashboard shows personal data. Meals and Plans are general; `/account/plans` is retired into `/account/meals/#plans`.
 35. The Enquire popup is also printed on `/account/meals` ("Ask about trial", delivery-area check).
+
+Deployed (21 Dec 2026, ~18:15 to 18:35 IST): `07c8a2b`, 463 files (`git archive`, LF, `tar --no-overwrite-dir`; file list identical to the archive on both servers).
+- Staging: backup `~/backups/pre-meals-staging-20261221.sql` (12 MB); production: `/home/152409503/backups/pre-meals-20261221.sql` (4 MB). Both chmod 600.
+- Removed by hand on both: `blocks/menu-week/`, `includes/Services/MenuDisplay.php`, `patterns/account-plans.php`, and the stray `plugins/pazhamei-core/today())`.
+- `pz_version` 0.11.0, `wp_pz_menus.photo_id` and `wp_pz_menu_template_photos` present. Placeholder photos imported through a temporary `wp-content/design/Images/` (deleted afterwards) by `install-pages --skip=<policies>`: staging attachments 151–153, production 141–143. `/account/plans/` trashed, Customer menu "Plans" → `/account/meals/#plans`.
+- Local browser checks before deploy: Ask about trial opens the popup with "Trial (1 lunch)"; Menus and Weekly menu photo pickers save and show; Serving sizes and Menu PDF save and show on the page; a kitchen account opening `/account/meals` lands on `/kitchen/`; the phone header fix.
+- Staging as `uat_customer` and `uat_kitchen` (1-hour sessions, destroyed): plans cards and trial text right, empty-menu message, no sideways scroll at 375, no JS errors; visitor and kitchen go to sign-in / `/kitchen/`. Production as visitor: `/account/meals/` and `/account/plans/` go to sign-in, `pz_meal` REST and Store API 401, `/tmp/php-errors` unchanged (136 lines), the daily jobs still scheduled, `blog_public` unchanged (1).
 
 Placeholders (media keys): `menu-tray` (sample tray photo, shown where no lunch photo exists), `menu-banner` and `menu-plan-badge` (decorative). The prototype's PDF and its calorie estimates were not imported; calories come from the meals.
 
