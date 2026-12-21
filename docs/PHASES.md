@@ -962,5 +962,18 @@ Decision (Phase 0 review):
 Later:
 - [x] Replace the "Sample menu" on `/plans` with the real weekly menu: done in Phase 8a with `pz/menu-sample` (same table design, published menus only, no prices).
 
+### UAT test data on staging (22 Dec 2026)
+
+Prompt: `docs/prompts/uat-test-data.md`. Plan approved by the owner, including: removal keeps the three login accounts (`uat_customer`, `uat_kitchen`, `uat_admin`) and clears their data; this week's menus are created from rotation week 4, on staging only.
+
+Built (plugin 0.16.0, 679 tests): `wp pz uat-data [--dry-run] [--remove] [--refresh] [--allow-others]` (`Cli/UatCommands`, `Services/Uat/UatData`, `UatPeople`, `UatRemover`, `UatClock`, `NoEvents`; `Domain/UatPlan`; `Repositories/UatRepository`). `Environment::allows_uat_data()` allows only `local` and `staging`; it also refuses if the site address is pazhamei.com. It refuses when other customers have packs (the nightly jobs it runs would change them); `--allow-others` is honoured on local only.
+- **How the history is made:** the story is told in time order, 16 service days back to today, by running the real services on an `Engine` whose clock the command moves (`UatClock`): WooCommerce order (created and paid dates backdated), pack activation, skip, pause, the nightly lock on every calendar day (a Monday locks on Sunday 20:00), the kitchen marking deliveries, the 23:30 close, the 00:10 status job. The site's real clock and `pz_fake_now` are not used. Written directly (no service exists): the refunded and cancelled order statuses (the packs are cancelled by the engine; no real refund), enquiries, tickets and their replies, delivery follow-up notes, coupons and delivery areas. No email: events are dropped (`NoEvents`) and `pre_wp_mail` blocks mail during the run; the order hooks are removed for the run and restored.
+- **Tags:** users, orders and coupons carry meta `_pz_uat`; enquiries have `source_page = 'uat-data'`; areas are pincodes 600900 to 600999; everything else is found by the UAT customers' IDs; the menus it made or published are in the option `pz_uat_data`. `--remove` deletes only that, unpublishes the menus it published (puts them back to draft) and deletes the ones it made.
+- **Earlier test data:** `uat_customer` had two completed test packs and four old orders from earlier checks; the command deletes them first (a pack would otherwise overlap the story, rule 5).
+- Staging, 22 Dec ~00:15 IST: backup `~/backups/pre-uat-data-staging-20261222.sql` (12.9 MB, chmod 600); command deployed over SSH; first run found two problems (old `uat_customer` packs; Monday rows never locked because the lock ran only on service days), fixed, then `--refresh` (which also proved `--remove`). Menus published: week of 21 to 26 Dec (rotation week 4; 18 menus made new, the rotation has no menus before 28 Dec) and week of 28 Dec to 2 Jan (rotation week 1, the existing drafts): 36 menus. **Review these two weeks again on production.**
+- Checked as the three accounts (short-lived sessions, destroyed afterwards), 1440 and 375 px: all customer, kitchen and `/manage` screens render, no sideways scroll, no JS errors, no new PHP errors.
+- Found and fixed: the admin Dashboard's "paid orders today" counted WooCommerce's automatic refund record (negative). Fixed in `ManageDashboard`; on staging by file copy; **production still has the old file**.
+- Remove: `wp pz uat-data --remove` (on staging, over SSH).
+
 ## Phase 9: QA, security, performance
 ## Phase 10: Go-live

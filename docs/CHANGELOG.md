@@ -11,6 +11,16 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 22 Dec 2026 (00:30 IST): UAT test data on staging, `wp pz uat-data`
+
+**Live:** staging only (code at the commit below; not on production, and the command refuses to run there). Screenshots: `design/compare/uat-data-staging/`.
+
+- **New command** `wp pz uat-data` (staging and local only): makes ten test customers, the kitchen's day, orders, enquiries, support tickets, coupons, delivery areas and published menus, so every screen shows realistic data. `--dry-run` describes it, `--remove` deletes exactly it, `--refresh` does both. Everything is tagged, a second run changes nothing, and no email is sent.
+- **Accounts:** `uat_customer`, `uat_kitchen` and new `uat_admin` (role `pz_admin`), plus eight UAT customers and one unverified sign-up. Passwords are random and unseen; the owner sets them in wp-admin.
+- **Fix found by it:** the admin Dashboard's "paid orders today" counted WooCommerce's automatic refund record (a negative amount). It now counts real orders only. This fix is not on production yet.
+
+---
+
 ## 21 Dec 2026 (evening): admin portal approved, old Pazhamei screens leave the wp-admin menu
 
 **Live:** local and production (21 Dec ~23:50 IST, code at `d8978ce`, plugin 0.16.0, theme 0.20.0; Store open still off, site visibility unchanged). Staging got this menu change over SSH at ~23:55 IST (the `uat` push does not deploy).

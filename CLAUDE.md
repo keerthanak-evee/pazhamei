@@ -147,6 +147,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - Every business rule needs a PHPUnit test. Run the tests before every commit.
 - Get the current time from `Pazhamei\Clock::now()`. To fake it for time-based rules, run `wp pz time 2026-11-29 20:01` (stored in the option `pz_fake_now`, lasts across commands; `wp pz time --clear` to stop), or define `PZ_FAKE_NOW` (`Y-m-d H:i:s`) in the local `wp-config.php`, which wins over the option.
 - `wp pz seed`, `wp pz time`, the other local test helpers and any fake time work only when the environment type is `local`; they refuse or are ignored (with a warning) on staging and production.
+- `wp pz uat-data` (UAT test data: accounts, orders, history, kitchen day, enquiries, tickets, coupons, areas, published menus) runs only on `staging` and `local`, never on production. Make a database backup first, run `--dry-run`, then run it; `--remove` deletes exactly what it made (tags: user, order and coupon meta `_pz_uat`, enquiry source `uat-data`, pincodes 6009xx, option `pz_uat_data`) and keeps `uat_customer`, `uat_kitchen` and `uat_admin`.
 - Engine tests run on in-memory stores (`tests/Fakes`) that enforce the same UNIQUE keys as MySQL. Test the real database through the `wp pz` commands (`wp pz schedule <user>`, `wp pz simulate-order`, `wp pz run-lock`).
 - After building a page or flow, open it in the browser and check it as the right test user.
 

@@ -207,10 +207,15 @@ final class ManageDashboard {
 			)
 		);
 		$total = 0.0;
+		$count = 0;
 		foreach ( $orders as $order ) {
+			if ( ! $order instanceof \WC_Order || $order instanceof \WC_Order_Refund ) {
+				continue; // A refund record is not an order (its total is negative).
+			}
+			++$count;
 			$total += (float) $order->get_total();
 		}
-		return array( 'count' => count( $orders ), 'total' => $total );
+		return array( 'count' => $count, 'total' => $total );
 	}
 
 	/**

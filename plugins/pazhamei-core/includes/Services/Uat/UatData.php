@@ -187,6 +187,7 @@ final class UatData {
 			$back                = (int) $c['back'];
 			$registered[ $key ] = $back > 0 ? ( new DateTimeImmutable( $P[ min( $back, UatPlan::BACK ) ] . ' 09:00:00', wp_timezone() ) )->getTimestamp() : time();
 		}
+		$this->clear_old_data_of_logins();
 		$this->ids = UatPeople::create( $this->engine, $registered );
 		$this->say( 'Accounts: uat_customer, uat_kitchen, uat_admin and ' . ( count( UatPeople::CUSTOMERS ) - 1 ) . ' more customers (one unverified).' );
 
@@ -206,6 +207,27 @@ final class UatData {
 		);
 	}
 
+	/**
+	 * The owner's three logins may hold packs and orders from earlier checks; they would collide with the story
+	 * (orders never overlap), so their engine data and WooCommerce orders are deleted first.
+	 */
+	private function clear_old_data_of_logins(): void {
+		$ids    = array();
+		$orders = 0;
+		foreach ( array( 'uat_customer', 'uat_kitchen', 'uat_admin' ) as $login ) {
+			$user = get_user_by( 'login', $login );
+			if ( ! $user ) {
+				continue;
+			}
+			$ids[] = (int) $user->ID;
+			foreach ( wc_get_orders( array( 'limit' => -1, 'customer_id' => (int) $user->ID, 'status' => array_keys( wc_get_order_statuses() ), 'return' => 'objects' ) ) as $order ) {
+				$order->delete( true );
+				++$orders;
+			}
+		}
+		UatRepository::delete_customer_data( $ids );
+		$this->say( 'Cleared earlier test data of the three logins (' . $orders . ' old order(s)) so the story starts clean.' );
+	}
 	/* ---------- Static things ---------- */
 
 	/**
@@ -282,13 +304,17 @@ final class UatData {
 		$this->at( $P[7], '10:00', fn() => $this->order( 'sneha_cancelled', 'sneha', 'D6', array( 'NONVEG' => 1 ), $P[5] ) );
 		$this->at( $P[7], '14:00', fn() => $this->end_order( 'sneha_cancelled', 'cancelled' ) );
 
-		// The nightly rhythm for every day of the story: 00:10 status, noon deliveries, 20:00 lock, 23:30 close.
-		for ( $k = UatPlan::BACK; $k >= 1; $k-- ) {
-			$day = $P[ $k ];
-			$this->at( $day, '00:10', fn() => $this->engine->pack_status_job()->run( Actor::system() ) );
-			$this->at( $day, '12:00', fn() => $this->deliver( $day, 2 === $k ? array( 'meera' ) : array(), 1 === $k ? array( 'meera', 'bala' ) : array() ) );
-			$this->at( $day, '20:00', fn() => $this->engine->lock_job()->run( Actor::system() ) );
-			$this->at( $day, '23:30', fn() => $this->engine->close_day_job()->run( Actor::system() ) );
+		// The nightly rhythm for every calendar day of the story, Sundays too (a Monday's cut-off is Sunday 20:00):
+		// 00:10 pack status, noon deliveries (service days), 20:00 lock, 23:30 close.
+		$calendar = $this->engine->calendar();
+		for ( $day = $P[ UatPlan::BACK ]; $day < $T; $day = Dates::add_days( $day, 1 ) ) {
+			$d = $day;
+			$this->at( $d, '00:10', fn() => $this->engine->pack_status_job()->run( Actor::system() ) );
+			if ( $calendar->is_service_day( $d ) ) {
+				$this->at( $d, '12:00', fn() => $this->deliver( $d, $P[2] === $d ? array( 'meera' ) : array(), $P[1] === $d ? array( 'meera', 'bala' ) : array() ) );
+			}
+			$this->at( $d, '20:00', fn() => $this->engine->lock_job()->run( Actor::system() ) );
+			$this->at( $d, '23:30', fn() => $this->engine->close_day_job()->run( Actor::system() ) );
 		}
 		$this->at( $T, '00:10', fn() => $this->engine->pack_status_job()->run( Actor::system() ) );
 	}
