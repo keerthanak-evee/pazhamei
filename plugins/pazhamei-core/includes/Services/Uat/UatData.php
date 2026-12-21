@@ -589,6 +589,12 @@ final class UatData {
 	 */
 	private function other_packs(): int {
 		$uat   = array_map( static fn( $u ) => (int) $u->ID, UatPeople::tagged() );
+		foreach ( array( 'uat_customer', 'uat_kitchen', 'uat_admin' ) as $login ) { // The owner's three logins count as UAT even before they are tagged.
+			$user = get_user_by( 'login', $login );
+			if ( $user ) {
+				$uat[] = (int) $user->ID;
+			}
+		}
 		$count = 0;
 		foreach ( $this->engine->stores->subscriptions->customer_ids( array( 'active', 'paused', 'queued', 'completed', 'cancelled', 'refunded' ) ) as $customer_id ) {
 			if ( ! in_array( (int) $customer_id, $uat, true ) ) {
