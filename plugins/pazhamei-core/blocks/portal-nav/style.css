@@ -114,7 +114,8 @@
 }
 
 @media (max-width: 781px) {
-	.pz-portal-nav__wide {
+	/* Heavier than core's ".wp-block-buttons > .wp-block-button" rule, so a page with a core Button block (Meals) cannot show these on phones. */
+	.wp-block-buttons > .wp-block-button.pz-portal-nav__wide {
 		display: none;
 	}
 
