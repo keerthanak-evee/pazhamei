@@ -24,6 +24,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - This repo's root is the site's `wp-content` folder. Only our own code is tracked (see `.gitignore`).
 - WordPress 6.9+, WooCommerce, Razorpay for WooCommerce, FluentSMTP, Create Block Theme.
 - Timezone: Asia/Kolkata (IST). Currency: INR. All date logic uses `wp_timezone()`, never server time or UTC.
+- **Checking the time (IST).** The 19:45 to 20:15 IST window is checked against real India time every time, before any deploy and again before the first command on a server. On this Windows machine plain `date` already shows IST; never put a `TZ=...` prefix on `date` in Git Bash (it ignores the name and prints UTC, which once made 23:50 IST look like 18:20). Reliable ways: plain `date` locally; `php -r 'echo (new DateTime("now", new DateTimeZone("Asia/Kolkata")))->format("Y-m-d H:i T");'`; on a server `date -u` plus 5:30, or `TZ=Asia/Kolkata date` (Linux servers honour it). A time printed with "GMT" or "UTC" is not IST. Server logs and WP-CLI file times are UTC. Write times in docs as IST only after converting.
 - Environments: `local` (LocalWP) → `staging` (UAT: the WordPress.com staging site) → `production` (WordPress.com Commerce plan, https://pazhamei.com). Hosting changed from Hostinger to WordPress.com in Phase 2; Hostinger now only registers the domain and hosts its DNS. Read the type with `wp_get_environment_type()`.
 
 ## Servers (WordPress.com, Phase 2)
