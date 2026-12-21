@@ -43,7 +43,7 @@ final class AllergyList {
 	 */
 	public static function build( array $lunches ): array {
 		$out = array();
-		foreach ( $lunches as $row ) {
+		foreach ( self::per_customer( $lunches ) as $row ) {
 			$allergens    = array();
 			foreach ( (array) ( $row['allergens'] ?? array() ) as $item ) {
 				$name = trim( (string) ( is_array( $item ) ? ( $item['name'] ?? '' ) : $item ) );
@@ -69,7 +69,7 @@ final class AllergyList {
 				'name'            => (string) ( $row['name'] ?? '' ),
 				'area'            => (string) ( $row['area'] ?? '' ),
 				'meal_type'       => $type,
-				'meal_type_label' => Plans::MEAL_TYPES[ $type ] ?? $type,
+				'meal_type_label' => LunchMix::label( (array) ( $row['mix'] ?? array( $type => 1 ) ) ),
 				'allergens'       => $allergens,
 				'instructions'    => $instructions,
 				'severe'          => in_array( 'severe', array_column( $allergens, 'severity' ), true ),
@@ -82,6 +82,32 @@ final class AllergyList {
 			static fn( $a, $b ) => array( $type_order[ $a['meal_type'] ] ?? 9, strtolower( $a['name'] ) ) <=> array( $type_order[ $b['meal_type'] ] ?? 9, strtolower( $b['name'] ) )
 		);
 		return $out;
+	}
+
+	/**
+	 * One row per customer: their lunches of the day are one delivery, e.g.
+	 * "2 × Veg, 1 × Non-Veg" (rule 5). Rows may carry 'quantity' (lunches of that type).
+	 *
+	 * @param array<int, array<string, mixed>> $lunches Rows.
+	 * @return array<int, array<string, mixed>> Rows with 'mix'; meal_type is the first type.
+	 */
+	private static function per_customer( array $lunches ): array {
+		$rows = array();
+		foreach ( $lunches as $row ) {
+			$id   = (int) ( $row['customer_id'] ?? 0 );
+			$type = (string) ( $row['meal_type'] ?? '' );
+			$qty  = max( 1, (int) ( $row['quantity'] ?? 1 ) );
+			if ( ! isset( $rows[ $id ] ) ) {
+				$rows[ $id ]        = $row;
+				$rows[ $id ]['mix'] = array();
+			}
+			$rows[ $id ]['mix'][ $type ] = ( $rows[ $id ]['mix'][ $type ] ?? 0 ) + $qty;
+		}
+		foreach ( $rows as $id => $row ) {
+			$rows[ $id ]['mix']       = LunchMix::sorted( $row['mix'] );
+			$rows[ $id ]['meal_type'] = (string) array_key_first( $rows[ $id ]['mix'] );
+		}
+		return array_values( $rows );
 	}
 
 	/**

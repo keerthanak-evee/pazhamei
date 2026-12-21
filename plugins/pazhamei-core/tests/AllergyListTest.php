@@ -84,4 +84,16 @@ final class AllergyListTest extends TestCase {
 		);
 		$this->assertSame( array( 'Anitha', 'ravi', 'Bala' ), array_column( $list, 'name' ), 'Blank instructions alone do not list a customer' );
 	}
+
+	public function test_one_row_per_customer_with_all_their_lunches(): void {
+		$list = AllergyList::build(
+			array(
+				array( "customer_id" => 7, "name" => "Anitha", "area" => "", "meal_type" => "NONVEG", "quantity" => 1, "allergens" => array( array( "name" => "Peanuts", "severity" => "severe" ) ), "instructions" => "" ),
+				array( "customer_id" => 7, "name" => "Anitha", "area" => "", "meal_type" => "VEG", "quantity" => 2, "allergens" => array( array( "name" => "Peanuts", "severity" => "severe" ) ), "instructions" => "" ),
+			)
+		);
+		$this->assertCount( 1, $list );
+		$this->assertSame( "2 × Veg, 1 × Non-Veg", $list[0]["meal_type_label"] );
+		$this->assertSame( "VEG", $list[0]["meal_type"] );
+	}
 }

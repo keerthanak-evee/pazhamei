@@ -109,7 +109,8 @@ final class KitchenService {
 				(string) $order['meal_type'],
 				is_array( $address ) ? $address : array(),
 				is_array( $allergens ) ? $allergens : array(),
-				(string) ( $order['instructions'] ?? '' )
+				(string) ( $order['instructions'] ?? '' ),
+				(int) ( $order['quantity'] ?? 1 )
 			);
 		}
 		return $rows;
@@ -132,7 +133,8 @@ final class KitchenService {
 				$day->meal_type,
 				$pack ? $this->engine->customers->delivery_address( $pack ) : array(),
 				$stores->profiles->allergens( $day->customer_id ),
-				(string) ( $profile['instructions'] ?? '' )
+				(string) ( $profile['instructions'] ?? '' ),
+				$pack ? $pack->quantity : 1
 			);
 		}
 		return $rows;
@@ -146,15 +148,17 @@ final class KitchenService {
 	 * @param array<string, mixed>  $address      Delivery address (name, address_2, city, postcode).
 	 * @param array<int, mixed>     $allergens    {name, severity} items.
 	 * @param string                $instructions Special instructions.
+	 * @param int                   $quantity     Lunches of this type.
 	 * @return array<string, mixed>
 	 */
-	private static function row( int $customer_id, string $meal_type, array $address, array $allergens, string $instructions ): array {
+	private static function row( int $customer_id, string $meal_type, array $address, array $allergens, string $instructions, int $quantity = 1 ): array {
 		$name = trim( (string) ( $address['name'] ?? '' ) );
 		return array(
 			'customer_id'  => $customer_id,
 			'name'         => '' !== $name ? $name : 'Customer #' . $customer_id,
 			'area'         => self::area( $address ),
 			'meal_type'    => $meal_type,
+			'quantity'     => $quantity,
 			'allergens'    => $allergens,
 			'instructions' => $instructions,
 		);
