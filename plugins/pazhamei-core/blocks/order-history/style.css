@@ -7,6 +7,7 @@
 
 /* Subscriptions table: same look as the menu table. */
 .pz-history__scroll {
+	position: relative; /* keeps the screen-reader-only text of the table inside the scroll box */
 	overflow-x: auto;
 	border: 1px solid var(--pzd-line, #e7e2d4);
 	border-radius: 14px;
