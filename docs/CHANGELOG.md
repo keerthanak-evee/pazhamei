@@ -11,6 +11,26 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026: order builder, several lunches a day, delivery charges, start-date calendar
+
+**Live:** local only (waiting for the owner's review of the screens in `design/compare/order-builder/`).
+
+- **Customers build an order** on /account/order/: one plan length (Trial, 6-day, 26-day), 1 to 5 lunches a day
+  in any mix of Veg, Non-Veg and Mixed (the 5 is a setting), a coupon, and the meal total. Plan cards show
+  "from ₹…" and **Choose this plan**; visitors sign in first and come back to the builder.
+- **Delivery & payment** (the checkout): steps bar, Edit order, "Delivery address", a delivery line
+  "Delivery to <area> · 26 days × ₹20" from the new **Delivery areas** table (Pazhamei → Delivery areas,
+  replaces "Served pincodes"), an unserved pincode blocks payment, and a start-date calendar with the end date.
+  Coupons never discount delivery.
+- **All lunches of an order start and are delivered together**; skip, pause and holidays apply to the whole day.
+  A renewal starts after the current plans end.
+- **After purchase:** one email per order with every lunch, coupon, delivery and total; the order page, dashboard
+  and kitchen allergy list show "2 × Veg, 1 × Non-Veg". Kitchen counts add up lunches.
+
+Commits: `1bfec73`, `4404a38` to `751d858`, screens `f408413`.
+
+---
+
 ## 17 Dec 2026 (late night): பழமெய், site icon, WhatsApp chat with a message
 
 **Live:** local, staging (~20:31 IST) and production (~20:33 IST), code at `efae771`.
