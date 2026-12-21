@@ -13,14 +13,14 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 21 Dec 2026 (evening): kitchen Deliveries page, "Not confirmed by kitchen"
 
-**Live:** local only (owner reviews the screens before staging and production).
+**Live:** local, staging (~17:45 IST) and production (~17:50 IST), code at `03d54ed` (plugin 0.10.0, theme 0.15.4). Store open stays off on production; no kitchen account exists there yet.
 
 - **Kitchen:** new **Deliveries** page (`/kitchen/deliveries`, menu item after Allergies): one row per customer for today ("2 × Veg, 1 × Non-Veg"), area and status filters, done / remaining / not delivered counts, an allergy flag, big buttons for phones. Delivered / Not delivered per row, or tick rows (or Select all for the filter) and mark them together after a confirmation. Any mark can be undone for 15 minutes. Marking a row marks all that customer's lunches that day.
 - **23:30 close:** lunches nobody marked are now closed as **Unconfirmed**, not Delivered. They still count as served (end dates do not change). The customer just sees the day's meal; only a kitchen mark shows "Delivered" (also a badge on My meals).
 - **Admin:** Pazhamei → Deliveries (and a dashboard box) list Not delivered, Not confirmed by kitchen, and Pending (today from 18:00); the 20:05 summary email carries the same list. Nothing is credited or refunded automatically.
 - Who marked and when is saved on each order (plugin 0.10.0, theme 0.15.4).
 
-Commits: see git log ("Kitchen Deliveries page").
+Commits: `03d54ed`.
 
 ---
 
