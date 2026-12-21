@@ -18,7 +18,9 @@ namespace Pazhamei\Emails;
 
 use Pazhamei\Repositories\SentLogRepository;
 use Pazhamei\Services\Engine;
+use Pazhamei\Domain\Money;
 use Pazhamei\Settings;
+use Pazhamei\Woo\PlanCart;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -73,6 +75,33 @@ final class Boot {
 	/**
 	 * The live Notifications: real engine, MySQL sent log, WooCommerce mailer.
 	 */
+	/**
+	 * The money lines of an order for the activation email: meals, coupon,
+	 * delivery (as charged at purchase) and the total.
+	 *
+	 * @param int $order_id WooCommerce order.
+	 * @return string[]
+	 */
+	public static function order_money( int $order_id ): array {
+		$order = function_exists( 'wc_get_order' ) ? wc_get_order( $order_id ) : null;
+		if ( ! $order instanceof \WC_Order ) {
+			return array();
+		}
+		$lines = array( 'Meals ' . Money::rupees( (float) $order->get_subtotal() ) );
+		foreach ( $order->get_coupon_codes() as $code ) {
+			$lines[] = 'Coupon ' . strtoupper( $code );
+		}
+		if ( (float) $order->get_discount_total() > 0 ) {
+			$lines[] = 'Discount −' . Money::rupees( (float) $order->get_discount_total() );
+		}
+		$delivery = PlanCart::order_delivery( $order );
+		if ( ! empty( $delivery['label'] ) ) {
+			$lines[] = $delivery['label'] . ' ' . Money::rupees( (float) ( $delivery['total'] ?? 0 ) );
+		}
+		$lines[] = 'Total ' . Money::rupees( (float) $order->get_total() );
+		return $lines;
+	}
+
 	public static function notifications(): Notifications {
 		return new Notifications(
 			Engine::live(),
@@ -95,6 +124,7 @@ final class Boot {
 				'support_url'            => home_url( '/account/support/' ),
 				'orders_url'             => home_url( '/kitchen/allergens/?day=next' ), // Phase 7: the kitchen's own list for tomorrow.
 				'site_url'               => home_url( '/plans/' ),
+				'order_money'            => array( self::class, 'order_money' ),
 			)
 		);
 	}

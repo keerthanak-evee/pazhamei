@@ -24,6 +24,7 @@ namespace Pazhamei\Emails;
 use Pazhamei\Domain\AllergyList;
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\DayStatus;
+use Pazhamei\Domain\LunchMix;
 use Pazhamei\Domain\PackStatus;
 use Pazhamei\Domain\Plans;
 use Pazhamei\Domain\Reminders;
@@ -87,13 +88,33 @@ final class Notifications {
 		if ( ! $pack ) {
 			return false;
 		}
-		$dates = array();
-		foreach ( $this->engine->stores->schedule->for_customer( $pack->customer_id ) as $day ) {
-			if ( $day->subscription_id === $pack->id && DayStatus::uses_meal( $day->status ) ) {
-				$dates[] = Dates::weekday_name( $day->service_date ) . ' ' . Dates::display( $day->service_date );
+		// One email for the whole order: every pack (meal type) bought with this one.
+		$packs = array( $pack->id => $pack );
+		if ( $pack->order_id > 0 ) {
+			foreach ( $this->engine->stores->subscriptions->for_order( $pack->order_id ) as $sibling ) {
+				if ( $sibling->customer_id === $pack->customer_id && $sibling->plan_code === $pack->plan_code ) {
+					$packs[ $sibling->id ] = $sibling;
+				}
 			}
 		}
-		$view = DashboardView::pack( $pack );
+		$mix = array();
+		foreach ( $packs as $one ) {
+			$mix[ $one->meal_type ] = ( $mix[ $one->meal_type ] ?? 0 ) + max( 1, $one->quantity );
+		}
+
+		$days = array();
+		foreach ( $this->engine->stores->schedule->for_customer( $pack->customer_id ) as $day ) {
+			if ( isset( $packs[ $day->subscription_id ] ) && DayStatus::uses_meal( $day->status ) ) {
+				$days[ $day->service_date ] = true; // One delivery a day, whatever the number of lunches.
+			}
+		}
+		ksort( $days );
+		$dates = array();
+		foreach ( array_keys( $days ) as $date ) {
+			$dates[] = Dates::weekday_name( $date ) . ' ' . Dates::display( $date );
+		}
+		$view  = DashboardView::pack( $pack );
+		$money = is_callable( $this->config['order_money'] ?? null ) && $pack->order_id > 0 ? (array) ( $this->config['order_money'] )( $pack->order_id ) : array();
 
 		return $this->deliver(
 			'pack_activated',
@@ -102,7 +123,9 @@ final class Notifications {
 			array(
 				'plan'       => $view['name'] . ' (' . $view['label'] . ')',
 				'plan_label' => $view['label'],
-				'meal_type' => $view['mealType'],
+				'meal_type' => LunchMix::label( $mix ),
+				'lunches'   => LunchMix::total( $mix ),
+				'money'     => array_values( array_map( 'strval', $money ) ),
 				'start'     => null === $pack->start_date ? 'the day after your current pack ends' : $view['start'],
 				'end'       => null === $pack->end_date ? 'to be confirmed' : $view['end'],
 				'dates'     => $dates,

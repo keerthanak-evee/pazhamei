@@ -264,4 +264,16 @@ final class MultiLunchTest extends TestCase {
 		$this->assertSame( '2 × Veg, 1 × Non-Veg', $monday['mealType'] );
 		$this->assertTrue( $monday['canSkip'] );
 	}
+
+	public function test_dashboard_shows_one_order_as_one_plan(): void {
+		$kit = new TestKit();
+		$kit->buy_order( 7, 'D6', array( 'VEG' => 2, 'NONVEG' => 1 ) );
+		$kit->buy_order( 7, 'D26', array( 'MIXED' => 1 ) );
+		$view = \Pazhamei\Services\DashboardView::build( $kit->engine, 7 );
+
+		$this->assertSame( '2 × Veg, 1 × Non-Veg', $view['current']['mealType'] );
+		$this->assertSame( 3, $view['current']['lunches'] );
+		$this->assertCount( 1, $view['queued'], 'The renewal is one queued plan' );
+		$this->assertSame( 'Mixed', $view['queued'][0]['mealType'] );
+	}
 }

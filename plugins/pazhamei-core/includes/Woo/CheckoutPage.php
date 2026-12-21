@@ -42,6 +42,7 @@ final class CheckoutPage {
 		add_filter( 'render_block_woocommerce/checkout', array( self::class, 'steps' ), 20 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'words' ), 20 );
 		add_filter( 'woocommerce_get_item_data', array( self::class, 'item_data' ), 10, 2 );
+		add_action( 'woocommerce_checkout_create_order_line_item', array( self::class, 'line_meta' ), 10, 3 );
 	}
 
 	/**
@@ -88,6 +89,19 @@ final class CheckoutPage {
 		$script = 'window.wp && wp.hooks && wp.hooks.addFilter("i18n.gettext_woocommerce","pazhamei/checkout-words",function(t,text){var w=' . wp_json_encode( self::WORDS ) . ';return Object.prototype.hasOwnProperty.call(w,text)?w[text]:t;});';
 		wp_enqueue_script( 'wp-hooks' );
 		wp_add_inline_script( 'wp-hooks', $script );
+	}
+
+	/**
+	 * Keep "Lunches: 2 a day · 12 in all" on the order line (order view, emails, admin).
+	 *
+	 * @param \WC_Order_Item_Product $item   Order line.
+	 * @param string                 $key    Cart item key.
+	 * @param array<string, mixed>   $values Cart item.
+	 */
+	public static function line_meta( $item, $key, $values ): void {
+		foreach ( self::item_data( array(), (array) $values ) as $row ) {
+			$item->add_meta_data( $row['key'], $row['value'], true );
+		}
 	}
 
 	/**

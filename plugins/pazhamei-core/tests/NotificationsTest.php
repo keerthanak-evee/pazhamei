@@ -66,6 +66,24 @@ final class NotificationsTest extends TestCase {
 		$this->assertSame( 'Sat 5 Dec 2026', $mail['data']['dates'][5] );
 	}
 
+	public function test_one_email_for_an_order_with_several_lunches(): void {
+		$packs  = $this->kit->buy_order( 7, 'D6', array( 'VEG' => 2, 'NONVEG' => 1 ) );
+		$notify = new Notifications(
+			$this->kit->engine,
+			$this->log,
+			$this->mailer,
+			static fn( int $id ): array => array( 'name' => 'Customer ' . $id, 'email' => 'c' . $id . '@example.test' ),
+			array( 'order_money' => static fn( int $order_id ): array => array( 'Meals ₹2,880', 'Total ₹3,000' ) )
+		);
+
+		$this->assertTrue( $notify->pack_activated( $packs[0]->id ) );
+		$mail = $this->mailer->sent[0];
+		$this->assertSame( '2 × Veg, 1 × Non-Veg', $mail['data']['meal_type'] );
+		$this->assertSame( 3, $mail['data']['lunches'] );
+		$this->assertCount( 6, $mail['data']['dates'], 'One line per delivery day, not per lunch' );
+		$this->assertSame( array( 'Meals ₹2,880', 'Total ₹3,000' ), $mail['data']['money'] );
+	}
+
 	public function test_a_manual_pack_gets_the_same_email(): void {
 		// A pack recorded by the owner is activated like any other: the same event, the same email.
 		$pack = $this->kit->buy( 7, 'D6', 'VEG', '2026-11-30', 9001 );

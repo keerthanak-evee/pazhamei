@@ -69,13 +69,18 @@ final class DashboardView {
 	public static function build( Engine $engine, int $customer_id, bool $confirming = false ): array {
 		$stores  = $engine->stores;
 		$packs   = $stores->subscriptions->for_customer( $customer_id, PackStatus::OPEN );
+		// Packs bought in one order (one per meal type) show as one plan: "2 × Veg, 1 × Non-Veg".
+		$groups = array();
+		foreach ( $packs as $pack ) {
+			$groups[ $pack->order_id > 0 ? 'o' . $pack->order_id : 'p' . $pack->id ][] = $pack;
+		}
 		$current = null;
 		$queued  = array();
-		foreach ( $packs as $pack ) {
-			if ( in_array( $pack->status, PackStatus::CURRENT, true ) && null === $current ) {
-				$current = $pack;
-			} elseif ( PackStatus::QUEUED === $pack->status ) {
-				$queued[] = $pack;
+		foreach ( $groups as $group ) {
+			if ( in_array( $group[0]->status, PackStatus::CURRENT, true ) && null === $current ) {
+				$current = $group;
+			} elseif ( PackStatus::QUEUED === $group[0]->status ) {
+				$queued[] = $group;
 			}
 		}
 
@@ -85,8 +90,8 @@ final class DashboardView {
 		return array(
 			'today'      => $engine->today(),
 			'cutoff'     => self::cutoff( $engine ),
-			'current'    => $current ? self::pack( $current ) : null,
-			'queued'     => array_map( array( self::class, 'pack' ), $queued ),
+			'current'    => $current ? self::pack( $current[0], $current ) : null,
+			'queued'     => array_map( static fn( array $group ): array => self::pack( $group[0], $group ), $queued ),
 			'pause'      => $pause ? self::pause( $pause, $engine->first_unlocked() ) : null,
 			'canPause'   => null !== $current && null === $pause,
 			'canResume'  => null !== $pause,
@@ -123,10 +128,15 @@ final class DashboardView {
 	/**
 	 * One pack for the summary.
 	 *
-	 * @param Pack $pack Pack.
+	 * @param Pack   $pack  Pack.
+	 * @param Pack[] $order All packs of its order (one per meal type); empty = just this pack.
 	 * @return array<string, mixed>
 	 */
-	public static function pack( Pack $pack ): array {
+	public static function pack( Pack $pack, array $order = array() ): array {
+		$mix = array();
+		foreach ( $order ? $order : array( $pack ) as $one ) {
+			$mix[ $one->meal_type ] = ( $mix[ $one->meal_type ] ?? 0 ) + max( 1, $one->quantity );
+		}
 		$slug = Plans::slug_for_code( $pack->plan_code );
 		$plan = Plans::all()[ $slug ] ?? array(
 			'name'  => $pack->plan_code,
@@ -136,7 +146,8 @@ final class DashboardView {
 			'id'          => $pack->id,
 			'name'        => $plan['name'],
 			'label'       => $plan['label'],
-			'mealType'    => Plans::MEAL_TYPES[ $pack->meal_type ] ?? $pack->meal_type,
+			'mealType'    => LunchMix::label( $mix ),
+			'lunches'     => LunchMix::total( $mix ),
 			'status'      => $pack->status,
 			'statusLabel' => self::PACK_LABELS[ $pack->status ] ?? $pack->status,
 			'total'       => $pack->total_meals,
