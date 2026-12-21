@@ -13,7 +13,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 21 Dec 2026 (night 2): customer Dashboard and left-pane pages redesigned
 
-**Live:** local only (plugin 0.12.0, theme 0.16.4). Screenshots next to the prototype screens: `design/compare/dashboard/`.
+**Live:** local, staging and production (21 Dec ~20:40 IST, plugin 0.12.0, theme 0.16.4; Store open still off). Screenshots next to the prototype screens: `design/compare/dashboard/`.
 
 - **Customers, Dashboard:** greeting with today's date and delivery area; **tomorrow's lunch** card (or Monday's when tomorrow is Sunday) with one row per meal type (count, main dish, ~kcal per box) from the published dated menu, "View N meals" popup with the five dishes, Skip / Undo skip before the cut-off, "Locked — on its way" after; **My plan** (days left, progress, meals left by type, last delivery, next plan, Manage plan, Pause / Resume); the **cut-off line** with live hours left; **Upcoming lunches** (next 3 service days, Sundays skipped); the **Kitchen story** card. States for no plan, paused and plan-starts-later. A day with no published menu says "Menu coming soon".
 - **Left pane** on every customer page: initials, name, email, Dashboard, Profile, Subscriptions, Payments & invoices, Support, Quick access (Lunch calendar). On phones it is one row you scroll sideways.
@@ -24,7 +24,8 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 - **Lunch calendar:** month view with the chosen day's meals and Skip / Undo.
 - **Admin:** Pazhamei → Settings → Kitchen story (title, text, link, picture).
 - Left for later (owner): ratings, saved meals / hearts, notification bell.
-- Commits: `c3701a9` and the commits that follow it.
+- **Checkout and Profile** both call address line 2 "Landmark" (hint: Nearby landmark, e.g. Opposite Saravana Stores).
+- Commits: `c3701a9`, `617cab2` and the Landmark and phone-overflow fixes after them.
 
 ---
 ## 21 Dec 2026 (late): the real 12-week menu, shown as a rotation
