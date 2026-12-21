@@ -76,11 +76,11 @@ final class EmailVerificationTest extends TestCase {
 		$kit = new TestKit();
 		$this->assertSame(
 			array( CheckoutCheck::UNVERIFIED ),
-			CheckoutCheck::errors( $kit->engine, 7, array( 'D6' ), '2026-11-30', '9123456789', '600002', '22 Temple Road', false )
+			CheckoutCheck::errors( $kit->engine, 7, CheckoutCheckTest::lines( array( 'D6' ) ), '2026-11-30', '9123456789', '600002', '22 Temple Road', false )
 		);
 		$this->assertSame(
 			array(),
-			CheckoutCheck::errors( $kit->engine, 7, array( 'D6' ), '2026-11-30', '9123456789', '600002', '22 Temple Road', true )
+			CheckoutCheck::errors( $kit->engine, 7, CheckoutCheckTest::lines( array( 'D6' ) ), '2026-11-30', '9123456789', '600002', '22 Temple Road', true )
 		);
 	}
 }

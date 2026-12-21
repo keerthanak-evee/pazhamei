@@ -16,6 +16,7 @@ namespace Pazhamei\Admin;
 
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\MenuRotation;
+use Pazhamei\Domain\Plans;
 use DateTimeImmutable;
 use Pazhamei\Cron\JobStatus;
 use Pazhamei\Cron\Scheduler;
@@ -71,6 +72,11 @@ final class SettingsPage {
 			AdminUi::back( self::SLUG, array(), '', 'The cutoff time must look like 20:00.' );
 		}
 		$meals  = (int) AdminUi::post( 'renewal_reminder_meals' );
+		$max_lunches = (int) AdminUi::post( 'max_lunches_per_order' );
+		$start_days  = (int) AdminUi::post( 'start_max_days' );
+		if ( $max_lunches < 1 || $max_lunches > Plans::MAX_QUANTITY || $start_days < 1 || $start_days > 90 ) {
+			AdminUi::back( self::SLUG, array(), '', 'Orders: lunches per order must be 1 to ' . Plans::MAX_QUANTITY . ', and the latest start 1 to 90 days ahead.' );
+		}
 		$first  = (int) AdminUi::post( 'paused_first_days' );
 		$repeat = (int) AdminUi::post( 'paused_repeat_days' );
 		if ( $meals < 1 || $meals > 10 || $first < 1 || $first > 365 || $repeat < 1 || $repeat > 365 ) {
@@ -112,6 +118,8 @@ final class SettingsPage {
 		Settings::set( 'cutoff_time', $cutoff );
 		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
 		Settings::set( 'renewal_reminder_meals', $meals );
+		Settings::set( 'max_lunches_per_order', $max_lunches );
+		Settings::set( 'start_max_days', $start_days );
 		Settings::set( 'paused_first_days', $first );
 		Settings::set( 'paused_repeat_days', $repeat );
 		Settings::set( 'menu_rotation_weeks', $rotation );
@@ -169,6 +177,8 @@ final class SettingsPage {
 					<tr><th><label for="pz-cutoff">Cutoff time (IST)</label></th><td><input type="text" id="pz-cutoff" name="cutoff_time" value="<?php echo esc_attr( (string) Settings::get( 'cutoff_time' ) ); ?>" size="6"> <span class="description">Changes for a day close at this time on the day before.</span></td></tr>
 					<tr><th>Auto-mark delivered</th><td><label><input type="checkbox" name="auto_mark_delivered" value="1" <?php checked( (bool) Settings::get( 'auto_mark_delivered' ) ); ?>> At 23:30, locked days not marked failed count as delivered.</label></td></tr>
 					<tr><th>Delivery areas</th><td><a href="<?php echo esc_url( AdminUi::url( DeliveryAreasPage::SLUG ) ); ?>">Pazhamei → Delivery areas</a><p class="description">Pincodes we deliver to, with each area's delivery charge per day.</p></td></tr>
+					<tr><th><label for="pz-max-lunches">Lunches per order</label></th><td>At most <input type="number" min="1" max="<?php echo esc_attr( (string) Plans::MAX_QUANTITY ); ?>" id="pz-max-lunches" name="max_lunches_per_order" value="<?php echo esc_attr( (string) Settings::max_lunches() ); ?>" size="3"> lunches a day in one order (any mix of Veg, Non-Veg and Mixed). The trial is always 1.</td></tr>
+					<tr><th><label for="pz-start-days">Latest start date</label></th><td><input type="number" min="1" max="90" id="pz-start-days" name="start_max_days" value="<?php echo esc_attr( (string) Settings::start_max_days() ); ?>" size="3"> days from today.</td></tr>
 					<tr><th><label for="pz-meals">Renewal reminder</label></th><td>Send when <input type="number" min="1" max="10" id="pz-meals" name="renewal_reminder_meals" value="<?php echo esc_attr( (string) Settings::get( 'renewal_reminder_meals' ) ); ?>" size="3"> meals are left (09:00 IST).</td></tr>
 					<tr><th>Paused-a-while reminder</th><td>First after <input type="number" min="1" max="365" name="paused_first_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_first_days' ) ); ?>"> days paused, then every <input type="number" min="1" max="365" name="paused_repeat_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_repeat_days' ) ); ?>"> days.</td></tr>
 					<tr><th><label for="pz-rotation">Menu rotation</label></th><td>

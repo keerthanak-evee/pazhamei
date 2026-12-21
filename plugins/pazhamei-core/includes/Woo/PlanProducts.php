@@ -66,6 +66,7 @@ final class PlanProducts {
 	public static function register(): void {
 		add_filter( 'woocommerce_variation_is_purchasable', array( self::class, 'purchasable' ), 10, 2 );
 		add_filter( 'woocommerce_is_purchasable', array( self::class, 'purchasable' ), 10, 2 );
+		add_action( 'init', array( self::class, 'upgrade' ), 20 ); // After WooCommerce registers the product post type.
 	}
 
 	/**
@@ -108,6 +109,31 @@ final class PlanProducts {
 			return false;
 		}
 		return (bool) $purchasable;
+	}
+
+	/** Option: the plan-product changes already applied on this site. */
+	private const UPGRADE_OPTION = 'pz_plan_products_version';
+
+	/** Version of the plan-product changes below. */
+	private const UPGRADE_VERSION = '0.9.1';
+
+	/**
+	 * Once per site (0.9.1): plan products allow a quantity (lunches a day), so
+	 * "sold individually" is turned off on the three existing plan products.
+	 * Prices, names and variations are not touched.
+	 */
+	public static function upgrade(): void {
+		if ( version_compare( (string) get_option( self::UPGRADE_OPTION, '0' ), self::UPGRADE_VERSION, '>=' ) ) {
+			return;
+		}
+		foreach ( array( 'TRIAL', 'D6', 'D26' ) as $code ) {
+			$product = wc_get_product( self::find( $code ) );
+			if ( $product instanceof WC_Product && $product->get_sold_individually() ) {
+				$product->set_sold_individually( false );
+				$product->save();
+			}
+		}
+		update_option( self::UPGRADE_OPTION, self::UPGRADE_VERSION, false );
 	}
 
 	/**
@@ -196,7 +222,7 @@ final class PlanProducts {
 		$product->set_slug( 'plan-' . $slug );
 		$product->set_status( 'publish' );
 		$product->set_catalog_visibility( 'hidden' );
-		$product->set_sold_individually( true );
+		$product->set_sold_individually( false ); // The quantity is lunches a day (rule 5, 21 Dec 2026).
 		$product->set_virtual( true );
 		$product->set_short_description( '[EDIT] Placeholder prices. ' . $plan['summary'] );
 		$product->set_attributes( array( $attribute ) );

@@ -26,8 +26,14 @@ final class EngineConfig {
 	public bool $trial_enabled;
 	public DateTimeZone $timezone;
 
-	/** @var string[] Pincodes we deliver to; empty = every pincode ([EDIT] until the owner adds them). */
+	/** @var string[] Pincodes we deliver to: the active rows of Delivery areas (0.9.0). */
 	public array $delivery_pincodes;
+
+	/** Lunches a day allowed in one order (setting max_lunches_per_order). */
+	public int $max_lunches = OrderRules::DEFAULT_MAX_LUNCHES;
+
+	/** Latest start date, in days from today (setting start_max_days). */
+	public int $start_max_days = StartDate::MAX_DAYS_AHEAD;
 
 	/**
 	 * @param string       $cutoff_time         'HH:MM' in IST (rule 3).

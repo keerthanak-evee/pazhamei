@@ -47,6 +47,8 @@ final class Settings {
 			'service_days'        => array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), // Sunday is always off (rule 1).
 			'delivery_pincodes'   => array(), // Before 0.9.0: served pincodes. Moved into Delivery areas (wp_pz_delivery_areas) by the installer; kept empty.
 			'plan_includes'       => array(), // Plan code => "what's included" lines, edited in Plans & Prices. Empty = the text in Domain\Plans.
+			'max_lunches_per_order' => 5,   // 21 Dec 2026: lunches a day in one order (1 to Plans::MAX_QUANTITY), any mix of types.
+			'start_max_days'      => 30,      // 21 Dec 2026: the latest start date, in days from today (rule 4).
 			'store_open'          => false,   // Phase 2: OFF until go-live. While off, only administrators can reach the cart and checkout.
 			'renewal_reminder_meals' => 2,   // Phase 6: "N meals left" renewal reminder is sent when a pack reaches this many meals left.
 			'paused_first_days'   => 14,      // Phase 6: first "paused a while" reminder after this many days paused.
@@ -148,15 +150,32 @@ final class Settings {
 	}
 
 	/**
+	 * Lunches a day allowed in one order (setting, kept between 1 and the engine ceiling).
+	 */
+	public static function max_lunches(): int {
+		return max( 1, min( Plans::MAX_QUANTITY, (int) self::get( 'max_lunches_per_order' ) ) );
+	}
+
+	/**
+	 * Latest start date, in days from today (setting, 1 to 90).
+	 */
+	public static function start_max_days(): int {
+		return max( 1, min( 90, (int) self::get( 'start_max_days' ) ) );
+	}
+
+	/**
 	 * The settings the subscription engine needs.
 	 */
 	public static function engine_config(): EngineConfig {
-		return new EngineConfig(
+		$config                 = new EngineConfig(
 			(string) self::get( 'cutoff_time' ),
 			(bool) self::get( 'auto_mark_delivered' ),
 			(bool) self::get( 'trial_enabled' ),
 			wp_timezone(),
 			DeliveryAreaService::served_pincodes() // Active pincodes in Delivery areas (0.9.0).
 		);
+		$config->max_lunches    = self::max_lunches();
+		$config->start_max_days = self::start_max_days();
+		return $config;
 	}
 }

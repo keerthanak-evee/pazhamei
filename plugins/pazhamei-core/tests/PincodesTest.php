@@ -44,10 +44,10 @@ final class PincodesTest extends TestCase {
 		$kit                                     = new TestKit();
 		$kit->engine->config->delivery_pincodes = array( '600032' );
 
-		$errors = CheckoutCheck::errors( $kit->engine, 7, array( 'D6' ), '2026-11-30', '9876543210', '600001', '12 Main Road' );
+		$errors = CheckoutCheck::errors( $kit->engine, 7, CheckoutCheckTest::lines( array( 'D6' ) ), '2026-11-30', '9876543210', '600001', '12 Main Road' );
 		$this->assertCount( 1, $errors );
 		$this->assertStringContainsString( '600001', $errors[0] );
 
-		$this->assertSame( array(), CheckoutCheck::errors( $kit->engine, 7, array( 'D6' ), '2026-11-30', '9876543210', '600032', '12 Main Road' ) );
+		$this->assertSame( array(), CheckoutCheck::errors( $kit->engine, 7, CheckoutCheckTest::lines( array( 'D6' ) ), '2026-11-30', '9876543210', '600032', '12 Main Road' ) );
 	}
 }

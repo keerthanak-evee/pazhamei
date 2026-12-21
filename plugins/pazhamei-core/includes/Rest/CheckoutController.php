@@ -18,7 +18,9 @@ namespace Pazhamei\Rest;
 
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\StartDate;
+use Pazhamei\Services\CheckoutCheck;
 use Pazhamei\Services\Engine;
+use Pazhamei\Woo\PlanCart;
 use WP_REST_Response;
 use WP_REST_Server;
 
@@ -60,20 +62,36 @@ final class CheckoutController {
 		return Guard::reply(
 			static function () {
 				$engine = Engine::live();
-				$days   = array();
-				$first  = '';
+				$window = CheckoutCheck::start_window( $engine, get_current_user_id() );
+				$plan   = PlanCart::plan_days( PlanCart::cart_lines() ); // Plan length in the cart, for the end dates.
 
-				foreach ( StartDate::options( $engine->now(), $engine->calendar(), $engine->cutoff() ) as $day ) {
+				if ( 'after_resume' === $window['mode'] ) {
+					return array(
+						'mode'    => 'after_resume',
+						'message' => StartDate::AFTER_RESUME,
+						'days'    => array(),
+					);
+				}
+
+				$days  = array();
+				$first = '';
+				foreach ( StartDate::options( $engine->now(), $engine->calendar(), $engine->cutoff(), $window['not_before'], $engine->config->start_max_days, $plan ) as $day ) {
 					$day['display'] = Dates::weekday_name( $day['date'] ) . ' ' . Dates::display( $day['date'] );
-					$days[]         = $day;
+					if ( isset( $day['end'] ) ) {
+						$day['endDisplay'] = Dates::weekday_name( $day['end'] ) . ', ' . Dates::display( $day['end'] );
+					}
+					$days[] = $day;
 					if ( '' === $first && 'ok' === $day['status'] ) {
 						$first = $day['date'];
 					}
 				}
 				return array(
-					'today'    => $engine->today(),
-					'earliest' => $first,
-					'days'     => $days,
+					'mode'       => 'pick',
+					'today'      => $engine->today(),
+					'earliest'   => $first,
+					'planDays'   => $plan,
+					'currentEnd' => $window['current_end'],
+					'days'       => $days,
 				);
 			}
 		);

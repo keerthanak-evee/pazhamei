@@ -101,7 +101,7 @@ final class CheckoutFields {
 				'label'      => __( 'Start date', 'pazhamei-core' ),
 				'location'   => 'order',
 				'type'       => 'text',
-				'required'   => true,
+				'required'   => false, // CheckoutCheck requires it, except while the current plan is on an open-ended pause.
 				'attributes' => array(
 					'autocomplete' => 'off',
 					'pattern'      => '[0-9]{4}-[0-9]{2}-[0-9]{2}',
@@ -173,7 +173,7 @@ final class CheckoutFields {
 	 * @param mixed    $value  Value.
 	 */
 	public static function validate_block_field( WP_Error $errors, $key, $value ): void {
-		if ( self::BLOCK_FIELD === $key && ! Dates::is_valid( trim( (string) $value ) ) ) {
+		if ( self::BLOCK_FIELD === $key && '' !== trim( (string) $value ) && ! Dates::is_valid( trim( (string) $value ) ) ) {
 			$errors->add( 'pz_start_date', __( 'Please enter the start date as YYYY-MM-DD, e.g. 2026-11-30.', 'pazhamei-core' ) );
 		}
 	}
@@ -188,28 +188,26 @@ final class CheckoutFields {
 		if ( ! $order instanceof WC_Order ) {
 			return;
 		}
-		$codes = array();
-		foreach ( $order->get_items() as $item ) {
-			$product = $item instanceof \WC_Order_Item_Product ? $item->get_product() : null;
-			$code    = $product ? PlanProducts::plan_code( $product ) : '';
-			if ( '' !== $code ) {
-				$codes[] = $code;
-			}
+		$lines = PlanCart::order_lines( $order );
+		if ( ! $lines ) {
+			return;
 		}
 
 		$errors = CheckoutCheck::errors(
 			Engine::live(),
 			(int) $order->get_customer_id(),
-			$codes,
+			$lines,
 			self::start_date( $order ),
 			$order->get_billing_phone(),
 			'' !== $order->get_shipping_postcode() ? $order->get_shipping_postcode() : $order->get_billing_postcode(),
 			'' !== $order->get_shipping_address_1() ? $order->get_shipping_address_1() : $order->get_billing_address_1(),
 			EmailVerificationService::is_verified( (int) $order->get_customer_id() )
 		);
+		$errors = array_merge( $errors, PlanCart::audit( $order ) ); // Prices, quantities and the delivery charge, from the server.
 		if ( $errors ) {
-			throw new RouteException( 'pz_checkout_rules', esc_html( implode( ' ', $errors ) ), 400 );
+			throw new RouteException( 'pz_checkout_rules', esc_html( implode( ' ', array_unique( $errors ) ) ), 400 );
 		}
+		PlanCart::snapshot( $order ); // The order keeps its own delivery line and lunches. WooCommerce saves the order next.
 	}
 
 	/* ---------- Classic checkout ---------- */
@@ -224,7 +222,7 @@ final class CheckoutFields {
 		$fields['order'][ self::CLASSIC_FIELD ] = array(
 			'type'     => 'date',
 			'label'    => __( 'Start date', 'pazhamei-core' ),
-			'required' => true,
+			'required' => false, // CheckoutCheck requires it, except while the current plan is on an open-ended pause.
 			'priority' => 5,
 		);
 		// Classic checkout has its own terms checkbox (the terms page is set), so only allergens here.
@@ -247,18 +245,10 @@ final class CheckoutFields {
 		if ( ! $errors instanceof WP_Error || ! function_exists( 'WC' ) || ! WC()->cart ) {
 			return;
 		}
-		$codes = array();
-		foreach ( WC()->cart->get_cart() as $line ) {
-			$code = isset( $line['data'] ) && $line['data'] instanceof \WC_Product ? PlanProducts::plan_code( $line['data'] ) : '';
-			if ( '' !== $code ) {
-				$codes[] = $code;
-			}
-		}
-
 		$messages = CheckoutCheck::errors(
 			Engine::live(),
 			get_current_user_id(),
-			$codes,
+			PlanCart::cart_lines(),
 			sanitize_text_field( (string) ( $data[ self::CLASSIC_FIELD ] ?? '' ) ),
 			(string) ( $data['billing_phone'] ?? '' ),
 			(string) ( ! empty( $data['shipping_postcode'] ) ? $data['shipping_postcode'] : ( $data['billing_postcode'] ?? '' ) ),
@@ -280,6 +270,9 @@ final class CheckoutFields {
 		$date = sanitize_text_field( (string) ( $data[ self::CLASSIC_FIELD ] ?? '' ) );
 		if ( $order instanceof WC_Order && Dates::is_valid( $date ) ) {
 			$order->update_meta_data( self::META, $date );
+		}
+		if ( $order instanceof WC_Order ) {
+			PlanCart::snapshot( $order );
 		}
 	}
 }

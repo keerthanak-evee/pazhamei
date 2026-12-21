@@ -3,8 +3,10 @@
  * CheckoutCheck: the business rules a plan order must pass before payment.
  *
  *  - Only signed-in customers with a confirmed email can buy (guest checkout is off).
- *  - One plan per order.
- *  - A valid start date (rule 4).
+ *  - The order rules (Domain\OrderRules): one plan length, 1 to N lunches,
+ *    trial alone with 1 lunch.
+ *  - A valid start date (rule 4), after the customer's current plans
+ *    (renewal), or none while the current plan is on an open-ended pause.
  *  - A delivery pincode we serve (an active row in Delivery areas; none while the table is empty).
  *  - Trial: switch on and the customer is eligible (rule 10).
  *
@@ -16,6 +18,7 @@
 
 namespace Pazhamei\Services;
 
+use Pazhamei\Domain\OrderRules;
 use Pazhamei\Domain\PackStatus;
 use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\StartDate;
@@ -40,7 +43,7 @@ final class CheckoutCheck {
 	 *
 	 * @param Engine   $engine      Engine.
 	 * @param int      $customer_id Signed-in user (0 for guests).
-	 * @param string[] $plan_codes  Plan code of each plan line in the cart.
+	 * @param array<int, array{plan_code: string, meal_type: string, quantity: int}> $lines Plan lines in the cart or order.
 	 * @param string   $start_date  Submitted start date.
 	 * @param string   $mobile      Billing phone.
 	 * @param string   $pincode     Delivery pincode.
@@ -48,8 +51,8 @@ final class CheckoutCheck {
 	 * @param bool     $verified    The account's email is confirmed (Domain\EmailVerification).
 	 * @return string[]
 	 */
-	public static function errors( Engine $engine, int $customer_id, array $plan_codes, string $start_date, string $mobile, string $pincode, string $address, bool $verified = true ): array {
-		if ( ! $plan_codes ) {
+	public static function errors( Engine $engine, int $customer_id, array $lines, string $start_date, string $mobile, string $pincode, string $address, bool $verified = true ): array {
+		if ( ! $lines ) {
 			return array(); // Not a plan order.
 		}
 		if ( $customer_id <= 0 ) {
@@ -59,14 +62,14 @@ final class CheckoutCheck {
 			return array( self::UNVERIFIED );
 		}
 
-		$errors = array();
-		if ( count( $plan_codes ) > 1 ) {
-			$errors[] = 'Please buy one plan at a time.';
-		}
+		$errors = OrderRules::errors( $lines, $engine->config->max_lunches, $engine->config->trial_enabled );
 
-		$start_error = StartDate::error( $start_date, $engine->now(), $engine->calendar(), $engine->cutoff() );
-		if ( null !== $start_error ) {
-			$errors[] = $start_error;
+		$window = self::start_window( $engine, $customer_id );
+		if ( 'pick' === $window['mode'] ) {
+			$start_error = StartDate::error( $start_date, $engine->now(), $engine->calendar(), $engine->cutoff(), $window['not_before'], $engine->config->start_max_days );
+			if ( null !== $start_error ) {
+				$errors[] = $start_error;
+			}
 		}
 
 		$pincode_error = Pincodes::refusal( $pincode, $engine->config->delivery_pincodes, true ); // Strict: Delivery areas only.
@@ -74,13 +77,37 @@ final class CheckoutCheck {
 			$errors[] = $pincode_error;
 		}
 
-		if ( in_array( 'TRIAL', $plan_codes, true ) ) {
+		if ( in_array( 'TRIAL', array_column( $lines, 'plan_code' ), true ) ) {
 			$refusal = $engine->trials()->refusal( $customer_id, $mobile, $pincode, $address );
 			if ( null !== $refusal ) {
 				$errors[] = $refusal;
 			}
 		}
 		return $errors;
+	}
+
+	/**
+	 * Which start dates this customer may pick (StartDate::renewal on their
+	 * open plans): mode 'pick' (not before not_before, if set) or
+	 * 'after_resume' (current plan on an open-ended pause: no date).
+	 *
+	 * @param Engine $engine      Engine.
+	 * @param int    $customer_id Customer.
+	 * @return array{mode: string, not_before: ?string, current_end: ?string}
+	 */
+	public static function start_window( Engine $engine, int $customer_id ): array {
+		if ( $customer_id <= 0 ) {
+			return array(
+				'mode'        => 'pick',
+				'not_before'  => null,
+				'current_end' => null,
+			);
+		}
+		return StartDate::renewal(
+			$engine->stores->subscriptions->for_customer( $customer_id, PackStatus::OPEN ),
+			$engine->stores->pauses->for_customer( $customer_id ),
+			$engine->calendar()
+		);
 	}
 
 	/**

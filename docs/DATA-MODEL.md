@@ -214,7 +214,7 @@ Who uses it (owner, 21 Dec 2026): checkout delivers only to active pincodes (an 
 
 | Option | Holds |
 |---|---|
-| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (before 0.9.0 the "Served pincodes"; moved into `wp_pz_delivery_areas` by the installer and kept empty), `store_open` (false), the contact and sharing settings `delivery_window` (`12:00–1:00 pm`), `support_email` (`support@pazhamei.com`), `phone`, `whatsapp`, `fssai`, `instagram_url`, `facebook_url`, `share_image_id` (0 = the hero photo) and `share_description` (empty = default; feedback fixes, 10 Dec 2026), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
+| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (before 0.9.0 the "Served pincodes"; moved into `wp_pz_delivery_areas` by the installer and kept empty), `max_lunches_per_order` (5: lunches a day in one order, 0.9.1), `start_max_days` (30: latest start date, days from today, 0.9.1), `store_open` (false), the contact and sharing settings `delivery_window` (`12:00–1:00 pm`), `support_email` (`support@pazhamei.com`), `phone`, `whatsapp`, `fssai`, `instagram_url`, `facebook_url`, `share_image_id` (0 = the hero photo) and `share_description` (empty = default; feedback fixes, 10 Dec 2026), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
 | `pz_version` | Plugin version last installed; the installer upgrades when `PZ_VERSION` is newer |
 | `pz_nav_menus` | Portal → `wp_navigation` post ID for the four header menus |
 | `_transient_pz_rl_enquiry_<hash>` | Enquiry rate limit: recent attempt times for one hashed IP. Expires after 15 minutes (Phase 1) |
@@ -248,6 +248,8 @@ Plan products are normal WooCommerce products (posts), created by `wp pz install
 | `_pz_meals` | variable product | 1, 6 or 26 |
 | `_pz_meal_type` | variation | `VEG`, `NONVEG` or `MIXED` (the variation's "Meal type" attribute is Veg / Non-Veg / Mixed) |
 
+"Sold individually" is **off** on the plan products from 0.9.1 (option `pz_plan_products_version` records that the one-time change ran), because the line quantity is lunches a day.
+
 ## Order meta (HPOS, Phase 3)
 
 Read and written only through `$order->get_meta()` / `update_meta_data()`.
@@ -255,7 +257,11 @@ Read and written only through `$order->get_meta()` / `update_meta_data()`.
 | Meta key | Holds |
 |---|---|
 | `_wc_other/pazhamei/start-date` | Start date from the block checkout's additional field `pazhamei/start-date` (written by WooCommerce) |
-| `_pz_start_date` | Start date from the classic checkout (and `wp pz simulate-order`). Activation reads this first, then the block field |
+| `_pz_start_date` | Start date from the classic checkout (and `wp pz simulate-order`). Activation reads this first, then the block field. Empty when the customer's plan was on an open-ended pause at purchase (the new plan starts after they resume) |
+| `_pz_delivery` | The delivery line, fixed at purchase (0.9.1): `pincode`, `area`, `per_day`, `days`, `total`, `label`. Also on the order as a fee line "Delivery to <area> · <days> days × ₹<per day>" (not taxable; coupons never discount it). Skips, pauses and address changes never change it |
+| `_pz_lunches` | Lunches a day by meal type, e.g. `{"VEG":2,"NONVEG":1}` (0.9.1) |
+
+Order lines: one line per meal type, **quantity = lunches a day** (1–5 in total, one plan length per order). Each line becomes a pack.
 
 ## wp_pz_support_tickets and wp_pz_support_messages (0.4.1)
 

@@ -161,7 +161,7 @@ final class DevCommands {
 
 		$billing = self::billing( $user );
 		$engine  = Engine::live();
-		$errors  = CheckoutCheck::errors( $engine, $user->ID, array( $plan['code'] ), $start, $billing['phone'], $billing['postcode'], $billing['address_1'] );
+		$errors  = CheckoutCheck::errors( $engine, $user->ID, array( array( 'plan_code' => $plan['code'], 'meal_type' => $meal_type, 'quantity' => 1 ) ), $start, $billing['phone'], $billing['postcode'], $billing['address_1'] );
 		if ( $errors ) {
 			WP_CLI::error( 'Checkout would refuse this order: ' . implode( ' ', $errors ) );
 		}

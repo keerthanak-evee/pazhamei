@@ -43,6 +43,7 @@ use Pazhamei\Storefront\SiteText;
 use Pazhamei\Woo\BuyLink;
 use Pazhamei\Woo\StoreGuard;
 use Pazhamei\Woo\CheckoutFields;
+use Pazhamei\Woo\PlanCart;
 use Pazhamei\Woo\HidePrices;
 use Pazhamei\Woo\ManualOrder;
 use Pazhamei\Woo\OrderHooks;
@@ -101,6 +102,7 @@ final class Plugin {
 		// Subscription engine (Phase 3).
 		PlanProducts::register();       // The trial switch on the plan products.
 		CheckoutFields::register();     // Start date field and plan rules at checkout.
+		PlanCart::register();           // Order rules in the cart, the delivery fee, the order's delivery snapshot.
 		OrderHooks::register();         // Paid order → pack; cancelled/refunded order → pack cancelled.
 		StoreGuard::register();         // "Store open" off: cart and checkout closed to everyone but administrators.
 		BuyLink::register();          // Plan card Buy button: one plan in the cart, then checkout.
