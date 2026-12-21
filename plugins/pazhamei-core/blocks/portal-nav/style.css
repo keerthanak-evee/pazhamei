@@ -47,3 +47,91 @@
 		font-size: 0.8rem;
 	}
 }
+
+/* Signed-in phones: the account buttons fold into one round account menu (no script: <details>). */
+.pz-portal-nav__menu {
+	display: none;
+	position: relative;
+}
+
+.pz-portal-nav__menu-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 50%;
+	border: 1px solid currentColor;
+	color: var(--wp--preset--color--oxblood, #5b090b);
+	cursor: pointer;
+	list-style: none;
+}
+
+.pz-portal-nav__menu-button::-webkit-details-marker {
+	display: none;
+}
+
+.pz-portal-nav__menu-button svg {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+}
+
+.pz-portal-nav__menu[open] .pz-portal-nav__menu-button {
+	color: #fff8ea;
+	background: var(--wp--preset--color--oxblood, #5b090b);
+	border-color: var(--wp--preset--color--oxblood, #5b090b);
+}
+
+.pz-portal-nav__menu-list {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 100;
+	min-width: 12rem;
+	margin: 0;
+	padding: 6px;
+	list-style: none;
+	background: var(--wp--preset--color--cream, #fff8e9);
+	border: 1px solid #e4d8c3;
+	border-radius: 12px;
+	box-shadow: var(--wp--preset--shadow--heritage, 0 10px 30px rgba(0, 0, 0, 0.12));
+}
+
+.pz-portal-nav__menu-list a {
+	display: block;
+	padding: 0.7rem 0.9rem;
+	border-radius: 8px;
+	color: var(--wp--preset--color--maroon, #33231d);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.pz-portal-nav__menu-list a:hover,
+.pz-portal-nav__menu-list a:focus-visible {
+	background: var(--wp--preset--color--parchment, #fbf3e2);
+}
+
+@media (max-width: 781px) {
+	.pz-portal-nav__wide {
+		display: none;
+	}
+
+	.pz-portal-nav__menu {
+		display: block;
+	}
+}
+
+@media (max-width: 480px) {
+	.pz-portal-nav__menu-button {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+}
+
+/* The header clips its corner ornaments; while the account menu is open, let the list drop below it. */
+.pz-site-header:has(.pz-portal-nav__menu[open]) {
+	overflow: visible;
+	overflow-x: clip;
+}

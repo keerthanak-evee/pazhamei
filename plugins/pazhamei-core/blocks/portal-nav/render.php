@@ -76,9 +76,23 @@ $pz_tel = Portals::STOREFRONT === PagePortal::current() ? SiteInfo::tel_href( Se
 			</div>
 		<?php endif; ?>
 		<?php foreach ( $pz_links as $pz_link ) : ?>
-			<div class="wp-block-button<?php echo 'outline' === $pz_link['style'] ? ' is-style-outline' : ''; ?>">
+			<div class="wp-block-button pz-portal-nav__wide<?php echo 'outline' === $pz_link['style'] ? ' is-style-outline' : ''; ?>">
 				<a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $pz_link['url'] ); ?>"><?php echo esc_html( $pz_link['label'] ); ?></a>
 			</div>
 		<?php endforeach; ?>
 	</div>
+	<?php if ( $pz_links ) : ?>
+		<?php // Phones: the same links behind one round account button, so they never cover the logo. ?>
+		<details class="pz-portal-nav__menu">
+			<summary class="pz-portal-nav__menu-button">
+				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+				<span class="screen-reader-text"><?php esc_html_e( 'Your account', 'pazhamei-core' ); ?></span>
+			</summary>
+			<ul class="pz-portal-nav__menu-list">
+				<?php foreach ( $pz_links as $pz_link ) : ?>
+					<li><a href="<?php echo esc_url( $pz_link['url'] ); ?>"><?php echo esc_html( $pz_link['label'] ); ?></a></li>
+				<?php endforeach; ?>
+			</ul>
+		</details>
+	<?php endif; ?>
 </div>
