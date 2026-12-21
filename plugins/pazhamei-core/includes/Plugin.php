@@ -106,7 +106,7 @@ final class Plugin {
 		PlanCart::register();           // Order rules in the cart, the delivery fee, the order's delivery snapshot.
 		OrderHooks::register();         // Paid order → pack; cancelled/refunded order → pack cancelled.
 		StoreGuard::register();         // "Store open" off: cart and checkout closed to everyone but administrators.
-		BuyLink::register();          // Plan card Buy button: one plan in the cart, then checkout.
+		BuyLink::register();          // Old Buy links open the order builder.
 		EmailBoot::register();          // Phase 6: email guard, WooCommerce email classes, event and job emails.
 		ManualOrder::register();       // Offline payment: never at checkout, only for orders the owner records.
 		TestPay::register();           // Local only: "Pazhamei Test Pay" marks orders paid, for testing.

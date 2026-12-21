@@ -129,55 +129,9 @@
 	line-height: 1.2;
 }
 
-/* ---------- Signed-in customers: meal type, price and Buy ---------- */
+/* ---------- Signed-in customers: price and Choose this plan ---------- */
 .pz-plan-cards > .woocommerce-notices-wrapper {
 	grid-column: 1 / -1;
-}
-
-.pz-plan-card__types {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin: 0 0 12px;
-	padding: 0;
-	border: 0;
-}
-
-.pz-plan-card__type {
-	position: relative;
-	cursor: pointer;
-}
-
-.pz-plan-card__type input {
-	position: absolute;
-	opacity: 0;
-	inset: 0;
-	margin: 0;
-	cursor: pointer;
-}
-
-.pz-plan-card__type > span {
-	display: inline-block;
-	min-height: 32px;
-	box-sizing: border-box;
-	padding: 5px 12px;
-	border: 1px solid #c9ad7a;
-	border-radius: 99px;
-	font-size: 14px;
-	font-weight: 600;
-	color: #5a3f2b;
-	background: #fffaf0;
-}
-
-.pz-plan-card__type input:checked + span {
-	color: #fff8ea;
-	background: var(--wp--preset--color--oxblood, #5b090b);
-	border-color: var(--wp--preset--color--oxblood, #5b090b);
-}
-
-.pz-plan-card__type input:focus-visible + span {
-	outline: 2px solid var(--wp--preset--color--turmeric, #ab815f);
-	outline-offset: 2px;
 }
 
 .pz-plan-card__price {
@@ -195,12 +149,30 @@
 	color: #40281d;
 }
 
+.pz-plan-card__from {
+	font-size: var(--wp--preset--font-size--small);
+	color: #6b5544;
+}
+
+/* Trial the customer can't buy: the reason, and the card a little faded. */
+.pz-plan-card__refusal {
+	margin: 0 0 12px;
+	font-size: var(--wp--preset--font-size--small);
+	color: #804323;
+}
+
+.pz-plan-card.is-unavailable .pz-plan-card__head,
+.pz-plan-card.is-unavailable .pz-plan-card__summary,
+.pz-plan-card.is-unavailable .pz-plan-card__includes {
+	opacity: 0.7;
+}
+
 .pz-plan-card__per {
 	font-size: var(--wp--preset--font-size--small);
 	color: #6b5544;
 }
 
-/* Enquire becomes the quieter, outlined button next to Buy. */
+/* The second button is the quieter, outlined one. */
 .pz-plan-card__actions .is-style-outline .wp-block-button__link {
 	color: var(--wp--preset--color--oxblood, #5b090b);
 	background: transparent;

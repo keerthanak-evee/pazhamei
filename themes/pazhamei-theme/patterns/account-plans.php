@@ -3,7 +3,7 @@
  * Title: Customer: Plans and prices
  * Slug: pazhamei/account-plans
  * Categories: pazhamei-account
- * Description: /account/plans, below the Plans hero. The plan cards in price mode on the oxblood band: choose Veg, Non-Veg or Mixed, see the price, Buy (checkout is the only booking flow).
+ * Description: /account/plans, below the Plans hero. The plan cards in price mode on the oxblood band: the lowest price and Choose this plan, which opens the order builder (/account/order/).
  * Viewport Width: 1400
  *
  * @package pazhamei-theme
