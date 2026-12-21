@@ -100,6 +100,9 @@ final class DayMeals {
 	 * @param string $today Today.
 	 */
 	public static function title( string $date, string $today ): string {
+		if ( $date === $today ) {
+			return 'Today’s lunch';
+		}
 		return Dates::add_days( $today, 1 ) === $date ? 'Tomorrow’s lunch' : self::long_weekday( $date ) . '’s lunch';
 	}
 

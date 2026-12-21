@@ -286,8 +286,9 @@ final class UatData {
 		// Lakshmi: 26-day Veg, paused until a date a few days ahead.
 		$this->at( $P[9], '10:00', fn() => $this->order( 'lakshmi', 'lakshmi', 'D26', array( 'VEG' => 1 ), $P[7] ) );
 		$this->at( $P[1], '11:00', fn() => $this->engine->pauses()->pause( $id['lakshmi'], $T, $N[2], $this->who( 'lakshmi' ), 'UAT: festival' ) );
-		// Bala: 6-day Veg that ends tomorrow ("ending soon").
+		// Bala: 6-day Veg ending soon; skips today (the next lunch shows with "Today: skipped").
 		$this->at( $P[5], '10:00', fn() => $this->order( 'bala', 'bala', 'D6', array( 'VEG' => 1 ), $P[4] ) );
+		$this->at( $P[1], '15:00', fn() => $this->engine->skips()->skip( $id['bala'], $T, $this->who( 'bala' ) ) ); // Today: skipped.
 		// uat_customer: 6-day, Veg 2 + Non-Veg 1, one skipped day, then a queued 26-day Mixed renewal.
 		$this->at( $P[5], '11:00', fn() => $this->order( 'customer', 'customer', 'D6', array( 'VEG' => 2, 'NONVEG' => 1 ), $P[3] ) );
 		$this->at( $P[4], '15:00', fn() => $this->engine->skips()->skip( $id['customer'], $P[2], $this->who( 'customer' ) ) );
@@ -348,7 +349,7 @@ final class UatData {
 		// Today, at the real time: the kitchen's morning.
 		$this->clock->real();
 		$T = $this->days['today'];
-		$this->deliver( $T, array( 'bala' ), array( 'meera', 'anand' ), true ); // Bala not delivered; Meera and Anand still pending.
+		$this->deliver( $T, array( 'anand' ), array( 'customer' ) ); // Meera delivered, Anand not delivered, uat_customer still pending (so the Dashboard shows Today's lunch).
 		// If it is already past the cut-off, the 20:00 job would have locked tomorrow: do it so the lists agree.
 		if ( $this->engine->is_locked( $this->days['next'][1] ) ) {
 			$this->engine->lock_job()->run( Actor::system() );
@@ -361,9 +362,8 @@ final class UatData {
 	 * @param string   $date      Y-m-d (the engine's today at this step).
 	 * @param string[] $failed    Keys marked Not delivered.
 	 * @param string[] $leave     Keys left unmarked (pending, then Unconfirmed at the 23:30 close).
-	 * @param bool     $only_some Today: only mark uat_customer as delivered besides the failed one.
 	 */
-	private function deliver( string $date, array $failed, array $leave, bool $only_some = false ): void {
+	private function deliver( string $date, array $failed, array $leave ): void {
 		$kitchen = new Actor( $this->ids['kitchen'], 'kitchen', '' );
 		$by_id   = array_flip( $this->ids );
 		$present = array();
@@ -375,9 +375,6 @@ final class UatData {
 		$ids  = array_keys( $present );
 		$fail = array_values( array_filter( $ids, fn( $i ) => in_array( $by_id[ $i ] ?? '', $failed, true ) ) );
 		$good = array_values( array_filter( $ids, fn( $i ) => ! in_array( $i, $fail, true ) && ! in_array( $by_id[ $i ] ?? '', $leave, true ) ) );
-		if ( $only_some ) {
-			$good = array_values( array_filter( $good, fn( $i ) => 'customer' === ( $by_id[ $i ] ?? '' ) ) );
-		}
 		if ( $fail ) {
 			$this->engine->deliveries()->mark_customers( $date, $fail, 'failed', $kitchen );
 		}
@@ -541,7 +538,7 @@ final class UatData {
 		$this->say( 'Support tickets: 3 (open, answered, closed), each with a short thread.' );
 
 		$notes = new DeliveryNoteRepository();
-		$notes->save( $this->ids['bala'], $today, 'Customer not at home. Called twice; will redeliver tomorrow with the next lunch.', $admin, $this->engine->stamp() );
+		$notes->save( $this->ids['anand'], $today, 'Customer not at home. Called twice; will redeliver tomorrow with the next lunch.', $admin, $this->engine->stamp() );
 		$notes->save( $this->ids['meera'], $P[1], 'Kitchen did not confirm. Asked the rider; delivered to the security desk.', $admin, $this->engine->stamp() );
 		$this->say( 'Delivery follow-up notes: 2.' );
 	}

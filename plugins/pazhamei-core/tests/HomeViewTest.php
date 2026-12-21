@@ -80,9 +80,31 @@ final class HomeViewTest extends TestCase {
 		return array( $menus, $meals );
 	}
 
-	private function build( int $customer = 7, bool $menus = false ): array {
+	/**
+	 * Set the status of a customer's rows for today (what the kitchen's marks and the 23:30 close do).
+	 *
+	 * @param int    $customer Customer.
+	 * @param string $status   delivered, failed or unconfirmed.
+	 */
+	private function mark_today( int $customer, string $status ): void {
+		$today = $this->kit->engine->today();
+		foreach ( $this->kit->stores->schedule->for_customer( $customer ) as $day ) {
+			if ( $day->service_date === $today && in_array( $day->status, array( 'scheduled', 'locked' ), true ) ) {
+				$this->kit->stores->schedule->update( $day->id, array( 'status' => $status ) );
+			}
+		}
+	}
+
+	/**
+	 * Build the view. By default today's lunch is already delivered, so the card shows the next service day
+	 * (the tests below that are about "tomorrow"); pass $today_done = false to leave today's lunch pending.
+	 */
+	private function build( int $customer = 7, bool $menus = false, bool $today_done = true ): array {
 		if ( $this->kit->now->format( 'Y-m-d' ) === '2026-11-27' ) {
 			$this->open_on();
+		}
+		if ( $today_done ) {
+			$this->mark_today( $customer, 'delivered' );
 		}
 		list( $m, $meals ) = $menus ? $this->menus() : array( array(), array() );
 		return HomeView::build( $this->kit->engine, $customer, $m, $meals, 'by 11:30 AM' );
@@ -283,4 +305,67 @@ final class HomeViewTest extends TestCase {
 		$this->assertSame( 'Adyar, 600020', \Pazhamei\Services\KitchenService::area( array( 'address_2' => 'Adyar', 'postcode' => '600020' ) ), 'Older snapshots keep their locality' );
 	}
 
+
+	/* ---------- Today's lunch (owner rule, 22 Dec 2026) ---------- */
+
+	public function test_todays_lunch_is_the_card_until_it_is_marked(): void {
+		$this->kit->buy( 7, 'D26', 'VEG', '2026-11-30' );
+		$view = $this->build( 7, false, false ); // Wed 2 Dec 10:00, today's lunch still pending.
+
+		$this->assertSame( 'Today’s lunch', $view['hero']['title'] );
+		$this->assertSame( 'scheduled', $view['hero']['state'] );
+		$this->assertSame( '2026-12-02', $view['hero']['day']['date'] );
+		$this->assertSame( 'Locked', $view['hero']['day']['chip'] );
+		$this->assertFalse( $view['hero']['day']['canSkip'], 'today is past its cut-off' );
+		$this->assertSame( '', $view['hero']['todayNote'] );
+		$this->assertSame( array( '2026-12-02' ), array_column( $view['extraDays'], 'date' ), 'today has its own View meals popup' );
+		$this->assertSame( array( '2026-12-03', '2026-12-04', '2026-12-05' ), array_column( $view['upcoming'], 'date' ), 'Upcoming starts tomorrow' );
+	}
+
+	public function test_after_delivered_or_not_delivered_the_card_moves_to_the_next_service_day(): void {
+		foreach ( array( 'delivered', 'failed', 'unconfirmed' ) as $status ) {
+			$kit = new TestKit( '2026-11-27 10:00:00' );
+			$kit->buy( 7, 'D26', 'VEG', '2026-11-30' );
+			$kit->at( '2026-12-02 10:00:00' );
+			foreach ( $kit->stores->schedule->for_customer( 7 ) as $day ) {
+				if ( '2026-12-02' === $day->service_date ) {
+					$kit->stores->schedule->update( $day->id, array( 'status' => $status ) );
+				}
+			}
+			$view = HomeView::build( $kit->engine, 7, array(), array(), 'by 11:30 AM' );
+
+			$this->assertSame( 'Tomorrow’s lunch', $view['hero']['title'], $status );
+			$this->assertSame( array(), $view['extraDays'], $status );
+		}
+	}
+
+	public function test_a_skipped_today_shows_the_next_lunch_with_a_today_note(): void {
+		$this->kit->buy( 7, 'D26', 'VEG', '2026-11-30' );
+		$this->kit->at( '2026-12-01 10:00:00' );
+		$this->kit->engine->skips()->skip( 7, '2026-12-02', $this->kit->customer( 7 ) );
+		$this->kit->at( '2026-12-02 10:00:00' );
+		$view = HomeView::build( $this->kit->engine, 7, array(), array(), 'by 11:30 AM' );
+
+		$this->assertSame( 'Today: skipped', $view['hero']['todayNote'] );
+		$this->assertSame( 'Tomorrow’s lunch', $view['hero']['title'] );
+		$this->assertSame( 'scheduled', $view['hero']['state'] );
+	}
+
+	public function test_a_paused_today_shows_the_next_lunch_with_a_today_note(): void {
+		$this->kit->buy( 7, 'D26', 'VEG', '2026-11-30' );
+		$this->kit->at( '2026-12-01 10:00:00' );
+		$this->kit->engine->pauses()->pause( 7, '2026-12-02', '2026-12-02', $this->kit->customer( 7 ) ); // Paused for Wednesday only.
+		$this->kit->at( '2026-12-02 10:00:00' );
+		$view = HomeView::build( $this->kit->engine, 7, array(), array(), 'by 11:30 AM' );
+
+		$this->assertSame( 'Today: paused', $view['hero']['todayNote'] );
+		$this->assertSame( 'Tomorrow’s lunch', $view['hero']['title'] );
+	}
+
+	public function test_a_customer_with_no_lunch_today_has_no_note(): void {
+		$view = $this->build( 99, false, false );
+
+		$this->assertSame( '', $view['hero']['todayNote'] );
+		$this->assertSame( 'none', $view['hero']['state'] );
+	}
 }

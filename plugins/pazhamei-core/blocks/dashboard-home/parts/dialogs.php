@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-foreach ( $pz_home['upcoming'] as $pz_day ) :
+foreach ( array_merge( $pz_home['upcoming'], $pz_home['extraDays'] ?? array() ) as $pz_day ) :
 	if ( ! $pz_day['menuReady'] ) {
 		continue;
 	}

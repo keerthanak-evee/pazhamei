@@ -63,7 +63,7 @@ final class HomeView {
 	 */
 	public static function live( Engine $engine, int $customer_id, string $window ): array {
 		$days  = self::dates( $engine );
-		$menus = MenuBoard::visible( MenuRepository::item_rows( $days[0], $days[ count( $days ) - 1 ] ) );
+		$menus = MenuBoard::visible( MenuRepository::item_rows( $engine->today(), $days[ count( $days ) - 1 ] ) ); // From today: today's lunch can be the card.
 		$ids   = array();
 		foreach ( $menus as $types ) {
 			foreach ( $types as $items ) {
@@ -114,7 +114,17 @@ final class HomeView {
 			$days[] = self::day( $engine, $date, $rows, $qty, $by_date[ $date ] ?? null, $menus, $meals, $view['pause'] );
 		}
 
-		$hero = self::hero( $engine, $view, $days[0], $today, $window );
+		// Today's lunch is the card until the kitchen marks it Delivered or Not delivered (and "Unconfirmed" at 23:30);
+		// then it is the next service day. With no lunch today because it was skipped or paused, the next day
+		// is shown with a "Today: skipped" or "Today: paused" line.
+		$today_day = self::day( $engine, $today, $rows, $qty, $by_date[ $today ] ?? null, $menus, $meals, $view['pause'] );
+		$due       = $view['hasPacks'] && $today_day['rows'] && in_array( $today_day['status'], array( DayStatus::SCHEDULED, DayStatus::LOCKED ), true );
+		$note      = '';
+		if ( ! $due && $view['hasPacks'] ) {
+			$note = DayStatus::SKIPPED === $today_day['status'] ? 'Today: skipped' : ( DayStatus::PAUSED === $today_day['status'] ? 'Today: paused' : '' );
+		}
+
+		$hero = self::hero( $engine, $view, $due ? $today_day : $days[0], $today, $window, $note );
 		return array(
 			'today'     => $today,
 			'todayText' => Dates::weekday_name( $today ) . ', ' . Dates::display( $today ),
@@ -122,6 +132,7 @@ final class HomeView {
 			'plan'      => self::plan( $engine, $view ),
 			'banner'    => self::banner( $engine, $view, $dates[0] ),
 			'upcoming'  => $view['hasPacks'] ? $days : array(),
+			'extraDays' => $due ? array( $today_day ) : array(), // Today's lunch has its own "View meals" popup.
 			'window'    => $window,
 			'menuWeek'  => '',
 		);
@@ -231,7 +242,7 @@ final class HomeView {
 	 * @param string               $window Delivery window.
 	 * @return array<string, mixed>
 	 */
-	private static function hero( Engine $engine, array $view, array $day, string $today, string $window ): array {
+	private static function hero( Engine $engine, array $view, array $day, string $today, string $window, string $today_note = '' ): array {
 		unset( $engine );
 		$queued = $view['queued'][0] ?? null;
 		// A plan that starts after this day: a renewal waiting its turn, or a first plan with a later start date.
@@ -255,6 +266,7 @@ final class HomeView {
 			'when'       => $day['short'] . ' · ' . ucfirst( $window ),
 			'title'      => DayMeals::title( $day['date'], $today ),
 			'day'        => $day,
+			'todayNote'  => $today_note,
 			'pauseText'  => $view['pause']['text'] ?? '',
 			'queuedText' => $starts ? ( $starts['startDate'] ? 'Your plan starts ' . Dates::weekday_name( $starts['startDate'] ) . ' ' . Dates::display( $starts['startDate'] ) . '.' : 'Your plan starts after you resume.' ) : '',
 		);

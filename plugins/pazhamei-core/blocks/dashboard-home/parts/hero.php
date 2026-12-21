@@ -29,6 +29,9 @@ $pz_ctx   = array(
 <section class="pz-dash__hero pz-dash__hero--<?php echo esc_attr( $pz_state ); ?>" aria-label="<?php echo esc_attr( $pz_hero['title'] ); ?>"
 	<?php echo wp_interactivity_data_wp_context( $pz_ctx ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this. ?>>
 	<div class="pz-dash__hero-text">
+	<?php if ( '' !== $pz_hero['todayNote'] && 'paused' !== $pz_state ) : ?>
+		<p class="pz-dash__today"><?php echo esc_html( $pz_hero['todayNote'] ); ?></p>
+	<?php endif; ?>
 	<?php if ( in_array( $pz_state, array( 'scheduled', 'skipped' ), true ) ) : ?>
 		<p class="pz-dash__timing"><?php echo Icons::svg( 'sun', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php echo esc_html( $pz_hero['when'] ); ?></p>
 		<h2><?php echo esc_html( $pz_hero['title'] ); ?></h2>
