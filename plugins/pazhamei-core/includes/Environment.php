@@ -31,4 +31,14 @@ final class Environment {
 	public static function allows_dev_tools( string $environment_type ): bool {
 		return self::LOCAL === $environment_type;
 	}
+
+	/**
+	 * May the UAT test-data command (`wp pz uat-data`) run here? Only on local and
+	 * staging, never on production (or any other type).
+	 *
+	 * @param string $environment_type Value of wp_get_environment_type().
+	 */
+	public static function allows_uat_data( string $environment_type ): bool {
+		return in_array( $environment_type, array( self::LOCAL, 'staging' ), true );
+	}
 }

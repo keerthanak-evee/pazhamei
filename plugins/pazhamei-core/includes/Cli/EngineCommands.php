@@ -54,6 +54,7 @@ final class EngineCommands {
 		WP_CLI::add_command( 'pz jobs', array( $commands, 'jobs' ) );
 		WP_CLI::add_command( 'pz install-products', array( $commands, 'install_products' ) );
 		DevCommands::register();
+		UatCommands::register(); // wp pz uat-data: UAT test data (staging and local only).
 	}
 
 	/**
