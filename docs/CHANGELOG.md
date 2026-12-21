@@ -13,7 +13,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 21 Dec 2026 (night 6): admin portal /manage, step 4 (Enquiries, Support, Settings)
 
-**Live:** local; staging after the deploy below (plugin 0.16.0, theme 0.20.0). Screenshots: `design/compare/admin-portal-step4/`.
+**Live:** local and staging (21 Dec ~23:45 IST, plugin 0.16.0, theme 0.20.0; production not yet). Steps 1 to 4 of the admin portal went to staging together. Screenshots: `design/compare/admin-portal-step4/`.
 
 - **Enquiries** (`/manage/enquiries`): the storefront enquiries as cards (works on a phone): plan, pincode, message, tap-to-call, status (new, contacted, converted, closed) with filter counts, notes, search and paging, and a CSV export (5 exports an hour for all exports together).
 - **Support** (`/manage/support`): tickets by status (open ones are waiting for a reply), the thread, a reply box with "Send and close" (the customer is emailed as before) and a manual status change.
