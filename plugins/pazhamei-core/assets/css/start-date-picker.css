@@ -68,11 +68,30 @@
 	color: #fff8e9;
 }
 
-.pz-date-picker__day:disabled {
+.pz-date-picker__day[aria-disabled="true"] {
 	background: #f1eee9;
 	color: #a79b90;
 	text-decoration: line-through;
 	cursor: not-allowed;
+}
+
+.pz-date-picker__ends {
+	margin: 6px 0 0;
+	font-weight: 600;
+	color: var(--wp--preset--color--leaf, #273d23);
+}
+
+.pz-date-picker__ends:empty {
+	display: none;
+}
+
+.pz-date-picker__resume {
+	margin: 0 0 12px;
+	padding: 0.8em 1em;
+	background: #fff6e0;
+	border: 1px solid #e8cf98;
+	border-radius: 8px;
+	font-weight: 600;
 }
 
 .pz-date-picker__legend {
@@ -91,4 +110,37 @@
 
 .pz-checkout-notice p {
 	margin: 0;
+}
+
+/* ---------- Checkout as step 2 of 2 (Woo\CheckoutPage) ---------- */
+/* The page title ("Checkout") gives way to our heading. */
+body.woocommerce-checkout:not(.woocommerce-order-received) .wp-block-post-title {
+	display: none;
+}
+
+.pz-checkout-head {
+	margin: 0 0 clamp(18px, 3vw, 32px);
+}
+
+.pz-checkout-head .pz-steps {
+	margin-bottom: 18px;
+}
+
+.pz-checkout-head__title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px 20px;
+}
+
+.pz-checkout-head__title h1 {
+	margin: 0;
+	color: var(--wp--preset--color--oxblood, #5b090b);
+}
+
+.pz-checkout-head__edit {
+	font-weight: 600;
+	color: var(--wp--preset--color--leaf, #273d23);
+	text-underline-offset: 4px;
 }

@@ -1,11 +1,18 @@
 /**
  * Start-date picker for the WooCommerce checkout (block or classic).
  *
- * Opens a small calendar under the "Start date" field. Every date comes
- * from the server (GET /pz/v1/checkout/start-dates) with its status:
- * only "ok" dates can be picked; Sundays, holidays and locked days are
- * greyed out with the reason. The checkout checks the date again on the
- * server when the order is placed, so this is only a convenience.
+ * Opens a calendar under the "Start date" field. Every date comes from the
+ * server (GET /pz/v1/checkout/start-dates) with its status: only "ok" dates
+ * can be picked; Sundays, holidays, locked days and days still covered by
+ * the current plan are greyed out with the reason. Each date also brings the
+ * plan's end date, shown as "Ends Sat, 24 Jan 2027" under the field.
+ *
+ * While the customer's plan is on an open-ended pause there is no date to
+ * pick: the field is hidden and "Starts the day after you resume" is shown.
+ *
+ * Keyboard: Enter, Space or Down opens it; arrows move by day and week,
+ * Home and End go to the start and end of the week, Enter picks, Escape closes.
+ * The checkout checks the date again on the server when the order is placed.
  *
  * Plain JavaScript, no build step. pzStartDates = { url, nonce, inputId }.
  */
@@ -13,18 +20,22 @@
 	const config = window.pzStartDates || {};
 	let data = null;
 
-	/** Fetch the dates once. */
-	async function load() {
-		if ( data ) {
+	/** Fetch the dates (again after the cart changes: the plan length decides the end dates). */
+	async function load( fresh ) {
+		if ( data && ! fresh ) {
 			return data;
 		}
-		const response = await fetch( config.url, {
-			headers: { 'X-WP-Nonce': config.nonce },
-			credentials: 'same-origin',
-			cache: 'no-store',
-		} );
-		const json = await response.json();
-		data = json && json.ok ? json.data : { days: [], earliest: '' };
+		try {
+			const response = await fetch( config.url, {
+				headers: { 'X-WP-Nonce': config.nonce },
+				credentials: 'same-origin',
+				cache: 'no-store',
+			} );
+			const json = await response.json();
+			data = json && json.ok ? json.data : { mode: 'pick', days: [], earliest: '' };
+		} catch ( e ) {
+			data = { mode: 'pick', days: [], earliest: '' };
+		}
 		return data;
 	}
 
@@ -42,39 +53,95 @@
 		return ( day + 6 ) % 7;
 	}
 
+	function find( d, ymd ) {
+		return d.days.find( ( x ) => x.date === ymd );
+	}
+
 	function build( input ) {
+		const holder = input.closest( '.wc-block-components-text-input, .form-row' ) || input.parentElement;
+
+		const hint = document.createElement( 'p' );
+		hint.className = 'pz-date-picker__hint';
+		hint.id = input.id + '-hint';
+		hint.textContent = 'Monday to Saturday.';
+
+		const ends = document.createElement( 'p' );
+		ends.className = 'pz-date-picker__ends';
+		ends.setAttribute( 'aria-live', 'polite' );
+
 		const panel = document.createElement( 'div' );
 		panel.className = 'pz-date-picker';
 		panel.hidden = true;
 		panel.setAttribute( 'role', 'dialog' );
 		panel.setAttribute( 'aria-label', 'Choose your start date' );
 
-		const hint = document.createElement( 'p' );
-		hint.className = 'pz-date-picker__hint';
-		hint.id = input.id + '-hint';
-		hint.textContent = 'Monday to Saturday, within the next 30 days.';
+		const resume = document.createElement( 'p' );
+		resume.className = 'pz-date-picker__resume';
+		resume.hidden = true;
+
 		input.setAttribute( 'aria-describedby', hint.id );
 		input.setAttribute( 'readonly', 'readonly' );
 		input.setAttribute( 'inputmode', 'none' );
-
-		const holder = input.closest( '.wc-block-components-text-input, .form-row' ) || input.parentElement;
+		input.setAttribute( 'aria-haspopup', 'dialog' );
+		// WooCommerce writes "(optional)" because the field may stay empty during an
+		// open-ended pause; otherwise the server requires it, so say just "Start date".
+		const fieldLabel = document.querySelector( 'label[for="' + input.id + '"]' );
+		if ( fieldLabel ) {
+			fieldLabel.textContent = 'Start date';
+		}
 		holder.after( hint );
-		hint.after( panel );
+		hint.after( ends );
+		ends.after( panel );
+		holder.before( resume );
 
-		load().then( ( d ) => {
-			if ( d.earliest ) {
-				hint.textContent = 'Monday to Saturday, within the next 30 days. Earliest start: ' + label( d, d.earliest ) + '.';
+		function showEnd( d ) {
+			const day = input.value ? find( d, input.value ) : null;
+			ends.textContent = day && day.endDisplay ? 'Starts ' + day.display + ' · Ends ' + day.endDisplay : '';
+		}
+
+		function describe( d ) {
+			if ( 'after_resume' === d.mode ) {
+				holder.hidden = true;
+				hint.hidden = true;
+				ends.hidden = true;
+				resume.hidden = false;
+				resume.textContent = d.message || 'Starts the day after you resume.';
+				return;
 			}
-		} );
+			const parts = [ 'Monday to Saturday.' ];
+			const earliest = d.earliest ? find( d, d.earliest ) : null;
+			if ( earliest ) {
+				parts.push( 'Earliest start: ' + earliest.display + '.' );
+			}
+			if ( d.currentEnd && d.today && d.currentEnd >= d.today ) {
+				parts.push( 'Your new plan starts after your current plan ends.' );
+			}
+			hint.textContent = parts.join( ' ' );
+			showEnd( d );
+		}
+
+		load().then( describe );
+
+		function focusDay( button ) {
+			panel.querySelectorAll( '.pz-date-picker__day' ).forEach( ( b ) => b.setAttribute( 'tabindex', '-1' ) );
+			button.setAttribute( 'tabindex', '0' );
+			button.focus();
+		}
 
 		async function open() {
-			const d = await load();
+			const d = await load( true );
+			describe( d );
+			if ( 'after_resume' === d.mode ) {
+				return;
+			}
 			panel.innerHTML = '';
 			const grid = document.createElement( 'div' );
 			grid.className = 'pz-date-picker__grid';
+			grid.setAttribute( 'role', 'grid' );
 			[ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun' ].forEach( ( name ) => {
 				const head = document.createElement( 'span' );
 				head.className = 'pz-date-picker__head';
+				head.setAttribute( 'aria-hidden', 'true' );
 				head.textContent = name;
 				grid.appendChild( head );
 			} );
@@ -83,43 +150,53 @@
 					grid.appendChild( document.createElement( 'span' ) );
 				}
 			}
-			d.days.forEach( ( day ) => {
+			d.days.forEach( ( day, index ) => {
 				const button = document.createElement( 'button' );
 				button.type = 'button';
 				button.className = 'pz-date-picker__day is-' + day.status;
 				button.textContent = String( Number( day.date.slice( 8 ) ) );
+				button.dataset.index = String( index );
 				const month = day.display.split( ' ' )[ 2 ];
-				if ( day.date.slice( 8 ) === '01' || day === d.days[ 0 ] ) {
+				if ( day.date.slice( 8 ) === '01' || 0 === index ) {
 					button.dataset.month = month;
 				}
-				button.disabled = day.status !== 'ok';
-				button.title = day.reason || day.display;
-				button.setAttribute( 'aria-label', day.display + ( day.reason ? '. ' + day.reason : '' ) );
+				button.setAttribute( 'tabindex', '-1' );
+				button.setAttribute( 'aria-disabled', day.status !== 'ok' ? 'true' : 'false' );
+				button.title = day.reason || ( day.endDisplay ? 'Ends ' + day.endDisplay : day.display );
+				button.setAttribute( 'aria-label', day.display + ( day.reason ? '. ' + day.reason : day.endDisplay ? '. Plan ends ' + day.endDisplay : '' ) );
 				if ( day.date === input.value ) {
 					button.classList.add( 'is-selected' );
 					button.setAttribute( 'aria-pressed', 'true' );
 				}
-				button.addEventListener( 'click', () => {
-					setValue( input, day.date );
-					close();
-					input.focus();
-				} );
+				button.addEventListener( 'click', () => pick( day ) );
 				grid.appendChild( button );
 			} );
 			panel.appendChild( grid );
 			const legend = document.createElement( 'p' );
 			legend.className = 'pz-date-picker__legend';
-			legend.textContent = 'Greyed-out days can’t be chosen: Sundays, kitchen holidays and days that are already locked.';
+			legend.textContent = 'Greyed-out days can’t be chosen: Sundays, kitchen holidays, days already locked and days your current plan still covers.';
 			panel.appendChild( legend );
 			panel.hidden = false;
-			const first = panel.querySelector( '.is-selected' ) || panel.querySelector( '.is-ok' );
+			input.setAttribute( 'aria-expanded', 'true' );
+			const first = panel.querySelector( '.is-selected' ) || panel.querySelector( '.is-ok' ) || panel.querySelector( '.pz-date-picker__day' );
 			if ( first ) {
-				first.focus();
+				focusDay( first );
 			}
+		}
+
+		function pick( day ) {
+			if ( day.status !== 'ok' ) {
+				return;
+			}
+			setValue( input, day.date );
+			close();
+			showEnd( data );
+			input.focus();
 		}
 
 		function close() {
 			panel.hidden = true;
+			input.setAttribute( 'aria-expanded', 'false' );
 		}
 
 		input.addEventListener( 'click', open );
@@ -133,6 +210,27 @@
 			if ( event.key === 'Escape' ) {
 				close();
 				input.focus();
+				return;
+			}
+			const current = event.target.closest( '.pz-date-picker__day' );
+			if ( ! current || ! data ) {
+				return;
+			}
+			const index = Number( current.dataset.index );
+			const col = column( data.days[ index ].date );
+			const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -col, End: 6 - col };
+			if ( event.key === 'Enter' || event.key === ' ' ) {
+				event.preventDefault();
+				pick( data.days[ index ] );
+				return;
+			}
+			if ( ! ( event.key in moves ) ) {
+				return;
+			}
+			event.preventDefault();
+			const target = panel.querySelector( '[data-index="' + Math.min( data.days.length - 1, Math.max( 0, index + moves[ event.key ] ) ) + '"]' );
+			if ( target ) {
+				focusDay( target );
 			}
 		} );
 		document.addEventListener( 'click', ( event ) => {
@@ -140,11 +238,6 @@
 				close();
 			}
 		} );
-	}
-
-	function label( d, ymd ) {
-		const day = d.days.find( ( x ) => x.date === ymd );
-		return day ? day.display : ymd;
 	}
 
 	/** The block checkout draws its fields late, so watch for the input. */

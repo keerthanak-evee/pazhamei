@@ -52,7 +52,11 @@ final class OrderBuilder {
 		if ( null === WC()->cart && function_exists( 'wc_load_cart' ) ) {
 			wc_load_cart();
 		}
-		return null !== WC()->cart;
+		if ( null === WC()->cart ) {
+			return false;
+		}
+		WC()->cart->get_cart(); // Reads the cart and its coupons from the session (a late cart isn't read on its own).
+		return true;
 	}
 
 	/**
@@ -198,6 +202,11 @@ final class OrderBuilder {
 		}
 		wc_clear_notices();
 		$cart->calculate_totals();
+		// REST replies don't set WooCommerce's session cookie on their own; without it
+		// the coupon (kept in the session, not the saved cart) is lost on the next request.
+		if ( WC()->session && ! headers_sent() ) {
+			WC()->session->set_customer_session_cookie( true );
+		}
 
 		return self::answer( $request, $coupon_message, $coupon_error, $problems );
 	}

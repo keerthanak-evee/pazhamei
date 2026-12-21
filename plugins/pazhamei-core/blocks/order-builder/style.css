@@ -113,13 +113,13 @@
 
 .pz-steps__step.is-current,
 .pz-steps__step.is-done {
-	color: var(--pz-o-green);
+	color: var(--pz-o-green, var(--wp--preset--color--leaf, #273d23));
 	font-weight: 700;
 }
 
 .pz-steps__step.is-current .pz-steps__num {
-	background: var(--pz-o-green);
-	border-color: var(--pz-o-green);
+	background: var(--pz-o-green, var(--wp--preset--color--leaf, #273d23));
+	border-color: var(--pz-o-green, var(--wp--preset--color--leaf, #273d23));
 	color: #fff;
 }
 
@@ -129,10 +129,14 @@
 }
 
 .pz-steps__step.is-done + .pz-steps__step::before {
-	background: var(--pz-o-green);
+	background: var(--pz-o-green, var(--wp--preset--color--leaf, #273d23));
 }
 
+/* Used on the checkout too (Woo\CheckoutPage), outside .pz-order. */
 .pz-steps a {
+	display: flex;
+	align-items: center;
+	gap: inherit;
 	color: inherit;
 	text-underline-offset: 4px;
 }

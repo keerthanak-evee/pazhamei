@@ -25,6 +25,7 @@
 namespace Pazhamei\Woo;
 
 use Pazhamei\Domain\Plans;
+use Pazhamei\Install\MediaImporter;
 use Pazhamei\Settings;
 use WC_Product;
 use WC_Product_Attribute;
@@ -67,6 +68,37 @@ final class PlanProducts {
 		add_filter( 'woocommerce_variation_is_purchasable', array( self::class, 'purchasable' ), 10, 2 );
 		add_filter( 'woocommerce_is_purchasable', array( self::class, 'purchasable' ), 10, 2 );
 		add_action( 'init', array( self::class, 'upgrade' ), 20 ); // After WooCommerce registers the product post type.
+		add_filter( 'woocommerce_product_variation_get_image_id', array( self::class, 'image_id' ), 10, 2 );
+	}
+
+	/** Media Library photo for each meal type (the order builder's dishes). */
+	private const IMAGES = array(
+		'VEG'    => 'order-veg',
+		'NONVEG' => 'order-nonveg',
+		'MIXED'  => 'order-mixed',
+	);
+
+	/**
+	 * A plan variation without its own image shows its meal type's photo
+	 * (cart, checkout summary and emails). The owner can still set one by hand.
+	 *
+	 * @param int|string $image_id Image ID WooCommerce found.
+	 * @param WC_Product $product  Variation.
+	 * @return int|string
+	 */
+	public static function image_id( $image_id, $product ) {
+		if ( (int) $image_id > 0 || ! $product instanceof WC_Product ) {
+			return $image_id;
+		}
+		$key = self::IMAGES[ (string) $product->get_meta( '_pz_meal_type' ) ] ?? '';
+		if ( '' === $key ) {
+			return $image_id;
+		}
+		static $found = array();
+		if ( ! isset( $found[ $key ] ) ) {
+			$found[ $key ] = MediaImporter::find( $key );
+		}
+		return $found[ $key ] > 0 ? $found[ $key ] : $image_id;
 	}
 
 	/**
