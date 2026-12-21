@@ -11,6 +11,17 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026 (late): the real 12-week menu, shown as a rotation
+
+**Live:** local, staging and production (21 Dec ~18:50 IST, code at the latest `main`, plugin 0.11.0, theme 0.15.6).
+
+- **Real menu imported** from the owner's prototype: 4 rotation weeks × Mon–Sat × Veg / Non-Veg / Mixed, five dishes each with calories as written (100 dishes created in Meals), a tray photo per day as the template Lunch photo (72; composites of the prototype's own dish pictures, so the page says "Photos are illustrative" until the owner uploads real ones), and the 12-week PDF as the Menu PDF. Rotation is 4 weeks, week 1 starting Mon 28 Dec 2026. 36 **draft** menus (28 Dec – 9 Jan) wait in Menus; nothing is published.
+- **Customers:** `/account/meals` now shows the rotation ("Week 1 of 4" … "Week 4 of 4"), read from the weekly menu template. No dates, no "this week", and it works with no published menus. Dated menus stay for the kitchen, the lock job and (later) the Dashboard.
+- **Public /plans:** the three sample tables show Week 1 (dishes and calories), headings Carbs / Protein / Gravy / Vegetables / Fruit / probiotic.
+- New `wp pz import-menu --dir=<folder> [--start=<Monday>] [--dry-run]` (safe to rerun; never publishes).
+
+---
+
 ## 21 Dec 2026 (night): signed-in Meals page with menu and plans
 
 **Live:** local, staging and production (21 Dec ~18:30 IST, code at `07c8a2b`, plugin 0.11.0, theme 0.15.5). Screenshots: `design/compare/menu-plans/`. No menus are published on staging or production yet, so customers there see "This week's menu is being planned" until the owner publishes some.
