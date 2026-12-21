@@ -1,15 +1,15 @@
 <?php
 /**
- * LunchMenu: the published weekly menus as the signed-in Meals page shows them.
+ * LunchMenu: the rotation menu as the signed-in Meals page shows it.
  *
- * "Week 1 of N" browses the weeks that have a published menu, from this week
- * on (N is how many there are). For each week, each meal type and each day
- * Monday to Saturday it gives the five tray compartments (Carbs, Protein,
- * Gravy, Vegetables, Fruit / probiotic) with the dish name and calories, the
- * day's total, the main dish and the lunch photo.
+ * The page shows the weekly menu TEMPLATE (rotation weeks 1 to N), never the
+ * dated menus, and never a date. "Week 1 of 4" is the rotation week. For each
+ * week, meal type and weekday Monday to Saturday it gives the five tray
+ * compartments (Carbs, Protein, Gravy, Vegetables, Fruit / probiotic) with the
+ * dish name and calories, the day's total, the main dish and the lunch photo.
  *
  * Plain PHP, unit-tested. The caller (Services\LunchMenuView) passes the
- * published menus, the meal details and the photo found for each day.
+ * template cells, the meal details and the photos.
  *
  * @package Pazhamei
  */
@@ -35,81 +35,71 @@ final class LunchMenu {
 	);
 
 	/** Weekday number (1 = Monday) => name. */
-	private const DAYS = array( 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 7 => 'Sunday' );
-
-	/** Most weeks the selector offers. */
-	public const MAX_WEEKS = 12;
+	private const DAYS = array( 1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday' );
 
 	/**
-	 * The Mondays that have at least one published menu, this week onward.
+	 * The rotation weeks that have at least one dish, in order.
 	 *
-	 * @param string                                          $today 'Y-m-d' (IST). A Sunday counts as the week to come.
-	 * @param array<string, array<string, array<string,int>>> $menus Published menus: date => meal type => slot => meal ID.
-	 * @return string[] Mondays 'Y-m-d', oldest first, at most MAX_WEEKS.
+	 * @param array<int, array<string, mixed>> $cells Template cells: rotation_week, weekday, meal_type, slot, meal_id.
+	 * @return int[]
 	 */
-	public static function mondays( string $today, array $menus ): array {
-		$first = MenuWeek::dates( $today, 0 )[0];
-		$out   = array();
-		foreach ( array_keys( $menus ) as $date ) {
-			if ( 7 === Dates::weekday( (string) $date ) ) {
-				continue; // Sunday is always off.
-			}
-			$monday = MenuRotation::monday( (string) $date );
-			if ( $monday >= $first ) {
-				$out[ $monday ] = true;
+	public static function rotation_weeks( array $cells ): array {
+		$weeks = array();
+		foreach ( $cells as $cell ) {
+			if ( (int) ( $cell['meal_id'] ?? 0 ) > 0 && (int) $cell['weekday'] >= 1 && (int) $cell['weekday'] <= 6 ) {
+				$weeks[ (int) $cell['rotation_week'] ] = true;
 			}
 		}
-		$out = array_keys( $out );
-		sort( $out );
-		return array_slice( $out, 0, self::MAX_WEEKS );
+		$weeks = array_keys( $weeks );
+		sort( $weeks );
+		return $weeks;
 	}
 
 	/**
-	 * Every week, with its three meal types and six days.
+	 * Every rotation week, with its three meal types and six weekdays.
 	 *
-	 * @param string                                          $today  'Y-m-d' (IST).
-	 * @param array<string, array<string, array<string,int>>> $menus  Published menus: date => meal type => slot => meal ID.
-	 * @param array<int, array<string, mixed>>                $meals  Meal details by ID (name, kcal, contains).
-	 * @param array<string, array<string, int>>               $photos Lunch photo found for each day: date => meal type => attachment ID (0 = none).
-	 * @return array<int, array<string, mixed>> Each: monday, label, range, types (meal type => six days).
+	 * @param array<int, array<string, mixed>>        $cells  Template cells: rotation_week, weekday, meal_type, slot, meal_id.
+	 * @param array<int, array<string, mixed>>        $meals  Meal details by ID (name, kcal, contains).
+	 * @param array<int, array<int, array<string,int>>> $photos Template photos: rotation week => weekday => meal type => attachment ID.
+	 * @return array<int, array<string, mixed>> Each: label ("Week 1 of 4"), title ("Week 1"), types (meal type => six days).
 	 */
-	public static function weeks( string $today, array $menus, array $meals, array $photos = array() ): array {
-		$mondays = self::mondays( $today, $menus );
-		$count   = count( $mondays );
+	public static function weeks( array $cells, array $meals, array $photos = array() ): array {
+		$grid = array();
+		foreach ( $cells as $cell ) {
+			$grid[ (int) $cell['rotation_week'] ][ (int) $cell['weekday'] ][ (string) $cell['meal_type'] ][ (string) $cell['slot'] ] = (int) $cell['meal_id'];
+		}
+		$numbers = self::rotation_weeks( $cells );
+		$count   = count( $numbers );
 		$out     = array();
-		foreach ( $mondays as $index => $monday ) {
+		foreach ( $numbers as $index => $number ) {
 			$types = array();
 			foreach ( array_keys( Plans::MEAL_TYPES ) as $type ) {
 				$days = array();
-				for ( $i = 0; $i < 6; $i++ ) {
-					$date   = Dates::add_days( $monday, $i );
-					$days[] = self::day( $date, $type, $menus[ $date ][ $type ] ?? array(), $meals, (int) ( $photos[ $date ][ $type ] ?? 0 ) );
+				for ( $weekday = 1; $weekday <= 6; $weekday++ ) {
+					$days[] = self::day( $weekday, $grid[ $number ][ $weekday ][ $type ] ?? array(), $meals, (int) ( $photos[ $number ][ $weekday ][ $type ] ?? 0 ) );
 				}
 				$types[ $type ] = $days;
 			}
 			$out[] = array(
-				'monday' => $monday,
-				/* translators: 1: this week's number, 2: how many weeks have a published menu. */
-				'label'  => sprintf( 'Week %1$d of %2$d', $index + 1, $count ),
-				'title'  => sprintf( 'Week %d', $index + 1 ),
-				'range'  => Dates::display( $monday ) . ' – ' . Dates::display( Dates::add_days( $monday, 5 ) ),
-				'types'  => $types,
+				/* translators: 1: this rotation week's number, 2: how many rotation weeks there are. */
+				'label' => sprintf( 'Week %1$d of %2$d', $index + 1, $count ),
+				'title' => sprintf( 'Week %d', $index + 1 ),
+				'types' => $types,
 			);
 		}
 		return $out;
 	}
 
 	/**
-	 * One day's lunch for one meal type.
+	 * One weekday's lunch for one meal type.
 	 *
-	 * @param string             $date   'Y-m-d'.
-	 * @param string             $type   VEG, NONVEG or MIXED.
-	 * @param array<string, int> $items  Slot => meal ID of the published menu (empty if none).
-	 * @param array<int, array<string, mixed>> $meals Meal details by ID.
-	 * @param int                $photo  Lunch photo attachment ID (0 = none).
+	 * @param int                              $weekday 1 (Monday) to 6.
+	 * @param array<string, int>               $items   Slot => meal ID (empty if none).
+	 * @param array<int, array<string, mixed>> $meals   Meal details by ID.
+	 * @param int                              $photo   Lunch photo attachment ID (0 = none).
 	 * @return array<string, mixed>
 	 */
-	public static function day( string $date, string $type, array $items, array $meals, int $photo ): array {
+	public static function day( int $weekday, array $items, array $meals, int $photo ): array {
 		$rows     = array();
 		$total    = 0;
 		$contains = array();
@@ -118,7 +108,7 @@ final class LunchMenu {
 		foreach ( self::COMPARTMENTS as $slot => $label ) {
 			++$number;
 			$meal = isset( $items[ $slot ], $meals[ $items[ $slot ] ] ) ? $meals[ $items[ $slot ] ] : null;
-			$kcal = $meal ? max( 0, (int) ( $meal['kcal'] ?? ( $meal['nutrition']['kcal'] ?? 0 ) ) ) : 0;
+			$kcal = $meal ? max( 0, (int) ( $meal['kcal'] ?? 0 ) ) : 0;
 			if ( $meal ) {
 				$found  = true;
 				$total += $kcal;
@@ -149,9 +139,7 @@ final class LunchMenu {
 			}
 		}
 		return array(
-			'date'     => $date,
-			'weekday'  => self::DAYS[ Dates::weekday( $date ) ],
-			'short'    => substr( self::DAYS[ Dates::weekday( $date ) ], 0, 3 ),
+			'weekday'  => self::DAYS[ $weekday ] ?? '',
 			'empty'    => ! $found,
 			'rows'     => $rows,
 			'total'    => $total,

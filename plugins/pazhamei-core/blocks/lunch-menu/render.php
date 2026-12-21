@@ -2,7 +2,7 @@
 /**
  * Front-end output of the pz/lunch-menu block (/account/meals, section 1).
  *
- * The published weekly menus as the owner's prototype shows them: meal-type
+ * The rotation menu (the weekly menu template, Week 1 of 4 and so on, no dates) as the owner's prototype shows it: meal-type
  * tabs, a week selector, a big day card (tray photo with numbered badges 1 to
  * 5, the five dishes with calories), six day cards, "Week at a glance" and a
  * PDF link. Signed-in customers only. Nothing personal is shown here.
@@ -18,7 +18,6 @@
 
 use Pazhamei\Domain\Plans;
 use Pazhamei\Rest\PortalState;
-use Pazhamei\Services\Engine;
 use Pazhamei\Services\LunchMenuView;
 use Pazhamei\Settings;
 use Pazhamei\Storefront\Icons;
@@ -37,7 +36,7 @@ if ( ! PortalState::is_customer() ) {
 }
 
 $pz_title = '' !== trim( (string) ( $attributes['title'] ?? '' ) ) ? (string) $attributes['title'] : __( 'Lunch menu', 'pazhamei-core' );
-$pz_weeks = LunchMenuView::weeks( Engine::live()->today() );
+$pz_weeks = LunchMenuView::weeks();
 
 // "Choose a plan" menu: the plans this customer can buy (the trial only when it is on and they may have it).
 $pz_trial_no = OrderBuilder::trial_refusal( get_current_user_id() );
@@ -59,7 +58,6 @@ $pz_pdf_url = $pz_pdf_id > 0 && 'application/pdf' === get_post_mime_type( $pz_pd
 $pz_data = array(
 	'weeks' => $pz_weeks,
 	'tabs'  => LunchMenuView::tabs(),
-	'today' => Engine::live()->today(),
 );
 
 $pz_arrow = static function ( string $direction ): string {
@@ -87,20 +85,20 @@ $pz_arrow = static function ( string $direction ): string {
 					<?php endforeach; ?>
 				</div>
 				<div class="pz-lunch__weeks">
-					<button type="button" data-act="week-prev" aria-label="<?php esc_attr_e( 'Previous week', 'pazhamei-core' ); ?>"><?php echo $pz_arrow( 'left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
+					<button type="button" data-act="week-prev" aria-label="<?php esc_attr_e( 'Previous menu week', 'pazhamei-core' ); ?>"><?php echo $pz_arrow( 'left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
 					<label>
 						<span data-ref="week-name"></span>
 						<?php echo Icons::svg( 'chevron-down', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?>
 						<select data-ref="week-select" aria-label="<?php esc_attr_e( 'Menu week', 'pazhamei-core' ); ?>"></select>
 					</label>
-					<button type="button" data-act="week-next" aria-label="<?php esc_attr_e( 'Next week', 'pazhamei-core' ); ?>"><?php echo $pz_arrow( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
+					<button type="button" data-act="week-next" aria-label="<?php esc_attr_e( 'Next menu week', 'pazhamei-core' ); ?>"><?php echo $pz_arrow( 'right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></button>
 				</div>
 			</div>
 		<?php endif; ?>
 	</div>
 
 	<?php if ( ! $pz_weeks ) : ?>
-		<p class="pz-lunch__empty" role="status"><?php esc_html_e( 'This week’s menu is being planned. Please check back soon.', 'pazhamei-core' ); ?></p>
+		<p class="pz-lunch__empty" role="status"><?php esc_html_e( 'The lunch menu is being planned. Please check back soon.', 'pazhamei-core' ); ?></p>
 	<?php else : ?>
 		<article class="pz-lunch__spot" aria-live="polite">
 			<div class="pz-lunch__stage">
@@ -139,7 +137,7 @@ $pz_arrow = static function ( string $direction ): string {
 		</div>
 		<div class="pz-lunch__days" data-ref="days" role="group" aria-labelledby="pz-lunch-title"></div>
 		<div class="pz-lunch__extra">
-			<span><?php esc_html_e( 'Calories are estimated per lunch', 'pazhamei-core' ); ?></span>
+			<span><?php esc_html_e( 'Calories are estimated per lunch.', 'pazhamei-core' ); ?> <span data-ref="illustrative" hidden><?php esc_html_e( 'Photos are illustrative.', 'pazhamei-core' ); ?></span></span>
 			<?php if ( '' !== $pz_pdf_url ) : ?>
 				<a href="<?php echo esc_url( $pz_pdf_url ); ?>" download><span class="pz-lunch__down"><?php echo Icons::svg( 'arrow-right', 13 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></span><?php esc_html_e( 'All 12 weeks (PDF)', 'pazhamei-core' ); ?></a>
 			<?php endif; ?>

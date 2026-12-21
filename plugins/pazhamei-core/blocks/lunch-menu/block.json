@@ -6,7 +6,7 @@
 	"title": "Lunch menu (signed-in customers)",
 	"category": "widgets",
 	"icon": "food",
-	"description": "The published weekly lunch menus with a tray photo, the five compartments, calories and a week selector. Signed-in customers only; shows no personal data.",
+	"description": "The rotation lunch menu (Week 1 of 4 and so on, no dates) with a tray photo, the five compartments, calories and a week selector. Signed-in customers only; shows no personal data.",
 	"keywords": [ "menu", "lunch", "week", "meals" ],
 	"textdomain": "pazhamei-core",
 	"attributes": {

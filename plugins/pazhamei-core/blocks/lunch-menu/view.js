@@ -43,7 +43,7 @@ function draw( root ) {
 	// Week selector.
 	ref( root, 'week-name' ).textContent = week.label;
 	ref( root, 'week-select' ).innerHTML = weeks
-		.map( ( w, i ) => `<option value="${ i }"${ i === view.week ? ' selected' : '' }>${ esc( w.label + ' · ' + w.range ) }</option>` )
+		.map( ( w, i ) => `<option value="${ i }"${ i === view.week ? ' selected' : '' }>${ esc( w.label ) }</option>` )
 		.join( '' );
 	root.querySelector( '[data-act="week-prev"]' ).disabled = view.week <= 0;
 	root.querySelector( '[data-act="week-next"]' ).disabled = view.week >= weeks.length - 1;
@@ -59,13 +59,18 @@ function draw( root ) {
 
 	const tray = ref( root, 'tray' );
 	if ( day.empty ) {
-		tray.innerHTML = '<p class="pz-lunch__tray-empty">This week’s menu is being planned.</p>';
+		tray.innerHTML = '<p class="pz-lunch__tray-empty">This lunch is being planned.</p>';
 	} else {
 		const picture = day.photo ? `<img src="${ esc( day.photo ) }" alt="${ esc( `${ day.weekday }’s lunch: ${ day.rows.map( ( r ) => r.name ).filter( Boolean ).join( ', ' ) }` ) }">` : '';
 		const badges = day.rows
 			.map( ( row, i ) => `<button type="button" class="pz-lunch__badge" data-n="${ i }" style="left:${ BADGES[ i ][ 0 ] }%;top:${ BADGES[ i ][ 1 ] }%" aria-label="${ esc( `${ row.number }, ${ row.label }: ${ row.name || 'not listed' }` ) }">${ row.number }</button>` )
 			.join( '' );
 		tray.innerHTML = picture + ( day.photo ? badges : '' );
+	}
+
+	const note = ref( root, 'illustrative' );
+	if ( note ) {
+		note.hidden = day.empty || ! day.illustrative;
 	}
 
 	ref( root, 'rows' ).innerHTML = day.empty
@@ -86,7 +91,7 @@ function draw( root ) {
 	ref( root, 'days' ).innerHTML = week.types[ view.type ]
 		.map( ( d, i ) => {
 			const thumb = d.photoThumb ? `<img src="${ esc( d.photoThumb ) }" alt="" loading="lazy">` : '<span class="pz-lunch__thumb-empty"></span>';
-			const name = d.empty ? 'Menu being planned' : d.main;
+			const name = d.empty ? 'Being planned' : d.main;
 			const kcal = ! d.empty && d.total > 0 ? `~${ d.total } kcal` : '';
 			return `<button type="button" class="pz-lunch__daycard" data-act="day" data-day="${ i }" aria-pressed="${ i === view.day ? 'true' : 'false' }"><span class="pz-lunch__weekday">${ esc( d.weekday ) }</span><span class="pz-lunch__thumb${ d.empty ? ' is-empty' : '' }">${ d.empty ? '' : thumb }</span><strong>${ esc( name ) }</strong><small>${ esc( kcal ) }</small></button>`;
 		} )
@@ -103,7 +108,7 @@ function drawGlance( root ) {
 	const body = days
 		.map( ( d, i ) => {
 			const cells = d.empty
-				? '<td colspan="6">Menu being planned</td>'
+				? '<td colspan="6">Being planned</td>'
 				: d.rows.map( ( r ) => `<td data-label="${ esc( r.label ) }">${ esc( r.name || '—' ) }</td>` ).join( '' ) + `<td data-label="Calories">${ d.total > 0 ? '~' + d.total + ' kcal' : '' }</td>`;
 			return `<tr><th scope="row"><button type="button" data-act="day" data-day="${ i }">${ esc( d.weekday ) }</button></th>${ cells }</tr>`;
 		} )
@@ -183,9 +188,7 @@ store( 'pz/lunch-menu', {
 				return;
 			}
 			const data = JSON.parse( holder.textContent );
-			// Open on today's lunch when today is in the first week, else on that week's Monday.
-			const today = data.weeks[ 0 ].types.VEG.findIndex( ( d ) => d.date === data.today );
-			views.set( root, { data, type: 'VEG', week: 0, day: Math.max( 0, today ) } );
+			views.set( root, { data, type: 'VEG', week: 0, day: 0 } );
 			draw( root );
 
 			// Hovering or focusing a badge lights the matching row, and the other way round.

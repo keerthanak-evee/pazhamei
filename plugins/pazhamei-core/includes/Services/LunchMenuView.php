@@ -2,11 +2,13 @@
 /**
  * LunchMenuView: the data behind the Lunch menu on the signed-in Meals page.
  *
- * Reads the published menus (never drafts), the meals' names and calories,
- * and finds each day's lunch photo: the photo saved on that date's menu, else
- * the photo of the same rotation week, weekday and meal type in the weekly
- * menu, else the sample tray (a placeholder imported under the media key
- * "menu-tray"). Domain\LunchMenu does the arranging.
+ * Reads the weekly menu TEMPLATE (the rotation weeks), not the dated menus, so
+ * the page always shows the rotation and never a date, whether or not any menu
+ * is published. Each day's photo is the template's Lunch photo, else the
+ * sample tray (a placeholder imported under the media key "menu-tray"). A
+ * photo is marked illustrative while it is a placeholder or one of the
+ * imported composites (it has a media key); a photo the owner uploads in the
+ * Media Library has none.
  *
  * Signed-in customers only: the block checks that before it calls this.
  * Never reads prices.
@@ -16,11 +18,7 @@
 
 namespace Pazhamei\Services;
 
-use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\LunchMenu;
-use Pazhamei\Domain\MenuBoard;
-use Pazhamei\Domain\MenuRotation;
-use Pazhamei\Domain\MenuWeek;
 use Pazhamei\Install\MediaImporter;
 use Pazhamei\Repositories\MenuRepository;
 
@@ -37,54 +35,32 @@ final class LunchMenuView {
 	public const TRAY_KEY = 'menu-tray';
 
 	/**
-	 * The weeks, ready for the page: every day has its photo address.
+	 * The rotation weeks, ready for the page: every day has its photo address.
 	 *
-	 * @param string $today 'Y-m-d' (IST).
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function weeks( string $today ): array {
-		$first = MenuWeek::dates( $today, 0 )[0];
-		$last  = Dates::add_days( $first, 7 * LunchMenu::MAX_WEEKS + 6 );
-		$menus = MenuBoard::visible( MenuRepository::item_rows( $first, $last ) );
-		if ( ! $menus ) {
+	public static function weeks(): array {
+		$cells = MenuRepository::template_cells();
+		$ids   = array_values( array_filter( array_map( static fn( array $c ): int => (int) $c['meal_id'], $cells ) ) );
+		if ( ! $ids ) {
 			return array();
 		}
-
-		$ids = array();
-		foreach ( $menus as $by_type ) {
-			foreach ( $by_type as $items ) {
-				$ids = array_merge( $ids, array_values( $items ) );
-			}
-		}
-		$meals = MealCatalog::get( $ids );
-
-		$own      = MenuRepository::menu_photos( $first, $last );
-		$template = MenuRepository::template_photos();
-		$rotation = MenuService::rotation_weeks();
-		$anchor   = MenuService::rotation_anchor();
-		$photos   = array();
-		foreach ( $menus as $date => $by_type ) {
-			foreach ( array_keys( $by_type ) as $type ) {
-				$photos[ $date ][ $type ] = (int) ( $own[ $date ][ $type ] ?? 0 )
-					?: (int) ( $template[ MenuRotation::week_for( (string) $date, $anchor, $rotation ) ][ Dates::weekday( (string) $date ) ][ $type ] ?? 0 );
-			}
-		}
-
-		$tray  = self::tray_url();
-		$weeks = LunchMenu::weeks( $today, $menus, $meals, $photos );
+		$photos = MenuRepository::template_photos();
+		$weeks  = LunchMenu::weeks( $cells, MealCatalog::get( $ids ), $photos );
+		$tray   = self::tray_url();
 		foreach ( $weeks as $w => $week ) {
 			foreach ( $week['types'] as $type => $days ) {
 				foreach ( $days as $d => $day ) {
-					$weeks[ $w ]['types'][ $type ][ $d ]['photo']       = self::photo_url( (int) $day['photoId'], 'large', $tray );
-					$weeks[ $w ]['types'][ $type ][ $d ]['photoThumb']  = self::photo_url( (int) $day['photoId'], 'medium_large', $tray );
-					$weeks[ $w ]['types'][ $type ][ $d ]['isSample']    = (int) $day['photoId'] <= 0;
+					$id = (int) $day['photoId'];
+					$weeks[ $w ]['types'][ $type ][ $d ]['photo']        = self::photo_url( $id, 'large', $tray );
+					$weeks[ $w ]['types'][ $type ][ $d ]['photoThumb']   = self::photo_url( $id, 'medium_large', $tray );
+					$weeks[ $w ]['types'][ $type ][ $d ]['illustrative'] = $id <= 0 || '' !== (string) get_post_meta( $id, MediaImporter::META_KEY, true );
 					unset( $weeks[ $w ]['types'][ $type ][ $d ]['photoId'] );
 				}
 			}
 		}
 		return $weeks;
 	}
-
 	/**
 	 * Address of the sample tray photo ('' if it has not been imported).
 	 */
