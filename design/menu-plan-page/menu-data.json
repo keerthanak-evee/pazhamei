@@ -1,0 +1,2382 @@
+{
+ "source": "Pazhamei-Box-Menu.html",
+ "rotationWeeks": 4,
+ "days": [
+  {
+   "type": "VEG",
+   "week": 1,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Jeera Rice",
+     "kcal": 270
+    },
+    {
+     "slot": "protein",
+     "name": "Konda Kadalai Sundal",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Soya Varutharacha Curry",
+     "kcal": 135
+    },
+    {
+     "slot": "vegetables",
+     "name": "Yellow Pumpkin Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 680
+  },
+  {
+   "type": "VEG",
+   "week": 1,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Kadala Paruppu Cutlet",
+     "kcal": 215
+    },
+    {
+     "slot": "gravy",
+     "name": "Watery Vegetable Kurma",
+     "kcal": 85
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot & Cucumber Salad",
+     "kcal": 25
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 705
+  },
+  {
+   "type": "VEG",
+   "week": 1,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Mochai Sundal",
+     "kcal": 150
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagai Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Cauliflower Ghee Poriyal",
+     "kcal": 95
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 595
+  },
+  {
+   "type": "VEG",
+   "week": 1,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Chettinad, Dry",
+     "kcal": 260
+    },
+    {
+     "slot": "gravy",
+     "name": "Madurai Vegetable Salna",
+     "kcal": 110
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 655
+  },
+  {
+   "type": "VEG",
+   "week": 1,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Bhurji",
+     "kcal": 240
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Murungai Keerai Poriyal",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 645
+  },
+  {
+   "type": "VEG",
+   "week": 1,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Rajma Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Cucumber Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 545
+  },
+  {
+   "type": "VEG",
+   "week": 2,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Peas Pulao",
+     "kcal": 295
+    },
+    {
+     "slot": "protein",
+     "name": "Black Chickpea Sundal with Raw Mango",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Shahi Paneer",
+     "kcal": 210
+    },
+    {
+     "slot": "vegetables",
+     "name": "Chow Chow & Carrot Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 770
+  },
+  {
+   "type": "VEG",
+   "week": 2,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Peas Masala",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Raw Mango, Tomato, Onion & Coriander Salad",
+     "kcal": 40
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 730
+  },
+  {
+   "type": "VEG",
+   "week": 2,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Kollu Sundal",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Pachai Payaru Kuzhambu",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beans & Carrot Poriyal",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 605
+  },
+  {
+   "type": "VEG",
+   "week": 2,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Soya Coconut Masala",
+     "kcal": 170
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable White Kurma",
+     "kcal": 120
+    },
+    {
+     "slot": "vegetables",
+     "name": "Sweet Corn Salad",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 615
+  },
+  {
+   "type": "VEG",
+   "week": 2,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Mixed Dal Chilla",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Arai Keerai Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Apple & Pomegranate",
+     "kcal": 55
+    }
+   ],
+   "total": 605
+  },
+  {
+   "type": "VEG",
+   "week": 2,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Double Beans Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Mochai Kuzhambu",
+     "kcal": 125
+    },
+    {
+     "slot": "vegetables",
+     "name": "Plain Cucumber Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 555
+  },
+  {
+   "type": "VEG",
+   "week": 3,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Jeera Rice",
+     "kcal": 270
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Chettinad, Dry",
+     "kcal": 260
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kadai",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Radish & Carrot Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 735
+  },
+  {
+   "type": "VEG",
+   "week": 3,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Green Chickpeas Sundal with Raw Mango",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "White Pumpkin Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 675
+  },
+  {
+   "type": "VEG",
+   "week": 3,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Soya Manchurian",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Sweet Potato Pepper Fry",
+     "kcal": 115
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 690
+  },
+  {
+   "type": "VEG",
+   "week": 3,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Konda Kadalai Sundal",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Chole Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "vegetables",
+     "name": "Snake Gourd Salad",
+     "kcal": 20
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 590
+  },
+  {
+   "type": "VEG",
+   "week": 3,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Bhurji",
+     "kcal": 240
+    },
+    {
+     "slot": "gravy",
+     "name": "Cherupayar Curry",
+     "kcal": 120
+    },
+    {
+     "slot": "vegetables",
+     "name": "Thandu Keerai Poriyal",
+     "kcal": 70
+    },
+    {
+     "slot": "finish",
+     "name": "Pineapple",
+     "kcal": 40
+    }
+   ],
+   "total": 695
+  },
+  {
+   "type": "VEG",
+   "week": 3,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Rajma Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Raw Banana Podimas",
+     "kcal": 120
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 615
+  },
+  {
+   "type": "VEG",
+   "week": 4,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Methi Pulao",
+     "kcal": 280
+    },
+    {
+     "slot": "protein",
+     "name": "Mochai Sundal",
+     "kcal": 150
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Baby Potato Toast",
+     "kcal": 130
+    },
+    {
+     "slot": "finish",
+     "name": "Apple & Pomegranate",
+     "kcal": 55
+    }
+   ],
+   "total": 730
+  },
+  {
+   "type": "VEG",
+   "week": 4,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Soya Coconut Masala",
+     "kcal": 170
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 690
+  },
+  {
+   "type": "VEG",
+   "week": 4,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Double Beans Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagai Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Vazhaipoo Paruppu Usili",
+     "kcal": 110
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 605
+  },
+  {
+   "type": "VEG",
+   "week": 4,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Peas Masala",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Shahi Paneer",
+     "kcal": 210
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beetroot & Cucumber Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 700
+  },
+  {
+   "type": "VEG",
+   "week": 4,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Mixed Dal Chilla",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Vendhaya Keerai Poriyal",
+     "kcal": 70
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 590
+  },
+  {
+   "type": "VEG",
+   "week": 4,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Kollu Sundal",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Aviyal",
+     "kcal": 100
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 630
+  },
+  {
+   "type": "NONVEG",
+   "week": 1,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Basmati – Jeera Rice",
+     "kcal": 270
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Tikka",
+     "kcal": 190
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Yellow Pumpkin Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 675
+  },
+  {
+   "type": "NONVEG",
+   "week": 1,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Chettinad",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 555
+  },
+  {
+   "type": "NONVEG",
+   "week": 1,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Chicken Biryani",
+     "kcal": 360
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Fry",
+     "kcal": 220
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beetroot & Carrot Salad",
+     "kcal": 40
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 785
+  },
+  {
+   "type": "NONVEG",
+   "week": 1,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Podimas",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagu Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Cauliflower & Green Peas Poriyal",
+     "kcal": 95
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 625
+  },
+  {
+   "type": "NONVEG",
+   "week": 1,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Pepper Masala",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Moru Curry",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Murungai Keerai Poriyal",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Pineapple",
+     "kcal": 40
+    }
+   ],
+   "total": 625
+  },
+  {
+   "type": "NONVEG",
+   "week": 1,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Lemon Garlic",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Cucumber & Tomato Salad",
+     "kcal": 20
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 570
+  },
+  {
+   "type": "NONVEG",
+   "week": 2,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Basmati – Peas Pulao",
+     "kcal": 295
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Garlic Masala",
+     "kcal": 195
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Chow Chow & Carrot Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 695
+  },
+  {
+   "type": "NONVEG",
+   "week": 2,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Kerala Egg Roast",
+     "kcal": 185
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Sweet Corn Salad",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 615
+  },
+  {
+   "type": "NONVEG",
+   "week": 2,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Chicken Biryani",
+     "kcal": 360
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Toast",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Raw Mango Salad",
+     "kcal": 40
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 745
+  },
+  {
+   "type": "NONVEG",
+   "week": 2,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Pepper Masala",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beans & Potato Poriyal",
+     "kcal": 100
+    },
+    {
+     "slot": "finish",
+     "name": "Grapes",
+     "kcal": 55
+    }
+   ],
+   "total": 675
+  },
+  {
+   "type": "NONVEG",
+   "week": 2,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Milagu Curry",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Moru Curry",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Arai Keerai Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Apple & Pomegranate",
+     "kcal": 55
+    }
+   ],
+   "total": 600
+  },
+  {
+   "type": "NONVEG",
+   "week": 2,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Fry",
+     "kcal": 220
+    },
+    {
+     "slot": "gravy",
+     "name": "Pachai Payaru Kuzhambu",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Plain Cucumber Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 620
+  },
+  {
+   "type": "NONVEG",
+   "week": 3,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Basmati – Ghee Rice",
+     "kcal": 305
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Chettinad",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Radish & Carrot Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 725
+  },
+  {
+   "type": "NONVEG",
+   "week": 3,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Butter Masala",
+     "kcal": 210
+    },
+    {
+     "slot": "gravy",
+     "name": "Punjabi Chole Masala",
+     "kcal": 150
+    },
+    {
+     "slot": "vegetables",
+     "name": "Snake Gourd Salad",
+     "kcal": 20
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 630
+  },
+  {
+   "type": "NONVEG",
+   "week": 3,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Chicken Biryani",
+     "kcal": 360
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Lemon Garlic",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "White Pumpkin Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 695
+  },
+  {
+   "type": "NONVEG",
+   "week": 3,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Podimas",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagu Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Sweet Potato Pepper Fry",
+     "kcal": 115
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 630
+  },
+  {
+   "type": "NONVEG",
+   "week": 3,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Garlic Masala",
+     "kcal": 195
+    },
+    {
+     "slot": "gravy",
+     "name": "Cherupayar Curry",
+     "kcal": 120
+    },
+    {
+     "slot": "vegetables",
+     "name": "Thandu Keerai Poriyal",
+     "kcal": 70
+    },
+    {
+     "slot": "finish",
+     "name": "Pineapple",
+     "kcal": 40
+    }
+   ],
+   "total": 650
+  },
+  {
+   "type": "NONVEG",
+   "week": 3,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Toast",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Moru Curry",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Raw Banana Podimas",
+     "kcal": 120
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 650
+  },
+  {
+   "type": "NONVEG",
+   "week": 4,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Basmati – Methi Pulao",
+     "kcal": 280
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Pepper Masala",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kadai",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Baby Potato Roast",
+     "kcal": 125
+    },
+    {
+     "slot": "finish",
+     "name": "Grapes",
+     "kcal": 55
+    }
+   ],
+   "total": 770
+  },
+  {
+   "type": "NONVEG",
+   "week": 4,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Chettinad Egg Masala",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kadai",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beetroot & Cucumber Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 565
+  },
+  {
+   "type": "NONVEG",
+   "week": 4,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Chicken Biryani",
+     "kcal": 360
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Fry",
+     "kcal": 220
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 770
+  },
+  {
+   "type": "NONVEG",
+   "week": 4,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Curry",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagu Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Vazhaipoo Paruppu Usili",
+     "kcal": 110
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 625
+  },
+  {
+   "type": "NONVEG",
+   "week": 4,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Tikka",
+     "kcal": 190
+    },
+    {
+     "slot": "gravy",
+     "name": "Moru Curry",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Vendhaya Keerai Poriyal",
+     "kcal": 70
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 600
+  },
+  {
+   "type": "NONVEG",
+   "week": 4,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Lemon Garlic",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Aviyal",
+     "kcal": 100
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 650
+  },
+  {
+   "type": "MIXED",
+   "week": 1,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Jeera Rice",
+     "kcal": 270
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Tikka",
+     "kcal": 190
+    },
+    {
+     "slot": "gravy",
+     "name": "Soya Varutharacha Curry",
+     "kcal": 135
+    },
+    {
+     "slot": "vegetables",
+     "name": "Yellow Pumpkin Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 695
+  },
+  {
+   "type": "MIXED",
+   "week": 1,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Chettinad, Dry",
+     "kcal": 260
+    },
+    {
+     "slot": "gravy",
+     "name": "Watery Vegetable Kurma",
+     "kcal": 85
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot & Cucumber Salad",
+     "kcal": 25
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 750
+  },
+  {
+   "type": "MIXED",
+   "week": 1,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Podimas",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagai Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Cauliflower Ghee Poriyal",
+     "kcal": 95
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 625
+  },
+  {
+   "type": "MIXED",
+   "week": 1,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Konda Kadalai Sundal",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Madurai Vegetable Salna",
+     "kcal": 110
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 570
+  },
+  {
+   "type": "MIXED",
+   "week": 1,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Fry",
+     "kcal": 220
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Murungai Keerai Poriyal",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 625
+  },
+  {
+   "type": "MIXED",
+   "week": 1,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Soya Chunks Pepper Fry",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Cucumber Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 580
+  },
+  {
+   "type": "MIXED",
+   "week": 2,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Peas Pulao",
+     "kcal": 295
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Pepper Masala",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Shahi Paneer",
+     "kcal": 210
+    },
+    {
+     "slot": "vegetables",
+     "name": "Chow Chow & Carrot Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 800
+  },
+  {
+   "type": "MIXED",
+   "week": 2,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Peas Masala",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Raw Mango, Tomato, Onion & Coriander Salad",
+     "kcal": 40
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 730
+  },
+  {
+   "type": "MIXED",
+   "week": 2,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Lemon Garlic",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Pachai Payaru Kuzhambu",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beans & Carrot Poriyal",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 625
+  },
+  {
+   "type": "MIXED",
+   "week": 2,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Kollu Sundal",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable White Kurma",
+     "kcal": 120
+    },
+    {
+     "slot": "vegetables",
+     "name": "Sweet Corn Salad",
+     "kcal": 75
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 590
+  },
+  {
+   "type": "MIXED",
+   "week": 2,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Chettinad",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Arai Keerai Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Apple & Pomegranate",
+     "kcal": 55
+    }
+   ],
+   "total": 590
+  },
+  {
+   "type": "MIXED",
+   "week": 2,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Rajma Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Mochai Kuzhambu",
+     "kcal": 125
+    },
+    {
+     "slot": "vegetables",
+     "name": "Plain Cucumber Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 555
+  },
+  {
+   "type": "MIXED",
+   "week": 3,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Jeera Rice",
+     "kcal": 270
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Garlic Masala",
+     "kcal": 195
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kadai",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Radish & Carrot Poriyal",
+     "kcal": 65
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 670
+  },
+  {
+   "type": "MIXED",
+   "week": 3,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Soya Coconut Masala",
+     "kcal": 170
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "White Pumpkin Salad",
+     "kcal": 15
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 680
+  },
+  {
+   "type": "MIXED",
+   "week": 3,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Boiled Egg",
+     "kcal": 80
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Soya Manchurian",
+     "kcal": 165
+    },
+    {
+     "slot": "finish",
+     "name": "Watermelon",
+     "kcal": 25
+    }
+   ],
+   "total": 615
+  },
+  {
+   "type": "MIXED",
+   "week": 3,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Mochai Sundal",
+     "kcal": 150
+    },
+    {
+     "slot": "gravy",
+     "name": "Chole Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "vegetables",
+     "name": "Snake Gourd Salad",
+     "kcal": 20
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 565
+  },
+  {
+   "type": "MIXED",
+   "week": 3,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Toast",
+     "kcal": 180
+    },
+    {
+     "slot": "gravy",
+     "name": "Cherupayar Curry",
+     "kcal": 120
+    },
+    {
+     "slot": "vegetables",
+     "name": "Thandu Keerai Poriyal",
+     "kcal": 70
+    },
+    {
+     "slot": "finish",
+     "name": "Pineapple",
+     "kcal": 40
+    }
+   ],
+   "total": 635
+  },
+  {
+   "type": "MIXED",
+   "week": 3,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Bhurji",
+     "kcal": 240
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Raw Banana Podimas",
+     "kcal": 120
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 710
+  },
+  {
+   "type": "MIXED",
+   "week": 4,
+   "weekday": 1,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Methi Pulao",
+     "kcal": 280
+    },
+    {
+     "slot": "protein",
+     "name": "Chicken Chettinad",
+     "kcal": 205
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Kurma",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Baby Potato Toast",
+     "kcal": 130
+    },
+    {
+     "slot": "finish",
+     "name": "Apple & Pomegranate",
+     "kcal": 55
+    }
+   ],
+   "total": 785
+  },
+  {
+   "type": "MIXED",
+   "week": 4,
+   "weekday": 2,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Seeraga Samba Soya Biryani",
+     "kcal": 330
+    },
+    {
+     "slot": "protein",
+     "name": "Paneer Bhurji",
+     "kcal": 240
+    },
+    {
+     "slot": "gravy",
+     "name": "Vegetable Salna",
+     "kcal": 105
+    },
+    {
+     "slot": "vegetables",
+     "name": "Carrot Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 760
+  },
+  {
+   "type": "MIXED",
+   "week": 4,
+   "weekday": 3,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Red Rice",
+     "kcal": 230
+    },
+    {
+     "slot": "protein",
+     "name": "Egg Pepper Masala",
+     "kcal": 175
+    },
+    {
+     "slot": "gravy",
+     "name": "Poondu Milagai Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Vazhaipoo Paruppu Usili",
+     "kcal": 110
+    },
+    {
+     "slot": "finish",
+     "name": "Apple",
+     "kcal": 40
+    }
+   ],
+   "total": 635
+  },
+  {
+   "type": "MIXED",
+   "week": 4,
+   "weekday": 4,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Chapathi",
+     "kcal": 200
+    },
+    {
+     "slot": "protein",
+     "name": "Green Chickpeas Sundal with Raw Mango",
+     "kcal": 165
+    },
+    {
+     "slot": "gravy",
+     "name": "Shahi Paneer",
+     "kcal": 210
+    },
+    {
+     "slot": "vegetables",
+     "name": "Beetroot & Cucumber Salad",
+     "kcal": 35
+    },
+    {
+     "slot": "finish",
+     "name": "Curd & Cucumber",
+     "kcal": 50
+    }
+   ],
+   "total": 660
+  },
+  {
+   "type": "MIXED",
+   "week": 4,
+   "weekday": 5,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Millet Rice",
+     "kcal": 225
+    },
+    {
+     "slot": "protein",
+     "name": "Fish Fry",
+     "kcal": 220
+    },
+    {
+     "slot": "gravy",
+     "name": "Mor Kuzhambu",
+     "kcal": 80
+    },
+    {
+     "slot": "vegetables",
+     "name": "Vendhaya Keerai Poriyal",
+     "kcal": 70
+    },
+    {
+     "slot": "finish",
+     "name": "Papaya",
+     "kcal": 35
+    }
+   ],
+   "total": 630
+  },
+  {
+   "type": "MIXED",
+   "week": 4,
+   "weekday": 6,
+   "dishes": [
+    {
+     "slot": "grain",
+     "name": "Ponni White Rice",
+     "kcal": 235
+    },
+    {
+     "slot": "protein",
+     "name": "Double Beans Masala",
+     "kcal": 145
+    },
+    {
+     "slot": "gravy",
+     "name": "Kerala Theeyal",
+     "kcal": 115
+    },
+    {
+     "slot": "vegetables",
+     "name": "Aviyal",
+     "kcal": 100
+    },
+    {
+     "slot": "finish",
+     "name": "Pickled Pineapple",
+     "kcal": 35
+    }
+   ],
+   "total": 630
+  }
+ ]
+}

@@ -174,7 +174,7 @@ final class MediaImporter {
 	 * @param string $alt    Alt text.
 	 * @return int|\WP_Error Attachment ID.
 	 */
-	private static function import( string $key, string $source, string $alt ) {
+	public static function import( string $key, string $source, string $alt ) {
 		$editor = wp_get_image_editor( $source );
 		if ( is_wp_error( $editor ) ) {
 			return $editor;

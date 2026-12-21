@@ -12,6 +12,7 @@
 namespace Pazhamei\Cli;
 
 use Pazhamei\Environment;
+use Pazhamei\Install\MenuImporter;
 use Pazhamei\Install\PageInstaller;
 use WP_CLI;
 
@@ -80,6 +81,51 @@ final class Commands {
 		);
 	}
 
+	/**
+	 * Import the real 12-week lunch menu (dishes, calories, a photo per day, the PDF).
+	 *
+	 * Fills rotation weeks 1 to 4 of the weekly menu, sets the rotation to 4
+	 * weeks, and makes DRAFT menus for the next two weeks. Nothing is
+	 * published. Dishes already in Meals (same name and plate slot) are
+	 * reused, never duplicated. Safe to run again.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --dir=<folder>
+	 * : Folder with menu-data.json, photos/ and Pazhamei_12-Week_Lunch_Menu.pdf (design/menu-plan-page).
+	 *
+	 * [--start=<date>]
+	 * : The Monday that starts rotation week 1 (Y-m-d). Default: the next Monday after today.
+	 *
+	 * [--dry-run]
+	 * : Report what would happen and change nothing.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp pz import-menu --dir=design/menu-plan-page --dry-run
+	 *     wp pz import-menu --dir=design/menu-plan-page
+	 *
+	 * @subcommand import-menu
+	 *
+	 * @param array<int, string>    $args       Unused.
+	 * @param array<string, string> $assoc_args --dir, --start, --dry-run.
+	 */
+	public function import_menu( array $args = array(), array $assoc_args = array() ): void {
+		$report = MenuImporter::run( (string) ( $assoc_args['dir'] ?? '' ), (string) ( $assoc_args['start'] ?? '' ), isset( $assoc_args['dry-run'] ) );
+		$failed = false;
+		foreach ( $report as $line ) {
+			if ( 'warning' === $line['type'] ) {
+				WP_CLI::warning( $line['text'] );
+				$failed = true;
+			} else {
+				WP_CLI::log( str_pad( $line['type'], 8 ) . ' ' . $line['text'] );
+			}
+		}
+		if ( $failed ) {
+			WP_CLI::halt( 1 );
+		}
+		WP_CLI::success( 'Menu import finished.' );
+	}
 	/**
 	 * Put the owner's text on a page and mark it as owner text.
 	 *

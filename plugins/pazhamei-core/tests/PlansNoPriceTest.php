@@ -36,7 +36,7 @@ final class PlansNoPriceTest extends TestCase {
 		$this->assertStringNotContainsString( 'wp:pz/', $pattern, 'No data-driven blocks: the menu is plain, editable blocks' );
 		$this->assertStringContainsString( '<!-- wp:table', $pattern );
 		$this->assertStringContainsString( 'Sample menu', $pattern );
-		$this->assertStringContainsString( "'Day', 'Grain', 'Protein', 'Gravy', 'Vegetables', 'Finish', 'Calories'", $pattern );
+		$this->assertStringContainsString( "'Day', 'Carbs', 'Protein', 'Gravy', 'Vegetables', 'Fruit / probiotic', 'Calories'", $pattern );
 		$this->assertStringContainsString( 'pz-diet-veg', $pattern );
 		$this->assertStringContainsString( 'pz-diet-nonveg', $pattern );
 		$this->assertStringContainsString( 'pz-diet-mixed', $pattern );
