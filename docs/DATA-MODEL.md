@@ -262,6 +262,7 @@ Read and written only through `$order->get_meta()` / `update_meta_data()`.
 | `_pz_lunches` | Lunches a day by meal type, e.g. `{"VEG":2,"NONVEG":1}` (0.9.1) |
 
 Order lines: one line per meal type, **quantity = lunches a day** (1–5 in total, one plan length per order). Each line becomes a pack.
+Each order line also carries the item meta "Lunches" ("2 a day · 12 in all"), shown only in wp-admin (customers see "Veg / 2 × ₹900"). Amounts are whole rupees: WooCommerce runs with 0 price decimals (set in code by `Woo/PriceFormat`, 0.9.2), so order totals, line totals and discounts are stored without paise. Orders before 0.9.2 keep their stored values.
 
 ## wp_pz_support_tickets and wp_pz_support_messages (0.4.1)
 

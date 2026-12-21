@@ -840,6 +840,15 @@ Owner decisions (plan approved 21 Dec 2026):
 
 Build order: 0 prototype + prompt → 1 schema + engine → 2 delivery areas → 3 order rules, products, delivery fee, coupon, start date → 4 order builder → 5 plan cards → 6 checkout look and calendar → 7 emails, order view, dashboard, My meals → 8 kitchen → 9 Test Pay purchases → 10 screenshots → 11 staging, production.
 
+Owner decisions (screens reviewed 21 Dec 2026, approved with fixes before staging):
+32. **Phone header:** on signed-in pages up to 781px, the account links (My account / Kitchen / Manage, Sign out) fold into one round account button with a small menu; checked at 375 and 414px.
+33. **"Delivery address"** replaces "Billing address" wherever customers see it (checkout, order received, My account, order emails). wp-admin keeps WooCommerce's words.
+34. **No raw start-date box:** the checkout's Start date and the two ticks are left out of the order received page and emails (`show_in_order_confirmation` false); the plan heading shows the dates. wp-admin still shows them.
+35. **Order summary like the builder:** checkout, order received page, My account orders and order emails show the plan ("6-day plan"), "3 lunches a day · 18 lunches", start → end dates, one row per meal type ("Veg", "2 × ₹900", amount right), coupon, subtotal, discount, the delivery line on one row, total last. No product thumbnails, "Meal type:" or "Lunches:" lines for customers.
+36. **Whole rupees:** WooCommerce works with 0 decimals (set in code, `Woo/PriceFormat`; the WooCommerce setting is ignored) and prices show with Indian grouping (₹1,23,456). A percentage coupon is rounded per line once in the cart, so the rows always add up to the total paid (checked: 7% on ₹8,840 + ₹4,030 = ₹619 + ₹282).
+
+Local checks before staging (21 Dec 2026): 589 tests; Test Pay orders #289 (6-day, Veg 2 + Non-Veg 1, PZTEST10, delivery ₹120, total ₹2,712) and #290 (26-day Mixed while the 6-day is active, queued 30 Dec–28 Jan); anonymous `/wc/store` 401, `pz/v1/order/cart` 403 without nonce; screens in `design/compare/order-builder/`.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

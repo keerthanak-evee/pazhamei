@@ -13,7 +13,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 21 Dec 2026: order builder, several lunches a day, delivery charges, start-date calendar
 
-**Live:** local only (waiting for the owner's review of the screens in `design/compare/order-builder/`).
+**Live:** local only (screens approved 21 Dec 2026 with the fixes below; staging and production next).
 
 - **Customers build an order** on /account/order/: one plan length (Trial, 6-day, 26-day), 1 to 5 lunches a day
   in any mix of Veg, Non-Veg and Mixed (the 5 is a setting), a coupon, and the meal total. Plan cards show
@@ -27,7 +27,12 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 - **After purchase:** one email per order with every lunch, coupon, delivery and total; the order page, dashboard
   and kitchen allergy list show "2 × Veg, 1 × Non-Veg". Kitchen counts add up lunches.
 
-Commits: `1bfec73`, `4404a38` to `751d858`, screens `f408413`.
+- **Fixes after the owner's review:** on phones, signed-in pages show one round account button
+  (My account, Sign out) instead of two buttons over the logo; "Delivery address" everywhere customers see it;
+  the order summary at checkout, on the order page and in emails reads like the order builder (plan, lunches,
+  dates, Veg / Non-Veg rows, coupon, delivery, total); prices in whole rupees (₹2,712, no ".00").
+
+Commits: `1bfec73`, `4404a38` to `751d858`, screens `b8141f7`, fixes `92052fa`, `44838ec`.
 
 ---
 
