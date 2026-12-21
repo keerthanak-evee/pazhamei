@@ -39,6 +39,7 @@ use Pazhamei\Rest\ProfileController;
 use Pazhamei\Rest\SupportController;
 use Pazhamei\Rest\EnquiryController;
 use Pazhamei\Rest\KitchenController;
+use Pazhamei\Rest\ManageController;
 use Pazhamei\Rest\ScheduleController;
 use Pazhamei\Woo\AccountForms;
 use Pazhamei\Woo\SignUp;
@@ -127,6 +128,8 @@ final class Plugin {
 		SupportController::register();  // REST: customer support tickets.
 		AdminController::register();    // Admin REST routes: holidays, credit, cancel, meal type.
 		KitchenController::register();  // REST: the kitchen Deliveries page (mark delivered, undo).
+		ManageController::register();   // REST: the admin portal (/manage) actions on a customer.
+		Emails\FailureLog::register();   // Remembers failed sends for the admin Dashboard alert.
 
 		add_action( 'init', array( self::class, 'register_blocks' ) );
 
@@ -142,6 +145,12 @@ final class Plugin {
 	public static function register_blocks(): void {
 		// One Interactivity API store shared by the dashboard blocks (pz/subscription-summary, pz/schedule-calendar).
 		wp_register_script_module( 'pz-dashboard', PZ_CORE_URL . 'assets/js/dashboard.js', array( '@wordpress/interactivity' ), PZ_VERSION );
+		// The admin portal (/manage): one store for the action forms, one stylesheet.
+		wp_register_script_module( 'pz-manage', PZ_CORE_URL . 'assets/js/manage.js', array( '@wordpress/interactivity' ), PZ_VERSION );
+		wp_register_style( 'pz-manage', PZ_CORE_URL . 'assets/css/manage.css', array( 'pz-portal' ), PZ_VERSION );
+		// Stable handles for stylesheets /manage borrows from the customer blocks (block handles can get number suffixes).
+		wp_register_style( 'pz-rail', PZ_CORE_URL . 'blocks/account-rail/style.css', array( 'pz-portal' ), PZ_VERSION );
+		wp_register_style( 'pz-lcal', PZ_CORE_URL . 'blocks/lunch-calendar/style.css', array( 'pz-dashboard' ), PZ_VERSION );
 		// Buttons, alerts and fields shared by the customer portal blocks (each lists "pz-portal" in its block.json).
 		wp_register_style( 'pz-portal', PZ_CORE_URL . 'assets/css/portal.css', array(), PZ_VERSION );
 		// The Dashboard cards (My plan, popup, buttons), also used on the Subscriptions page.

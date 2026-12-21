@@ -28,6 +28,7 @@ use Pazhamei\Repositories\SubscriptionRepository;
 use Pazhamei\Services\DashboardView;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\HistoryView;
+use Pazhamei\Services\ManageActions;
 use Pazhamei\Storefront\Icons;
 use Throwable;
 
@@ -102,46 +103,17 @@ final class SubscriptionsPage {
 	 * @throws RuleViolation When refused.
 	 */
 	private static function run( Engine $engine, string $op, int $customer_id, string $reason, $actor ): string {
-		$date    = AdminUi::post( 'date' );
-		$pack_id = (int) AdminUi::post( 'pack_id' );
-
-		switch ( $op ) {
-			case 'skip':
-				// A locked day is a cutoff override: it needs a reason. An unlocked day just logs the note.
-				$action = $engine->is_locked( $date ) ? AdminAction::override_cutoff( $reason ) : AdminAction::on_behalf( $reason );
-				$engine->skips()->skip( $customer_id, $date, $actor, $action );
-				return 'Skipped ' . Dates::display( $date ) . ( $action->overrides_cutoff ? ' (cutoff override; its kitchen order is cancelled).' : '.' );
-
-			case 'undo':
-				$engine->skips()->undo( $customer_id, $date, $actor, AdminAction::on_behalf( $reason ) );
-				return 'Skip undone for ' . Dates::display( $date ) . '.';
-
-			case 'pause':
-				$end = '' !== AdminUi::post( 'open_ended' ) ? null : ( '' !== AdminUi::post( 'end_date' ) ? AdminUi::post( 'end_date' ) : null );
-				$engine->pauses()->pause( $customer_id, AdminUi::post( 'start_date' ), $end, $actor, $reason );
-				return null === $end ? 'Paused until resumed.' : 'Paused until ' . Dates::display( $end ) . '.';
-
-			case 'resume':
-				$engine->pauses()->resume( $customer_id, $actor, $reason );
-				return 'Resumed.';
-
-			case 'credit':
-				$engine->packs()->credit_meal( $pack_id, $actor, $reason );
-				return 'One meal credited to pack #' . $pack_id . '.';
-
-			case 'meal_type':
-				$engine->packs()->change_meal_type( $pack_id, AdminUi::post( 'meal_type' ), $actor );
-				return 'Meal type changed for the unlocked days of pack #' . $pack_id . '.';
-
-			case 'cancel':
-				$engine->packs()->cancel( $pack_id, 'cancelled', $actor, $reason );
-				return 'Pack #' . $pack_id . ' cancelled. Refund the customer yourself: the site does not refund anything.';
-
-			case 'allow_trial':
-				$engine->trial_admin()->allow_another( $customer_id, $actor, $reason );
-				return 'This customer can now buy a trial again.';
-		}
-		throw new RuleViolation( 'unknown', 'Unknown action.' );
+		// The same service /manage uses; the wp-admin fallback keeps its old "reason is optional" behaviour.
+		$input = array(
+			'reason'     => $reason,
+			'date'       => AdminUi::post( 'date' ),
+			'pack_id'    => (int) AdminUi::post( 'pack_id' ),
+			'start_date' => AdminUi::post( 'start_date' ),
+			'end_date'   => AdminUi::post( 'end_date' ),
+			'open_ended' => '' !== AdminUi::post( 'open_ended' ),
+			'meal_type'  => AdminUi::post( 'meal_type' ),
+		);
+		return ManageActions::run( $engine, $op, $customer_id, $input, $actor, false );
 	}
 
 	/* ---------- Screens ---------- */

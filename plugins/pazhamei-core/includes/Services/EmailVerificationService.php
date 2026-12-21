@@ -119,6 +119,17 @@ final class EmailVerificationService {
 	}
 
 	/**
+	 * An admin confirms the account by hand ("Mark as verified" in /manage).
+	 * The outstanding link stops working.
+	 *
+	 * @param int $user_id User.
+	 */
+	public static function mark_verified( int $user_id ): void {
+		update_user_meta( $user_id, self::FLAG, '1' );
+		delete_user_meta( $user_id, self::TOKEN );
+	}
+
+	/**
 	 * "Resend link": send a new link if this email belongs to an unverified account.
 	 * Always looks the same to the visitor.
 	 *

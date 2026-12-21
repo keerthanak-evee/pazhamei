@@ -11,6 +11,19 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026 (night 3): admin portal /manage, step 1 (Dashboard, Customers, Packs)
+
+**Live:** local only (plugin 0.13.0, theme 0.17.0). Screenshots: `design/compare/admin-portal-step1/`. Not deployed: waiting for the owner's OK.
+
+- **Admin:** new left pane and three screens for `pz_admin` and the owner. **Dashboard:** alerts (not delivered, pending after 6 pm, unconfirmed last night, failed jobs, failing emails), lunches today and tomorrow by type, delivery progress, jobs, sign-ups, paid orders today, new enquiries, packs ending in 3 days, queued renewals. **Customers:** search by name, email, mobile, pincode or number; a customer page with Overview (contact, address with Landmark, food, allergies, reminders, Mark as verified, Resend link, Allow another trial), Packs and calendar, Orders (read only), Support (read only) and Change log. **Packs:** all packs with filters.
+- **Actions for a customer** (every one asks for a reason, saved in the change log): skip or undo a day, pause, resume, credit a day, **add days** (new: adds meals and reflows), change meal type, cancel. They use the same services as the customer's own buttons.
+- Customers and kitchen users who open `/manage` go to their own portals; visitors go to sign-in.
+- The wp-admin Subscriptions screen stays as a hidden fallback and now calls the same service.
+- Failed email sends are remembered (option `pz_mail_failures`, last 50) for the Dashboard alert.
+- Page titles: `/manage/` is "Dashboard", `/manage/subscriptions/` is "Packs" (set by hand with `wp post update` on existing pages).
+
+---
+
 ## 21 Dec 2026 (night 2): customer Dashboard and left-pane pages redesigned
 
 **Live:** local, staging and production (21 Dec ~20:40 IST, plugin 0.12.0, theme 0.16.4; Store open still off). Screenshots next to the prototype screens: `design/compare/dashboard/`.

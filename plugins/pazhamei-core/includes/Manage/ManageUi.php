@@ -1,0 +1,144 @@
+<?php
+/**
+ * ManageUi: small helpers shared by the admin portal (/manage) blocks.
+ *
+ * The left-pane items, the "is this person allowed here" check, the opening of
+ * the Interactivity API wrapper (with the shared error and confirmation
+ * lines), and the one-line action form every screen uses: a reason box that
+ * is always required, any extra fields, and a button. Forms are plain HTML;
+ * assets/js/manage.js sends them to the REST route.
+ *
+ * @package Pazhamei
+ */
+
+namespace Pazhamei\Manage;
+
+use Pazhamei\Rest\PortalState;
+use Pazhamei\Storefront\Icons;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Shared pieces of the admin portal screens.
+ */
+final class ManageUi {
+
+	/**
+	 * The pages in the left pane: path, icon, label. A page is added here once its screen exists.
+	 *
+	 * @var array<int, array{0: string, 1: string, 2: string}>
+	 */
+	public const PAGES = array(
+		array( '/manage/', 'grid', 'Dashboard' ),
+		array( '/manage/customers/', 'user', 'Customers' ),
+		array( '/manage/subscriptions/', 'utensils', 'Packs' ),
+	);
+
+	/**
+	 * Can the signed-in person use the admin portal? (pz_admin or administrator, by capability.)
+	 */
+	public static function allowed(): bool {
+		return is_user_logged_in() && current_user_can( 'pz_manage_subscriptions' ) && current_user_can( 'pz_manage_customers' );
+	}
+
+	/**
+	 * Is this page path one that already has a screen? (Alerts link only to built pages.)
+	 *
+	 * @param string $path Site path, e.g. '/manage/deliveries/'.
+	 */
+	public static function is_built( string $path ): bool {
+		foreach ( self::PAGES as $page ) {
+			if ( $page[0] === $path ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Give the page its Interactivity state (address and nonce for the REST calls).
+	 * Call once at the top of each /manage block.
+	 */
+	public static function boot(): void {
+		wp_interactivity_state( 'pz/manage', PortalState::api() );
+	}
+
+	/**
+	 * The error and confirmation lines every screen shows at the top.
+	 */
+	public static function messages(): string {
+		return '<p class="pz-m-flash" role="status" data-wp-bind--hidden="!state.flash" data-wp-text="state.flash" hidden></p>'
+			. '<p class="pz-m-error" role="alert" data-wp-bind--hidden="!state.error" data-wp-text="state.error" hidden></p>';
+	}
+
+	/**
+	 * One action form inside a closed <details>: the reason box (always required),
+	 * extra fields, and the button. Nothing is sent until the admin presses the button.
+	 *
+	 * @param string $op       Action name (see Services\ManageActions).
+	 * @param int    $customer Customer ID.
+	 * @param string $label    Button and summary text.
+	 * @param string $fields   Extra fields as HTML already escaped by the caller.
+	 * @param array  $options  confirm (browser confirmation text), class (extra CSS class), hint (small text).
+	 * @return string HTML.
+	 */
+	public static function action( string $op, int $customer, string $label, string $fields = '', array $options = array() ): string {
+		$confirm = (string) ( $options['confirm'] ?? '' );
+		$class   = 'pz-m-act' . ( ! empty( $options['class'] ) ? ' ' . $options['class'] : '' );
+		$html    = '<details class="' . esc_attr( $class ) . '"><summary>' . esc_html( $label ) . '</summary>';
+		$html   .= '<form class="pz-m-form" data-customer="' . esc_attr( (string) $customer ) . '" data-op="' . esc_attr( $op ) . '"'
+			. ( '' !== $confirm ? ' data-confirm="' . esc_attr( $confirm ) . '"' : '' )
+			. ' data-wp-on--submit="actions.submit">';
+		$html   .= $fields;
+		if ( ! empty( $options['hint'] ) ) {
+			$html .= '<small class="pz-m-hint">' . esc_html( (string) $options['hint'] ) . '</small>';
+		}
+		$html   .= '<label class="pz-m-field"><span>' . esc_html__( 'Reason (saved in the change log)', 'pazhamei-core' ) . '</span>'
+			. '<input type="text" name="reason" required minlength="3" maxlength="255" autocomplete="off"></label>';
+		$html   .= '<button type="submit" class="pz-m-btn" data-wp-bind--disabled="state.busy">' . esc_html( $label ) . '</button>';
+		$html   .= '</form></details>';
+		return $html;
+	}
+
+	/**
+	 * A small labelled field for an action form.
+	 *
+	 * @param string $name  Field name.
+	 * @param string $label Label text.
+	 * @param string $input The input element HTML (escaped by the caller).
+	 */
+	public static function field( string $name, string $label, string $input ): string {
+		return '<label class="pz-m-field"><span>' . esc_html( $label ) . '</span>' . $input . '</label>';
+	}
+
+	/**
+	 * A coloured status chip.
+	 *
+	 * @param string $text  Text.
+	 * @param string $level ok, warn, bad or mute.
+	 */
+	public static function chip( string $text, string $level = 'mute' ): string {
+		return '<span class="pz-m-chip pz-m-chip--' . esc_attr( $level ) . '">' . esc_html( $text ) . '</span>';
+	}
+
+	/**
+	 * An inline icon (fixed SVG from our own list).
+	 *
+	 * @param string $name Icon name.
+	 * @param int    $size Pixels.
+	 */
+	public static function icon( string $name, int $size = 18 ): string {
+		return Icons::svg( $name, $size );
+	}
+
+	/**
+	 * ₹ with Indian digit grouping (₹1,23,456).
+	 *
+	 * @param float $amount Amount in rupees.
+	 */
+	public static function money( float $amount ): string {
+		return \Pazhamei\Domain\Money::rupees( $amount );
+	}
+}

@@ -911,6 +911,22 @@ Later:
 - [ ] Ratings (card on the Dashboard, averages for admins in Phase 8)
 - [ ] Saved meals (hearts on the Dashboard and Meals page, the Saved meals page)
 - [ ] Notification bell
+### Phase 8b: admin portal /manage (21 Dec 2026)
+
+Prompt: `docs/prompts/admin-portal.md`. Plan approved 21 Dec 2026. Build and deploy in four steps; production only after the whole portal is approved.
+
+Owner decisions:
+44. Holidays go in Settings, "Create a pack" (offline payment) becomes an action on a customer's profile, Exports go in Reports.
+45. "Extend end date" = **Add days**: adds N meals to a pack and reflows (rule 8 stays); a reason is required.
+46. The unserved-pincode attempts log is **later** (nothing logs them today; the Dashboard alert is left out until then).
+47. `/manage/users` and `/manage/meals` are retired (to `/manage/staff` and `/manage/menu`) when those screens exist; "Subscriptions" is labelled "Packs" (same address).
+48. Email log "Resend" asks for confirmation first and is recorded in the audit log (step 4).
+
+Step 1 built locally (plugin 0.13.0, theme 0.17.0; 657 tests): `pz/manage-rail`, `pz/manage-dashboard`, `pz/manage-customers`, `pz/manage-packs`; `Services/ManageActions`, `ManageDashboard`, `ManageCustomers`; `Domain/ManageReason`, `ManageAlerts`; `Rest/ManageController` (`POST /pz/v1/manage/customers/<id>/action`: nonce + `pz_manage_subscriptions` + `pz_manage_customers`, target must be a `customer` account, a pack must belong to the customer); `Emails/FailureLog`; template `page-manage`. Checked in the browser at 1440 and 375 px as the owner; skip and undo done through the UI; visitor, customer and kitchen are redirected, `pz_admin` gets in; REST without a nonce is 403.
+- [ ] Deploy notes: on existing pages set titles by hand (`wp post update <id> --post_title=Dashboard` for `/manage/`, `Packs` for `/manage/subscriptions/`); run `wp pz install-pages` with `--skip` of the four policy pages.
+- Header "Admin" menu still lists the old placeholder pages; it is tidied when their screens exist.
+Later: ratings, saved meals, notifications bell; unserved-pincode log.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

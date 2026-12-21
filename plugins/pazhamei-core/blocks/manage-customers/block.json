@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/manage-customers",
+	"version": "0.1.0",
+	"title": "Admin Customers",
+	"category": "widgets",
+	"icon": "admin-generic",
+	"description": "The admin portal's Customers (/manage/customers): search, the customer list, and one customer's page with their packs, calendar, orders, support and change log. Admins only.",
+	"keywords": [ "manage", "admin" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": true
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "pz-manage",
+	"style": [ "pz-portal", "pz-manage", "pz-lcal" ],
+	"render": "file:./render.php"
+}

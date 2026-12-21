@@ -33,6 +33,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class PackAdminService {
 
+	/** Most days one "extend" action can add. */
+	public const MAX_EXTEND = 30;
+
 	private Engine $engine;
 
 	/**
@@ -130,6 +133,39 @@ final class PackAdminService {
 	 * @throws RuleViolation When the pack is cancelled or refunded.
 	 */
 	public function credit_meal( int $pack_id, Actor $actor, string $reason = '' ): Pack {
+		return $this->add_meals( $pack_id, 1, 'meal_credited', 'Meal credited to pack #' . $pack_id, $actor, $reason );
+	}
+
+	/**
+	 * Add days to a pack's end date: adds that many meals and reflows. The
+	 * end date is never edited directly (rule 8); reflow() moves it.
+	 *
+	 * @param int    $pack_id Pack.
+	 * @param int    $meals   How many meals (service days) to add, 1 to MAX_EXTEND.
+	 * @param Actor  $actor   Admin.
+	 * @param string $reason  Why (the portal makes it required).
+	 * @return Pack The pack after the change.
+	 * @throws RuleViolation For a bad number or a cancelled or refunded pack.
+	 */
+	public function extend( int $pack_id, int $meals, Actor $actor, string $reason = '' ): Pack {
+		if ( $meals < 1 || $meals > self::MAX_EXTEND ) {
+			throw new RuleViolation( 'bad_extend', 'Add between 1 and ' . self::MAX_EXTEND . ' days.' );
+		}
+		return $this->add_meals( $pack_id, $meals, 'pack_extended', 'Pack #' . $pack_id . ' extended by ' . $meals . ' day(s)', $actor, $reason );
+	}
+
+	/**
+	 * Add meals to a pack, log it and reflow (shared by credit_meal and extend).
+	 *
+	 * @param int    $pack_id Pack.
+	 * @param int    $meals   Meals to add.
+	 * @param string $action  Change-log action name.
+	 * @param string $note    Reflow note.
+	 * @param Actor  $actor   Admin.
+	 * @param string $reason  Why.
+	 * @throws RuleViolation When the pack is cancelled or refunded.
+	 */
+	private function add_meals( int $pack_id, int $meals, string $action, string $note, Actor $actor, string $reason ): Pack {
 		$pack = $this->find( $pack_id );
 		if ( ! PackStatus::is_open( $pack->status ) && PackStatus::COMPLETED !== $pack->status ) {
 			throw new RuleViolation( 'not_open', 'Meals can only be credited to an open or completed pack.' );
@@ -137,9 +173,9 @@ final class PackAdminService {
 
 		return $this->engine->customer_tx(
 			$pack->customer_id,
-			function () use ( $pack, $actor, $reason ) {
+			function () use ( $pack, $meals, $action, $note, $actor, $reason ) {
 				$fields = array(
-					'total_meals' => $pack->total_meals + 1,
+					'total_meals' => $pack->total_meals + $meals,
 					'updated_at'  => $this->engine->stamp(),
 				);
 				if ( PackStatus::COMPLETED === $pack->status ) {
@@ -149,13 +185,13 @@ final class PackAdminService {
 				$this->engine->log(
 					'subscription',
 					$pack->id,
-					'meal_credited',
+					$action,
 					array( 'total_meals' => $pack->total_meals, 'status' => $pack->status ),
 					array( 'total_meals' => $fields['total_meals'], 'status' => $fields['status'] ?? $pack->status ),
 					$actor,
 					$reason
 				);
-				$this->engine->reflow()->run( $pack->customer_id, $actor, 'Meal credited to pack #' . $pack->id, 'admin' );
+				$this->engine->reflow()->run( $pack->customer_id, $actor, $note, 'admin' );
 				return $this->engine->stores->subscriptions->find( $pack->id );
 			}
 		);
@@ -170,7 +206,7 @@ final class PackAdminService {
 	 * @return Pack The pack after the change.
 	 * @throws RuleViolation For an unknown type or a closed pack.
 	 */
-	public function change_meal_type( int $pack_id, string $meal_type, Actor $actor ): Pack {
+	public function change_meal_type( int $pack_id, string $meal_type, Actor $actor, string $reason = '' ): Pack {
 		if ( ! Plans::is_meal_type( $meal_type ) ) {
 			throw new RuleViolation( 'unknown_meal_type', 'Choose Veg, Non-Veg or Mixed.' );
 		}
@@ -181,7 +217,7 @@ final class PackAdminService {
 
 		return $this->engine->customer_tx(
 			$pack->customer_id,
-			function () use ( $pack, $meal_type, $actor ) {
+			function () use ( $pack, $meal_type, $actor, $reason ) {
 				$this->engine->stores->subscriptions->update(
 					$pack->id,
 					array(
@@ -189,7 +225,7 @@ final class PackAdminService {
 						'updated_at' => $this->engine->stamp(),
 					)
 				);
-				$this->engine->log( 'subscription', $pack->id, 'meal_type_changed', array( 'meal_type' => $pack->meal_type ), array( 'meal_type' => $meal_type ), $actor );
+				$this->engine->log( 'subscription', $pack->id, 'meal_type_changed', array( 'meal_type' => $pack->meal_type ), array( 'meal_type' => $meal_type ), $actor, $reason );
 				$this->engine->reflow()->run( $pack->customer_id, $actor, 'Meal type ' . $meal_type, 'admin' );
 				return $this->engine->stores->subscriptions->find( $pack->id );
 			}

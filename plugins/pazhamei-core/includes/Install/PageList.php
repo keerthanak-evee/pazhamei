@@ -43,6 +43,9 @@ final class PageList {
 	/** The Dashboard: the same left menu, and the greeting is its own title (21 Dec 2026). */
 	private const DASHBOARD_TEMPLATE = 'page-account-home';
 
+	/** Template of the admin portal pages: left pane with the /manage menu. */
+	private const MANAGE_TEMPLATE = 'page-manage';
+
 	/** Renamed pages: old slug => array( new slug, new title ). The installer renames them once. */
 	public const RENAMED = array(
 		'about-contact' => array( 'about-us', 'About Us' ),
@@ -94,12 +97,12 @@ final class PageList {
 			// Production sheet and Packing & Dispatch: not needed (owner decision, Phase 7); see RETIRED.
 
 			// Admin portal: /manage/...
-			self::row( 'manage', 'Admin dashboard', '', $a, self::PHASE_ADMIN ),
+			self::row( 'manage', 'Dashboard', '', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'menu', 'Menu', 'manage', $a, self::PHASE_ADMIN ),
 			self::row( 'meals', 'Meals', 'manage', $a, self::PHASE_ADMIN ),
-			self::row( 'customers', 'Customers', 'manage', $a, self::PHASE_ADMIN ),
+			self::row( 'customers', 'Customers', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'enquiries', 'Enquiries', 'manage', $a, self::PHASE_ADMIN ),
-			self::row( 'subscriptions', 'Subscriptions', 'manage', $a, self::PHASE_ADMIN ),
+			self::row( 'subscriptions', 'Packs', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'users', 'Users & Roles', 'manage', $a, self::PHASE_ADMIN ),
 			self::row( 'settings', 'Settings', 'manage', $a, self::PHASE_ADMIN ),
 		);

@@ -52,6 +52,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
   - `includes/Woo/` — WooCommerce hooks
   - `includes/Access/` — portal guard and capabilities
   - `includes/Emails/` — email classes
+  - `includes/Manage/` — admin portal (/manage) helpers: left pane items, action forms (screens are `pz/manage-*` blocks; actions go through `Services/ManageActions` and `Rest/ManageController`)
   - `includes/Admin/` — wp-admin screens
   - `includes/Storefront/` — storefront extras: Enquire popup, WhatsApp button, share tags, settings-driven text, icons
   - `includes/Cli/` — `wp pz` commands

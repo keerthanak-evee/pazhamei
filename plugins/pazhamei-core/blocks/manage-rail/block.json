@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/manage-rail",
+	"version": "0.1.0",
+	"title": "Admin menu (left pane)",
+	"category": "widgets",
+	"icon": "menu",
+	"description": "The admin portal's left-hand menu (/manage): the signed-in admin and the links to each screen. On a phone the links become one row you scroll sideways. Admins only.",
+	"keywords": [ "manage", "admin", "menu", "rail" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": false
+	},
+	"editorScript": "file:./editor.js",
+	"style": [ "pz-portal", "pz-rail" ],
+	"render": "file:./render.php"
+}

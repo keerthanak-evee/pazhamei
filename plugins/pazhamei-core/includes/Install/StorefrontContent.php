@@ -87,6 +87,10 @@ final class StorefrontContent {
 		'kitchen'           => array( 'pazhamei/kitchen-dashboard' ),
 		'kitchen/allergens' => array( 'pazhamei/kitchen-allergens' ),
 		'kitchen/deliveries' => array( 'pazhamei/kitchen-deliveries' ),
+		// Admin portal (Phase 8b).
+		'manage'            => array( 'pazhamei/manage-dashboard' ),
+		'manage/customers'  => array( 'pazhamei/manage-customers' ),
+		'manage/subscriptions' => array( 'pazhamei/manage-packs' ),
 	);
 
 	/**

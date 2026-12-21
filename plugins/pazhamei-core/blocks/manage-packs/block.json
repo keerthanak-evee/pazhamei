@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/manage-packs",
+	"version": "0.1.0",
+	"title": "Admin Packs",
+	"category": "widgets",
+	"icon": "admin-generic",
+	"description": "The admin portal's Packs list (/manage/subscriptions): every pack with filters, linking to the customer's page. Admins only.",
+	"keywords": [ "manage", "admin" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": true
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "pz-manage",
+	"style": [ "pz-portal", "pz-manage" ],
+	"render": "file:./render.php"
+}

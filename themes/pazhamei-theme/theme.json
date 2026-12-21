@@ -202,6 +202,7 @@
 		{ "name": "page-portal", "title": "Portal page (wide)", "postTypes": [ "page" ] },
 		{ "name": "page-landing", "title": "Storefront page (full width, no title)", "postTypes": [ "page" ] },
 		{ "name": "page-account", "title": "Account page (left menu)", "postTypes": [ "page" ] },
-		{ "name": "page-account-home", "title": "Account Dashboard (left menu, own title)", "postTypes": [ "page" ] }
+		{ "name": "page-account-home", "title": "Account Dashboard (left menu, own title)", "postTypes": [ "page" ] },
+		{ "name": "page-manage", "title": "Admin page (left menu)", "postTypes": [ "page" ] }
 	]
 }

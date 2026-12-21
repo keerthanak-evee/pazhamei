@@ -118,7 +118,7 @@ Indexes: `UNIQUE schedule_id`, `KEY date_meal (service_date, meal_type)`, `KEY c
 | Column | Type | Notes |
 |---|---|---|
 | `id` | bigint unsigned, auto increment | Primary key |
-| `entity_type` | varchar(20) | `subscription`, `schedule`, `pause`, `holiday`, `customer`, `job` |
+| `entity_type` | varchar(20) | `subscription`, `schedule`, `pause`, `holiday`, `customer`, `job` (later /manage steps add `setting`, `coupon`, `area`, `enquiry`, `staff`, `delivery_note`, `email`) |
 | `entity_id` | bigint unsigned | ID of that thing (customer ID for `customer`, 0 for `job`) |
 | `action` | varchar(40) | e.g. `activated`, `skipped`, `skip_undone`, `paused`, `resumed`, `reflow`, `locked`, `delivered`, `failed`, `meal_credited`, `meal_type_changed`, `cancelled`, `refunded`, `holiday_added`, `lock_run` |
 | `old_json`, `new_json` | longtext, NULL | Values before and after |
@@ -221,6 +221,7 @@ Who uses it (owner, 21 Dec 2026): checkout delivers only to active pincodes (an 
 | `pz_nav_menus` | Portal → `wp_navigation` post ID for the four header menus |
 | `_transient_pz_rl_enquiry_<hash>` | Enquiry rate limit: recent attempt times for one hashed IP. Expires after 15 minutes (Phase 1) |
 | `pz_fake_now` | Fake IST time (`Y-m-d H:i:s`) set by `wp pz time` for testing. Used only when the environment type is `local` (a `PZ_FAKE_NOW` constant overrides it); ignored with a warning elsewhere (Phase 3) |
+| `pz_mail_failures` | The last 50 failed email sends (time, subject, error; no recipient), written on `wp_mail_failed`, read by the admin Dashboard (0.13.0) |
 | `pz_jobs_scheduled` | Signature of the jobs last scheduled in Action Scheduler: plugin version, schedule kind (`cron`, Phase 2), the daily IST times and the weekly Saturday 10:00 drafts job (0.7.0). A change reschedules them |
 
 ## Post meta
