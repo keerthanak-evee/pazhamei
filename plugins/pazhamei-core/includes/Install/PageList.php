@@ -53,7 +53,7 @@ final class PageList {
 	);
 
 	/** Pages no longer needed: the installer moves them to the Trash if nobody edited them. */
-	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch', 'register', 'account/plans' ); // account/plans: now a section of /account/meals (21 Dec 2026). register: now the Register tab of /sign-in (10 Dec 2026).
+	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch', 'register', 'account/plans', 'manage/meals' ); // account/plans: now a section of /account/meals (21 Dec 2026). register: now the Register tab of /sign-in (10 Dec 2026).
 
 	/**
 	 * All pages, parents listed before their children.
@@ -98,8 +98,7 @@ final class PageList {
 
 			// Admin portal: /manage/...
 			self::row( 'manage', 'Dashboard', '', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
-			self::row( 'menu', 'Menu', 'manage', $a, self::PHASE_ADMIN ),
-			self::row( 'meals', 'Meals', 'manage', $a, self::PHASE_ADMIN ),
+			self::row( 'menu', 'Menus', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'customers', 'Customers', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'enquiries', 'Enquiries', 'manage', $a, self::PHASE_ADMIN ),
 			self::row( 'subscriptions', 'Packs', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),

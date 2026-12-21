@@ -529,3 +529,50 @@ fieldset.pz-m-field {
 .pz-m-head .pz-m-link-btn {
 	padding: 6px 14px;
 }
+
+/* Photo picker */
+.pz-m-photo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.pz-m-photo__view img {
+	display: block;
+	width: 64px;
+	height: 48px;
+	border-radius: 8px;
+	object-fit: cover;
+}
+
+.pz-m-photo input[type="file"] {
+	display: none;
+}
+
+.pz-m-photo .pz-m-link-btn {
+	padding: 5px 12px;
+	font-size: 0.85rem;
+	cursor: pointer;
+	background: none;
+	font-family: inherit;
+	color: var(--pzd-green, #143f2f);
+}
+
+/* Rotation grid: wide, scrolls inside its card */
+.pz-m-grid-table select {
+	max-width: 170px;
+}
+
+.pz-m-grid-table th,
+.pz-m-grid-table td {
+	white-space: nowrap;
+}
+
+.pz-m-grid-table .pz-m-photo {
+	flex-wrap: nowrap;
+}
+
+.pz-m-grid-table .pz-m-photo__view:empty {
+	display: none;
+}

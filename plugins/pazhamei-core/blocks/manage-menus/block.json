@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/manage-menus",
+	"version": "0.1.0",
+	"title": "Admin Menus",
+	"category": "widgets",
+	"icon": "admin-generic",
+	"description": "The admin portal's Menus (/manage/menu): dated menus (generate, review, publish), the rotation, the dishes library, replacing a meal, and the menu settings. Admins only.",
+	"keywords": [ "manage", "admin", "menu" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": true
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "pz-manage",
+	"style": [ "pz-portal", "pz-manage" ],
+	"render": "file:./render.php"
+}

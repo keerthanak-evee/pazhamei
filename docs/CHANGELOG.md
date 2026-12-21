@@ -11,6 +11,17 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026 (night 5): admin portal /manage, step 3 (Menus)
+
+**Live:** local only (plugin 0.15.0, theme 0.19.0). Screenshots: `design/compare/admin-portal-step3/`. Not deployed.
+
+- **Plan names:** changing a plan name in `/manage/plans` now also renames the WooCommerce plan product and its variations, so new carts, checkout, emails and receipts use the new name; past orders keep theirs.
+- **Menus** (`/manage/menu`, four tabs): **Dated menus** (this week and the next three: generate drafts, review, publish or unpublish a day or a whole week, edit a day with its five dishes and Lunch photo, latest changes); **Rotation** (weeks in the rotation, which date starts week 1, Menu PDF, Serving sizes text, and the rotation for each week: 6 days x 3 meal types x 5 plate slots with the day's Lunch photo, copy week); **Dishes** (library with name, slot, meal types, calories and macros, allergens, photo, Unavailable; add and edit); **Replace a meal** (swap an unavailable dish on future menus).
+- **Gaps are highlighted** at the top and in the lists: dishes with no allergens or no calories (111 of 125 today), and dated menus in the next two weeks whose photo is still a placeholder (18).
+- Photos and the Menu PDF are uploaded straight from `/manage` (images up to 8 MB, JPG, PNG or WebP; PDF).
+- `/manage/meals` goes to the Dishes tab (301). Every change is in the change log.
+
+---
 ## 21 Dec 2026 (night 4): admin portal /manage, step 2 (Deliveries, Orders, Plans, Coupons, Delivery areas)
 
 **Live:** local only (plugin 0.14.0, theme 0.18.0). Screenshots: `design/compare/admin-portal-step2/`. Not deployed.

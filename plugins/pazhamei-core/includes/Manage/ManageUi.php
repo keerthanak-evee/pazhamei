@@ -36,6 +36,7 @@ final class ManageUi {
 		array( '/manage/customers/', 'user', 'Customers' ),
 		array( '/manage/subscriptions/', 'utensils', 'Packs' ),
 		array( '/manage/order-list/', 'receipt', 'Orders' ),
+		array( '/manage/menu/', 'sun', 'Menus' ),
 		array( '/manage/plans/', 'calendar', 'Plans' ),
 		array( '/manage/coupons/', 'diamond', 'Coupons' ),
 		array( '/manage/areas/', 'location', 'Delivery areas' ),
@@ -146,6 +147,54 @@ final class ManageUi {
 	 */
 	public static function field( string $name, string $label, string $input ): string {
 		return '<label class="pz-m-field"><span>' . esc_html( $label ) . '</span>' . $input . '</label>';
+	}
+
+	/**
+	 * A photo or PDF picker: a hidden field with the attachment ID, a preview, and a button that
+	 * uploads the chosen file through POST /pz/v1/manage/media (assets/js/manage.js).
+	 *
+	 * @param string $name    Field name that carries the attachment ID.
+	 * @param int    $id      Current attachment ID (0 = none).
+	 * @param string $kind    'image' or 'pdf'.
+	 * @param string $label   Text on the choose button.
+	 * @return string HTML.
+	 */
+	public static function photo( string $name, int $id, string $kind = 'image', string $label = '' ): string {
+		$view = '';
+		if ( $id > 0 && 'pdf' === $kind ) {
+			$view = esc_html( basename( (string) get_attached_file( $id ) ) );
+		} elseif ( $id > 0 ) {
+			$url  = wp_get_attachment_image_url( $id, 'thumbnail' );
+			$view = $url ? '<img src="' . esc_url( $url ) . '" alt="">' : '';
+		}
+		$label = '' !== $label ? $label : ( 'pdf' === $kind ? __( 'Choose PDF', 'pazhamei-core' ) : __( 'Choose photo', 'pazhamei-core' ) );
+		return '<div class="pz-m-photo" data-kind="' . esc_attr( $kind ) . '"><input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $id ) . '">'
+			. '<span class="pz-m-photo__view">' . $view . '</span>'
+			. '<label class="pz-m-link-btn">' . esc_html( $label ) . '<input type="file" accept="' . esc_attr( 'pdf' === $kind ? 'application/pdf' : 'image/jpeg,image/png,image/webp' ) . '" data-wp-on--change="actions.upload"></label> '
+			. '<button type="button" class="pz-m-link-btn" data-wp-on--click="actions.clearPhoto">' . esc_html__( 'Remove', 'pazhamei-core' ) . '</button></div>';
+	}
+
+	/**
+	 * A select of the dishes that fit a plate slot and meal type (a dish already chosen stays listed).
+	 *
+	 * @param string                           $name     Field name.
+	 * @param array<int, array<string, mixed>> $meals    All dishes (Services\MealCatalog::all()).
+	 * @param string                           $slot     Plate slot.
+	 * @param string                           $type     Meal type.
+	 * @param int                              $selected Chosen dish ID.
+	 * @return string HTML.
+	 */
+	public static function meal_select( string $name, array $meals, string $slot, string $type, int $selected ): string {
+		$html = '<select name="' . esc_attr( $name ) . '" aria-label="' . esc_attr( $name ) . '"><option value="0">' . esc_html__( 'None', 'pazhamei-core' ) . '</option>';
+		foreach ( $meals as $meal ) {
+			$fits = $meal['slot'] === $slot && in_array( $type, $meal['types'], true );
+			if ( ! $fits && $meal['id'] !== $selected ) {
+				continue;
+			}
+			$note  = $meal['unavailable'] ? ' (unavailable)' : ( $fits ? '' : ' (does not fit: change it)' );
+			$html .= '<option value="' . esc_attr( (string) $meal['id'] ) . '"' . selected( $selected, $meal['id'], false ) . '>' . esc_html( $meal['name'] . $note ) . '</option>';
+		}
+		return $html . '</select>';
 	}
 
 	/**

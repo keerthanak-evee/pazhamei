@@ -929,6 +929,12 @@ Step 2 built locally (plugin 0.14.0, theme 0.18.0; 663 tests): `pz/manage-delive
 - Order and delivery pages for the old wp-admin screens (Plans & Prices, Delivery areas, Deliveries) are still in wp-admin as hidden fallbacks until the owner confirms; they are removed from the menu after the whole portal is approved.
 - [ ] Deploy notes: new table is created by the version upgrade; run `install-pages` (creates five pages).
 
+Step 2 approved by the owner (21 Dec 2026), with one fix: a plan name change also renames the WooCommerce product titles (done: `Plans::product_titles`, `PlanProducts::sync_titles`, tested).
+
+Step 3 built locally (plugin 0.15.0, theme 0.19.0; 668 tests): `pz/manage-menus` (tabs menus, rotation, dishes, swap; parts in `blocks/manage-menus/parts/`); `Services/ManageMenus` (one `run()` over the existing `MenuService`, plus dish and settings saves, gaps, photo upload); `Domain/MealInput`, `MenuSettingsInput`; `Rest/ManageMenuController` (`POST /pz/v1/manage/menu` and `/manage/media`: nonce + `pz_manage_menu`). The shared script got a photo picker (upload to `/manage/media`, ID kept in a hidden field) and `name[]` checkbox lists. "Real photo" means an attachment without the importer's `_pz_media_key` (the imported composites and sample trays count as placeholders). `/manage/meals` is retired and redirects (301) to `/manage/menu/?tab=dishes`; the Menu page is titled "Menus". Browser-checked at 1440 and 375 px; tried through the UI: dish added with a photo upload, a day edited and published then unpublished, a meal replaced, menu settings and a rotation week saved; the test dish, its photo and the test change were removed afterwards. Visitor, customer and kitchen are redirected.
+- Left in wp-admin as hidden fallbacks until the portal is approved: Menus, Weekly menu, Replace a meal, Meals list and Settings' menu fields.
+- [ ] Deploy notes: run `install-pages` (refreshes `/manage/menu/`, trashes `/manage/meals/`) and set the page title with `wp post update <id> --post_title=Menus`.
+
 - [ ] Deploy notes: on existing pages set titles by hand (`wp post update <id> --post_title=Dashboard` for `/manage/`, `Packs` for `/manage/subscriptions/`); run `wp pz install-pages` with `--skip` of the four policy pages.
 - Header "Admin" menu still lists the old placeholder pages; it is tidied when their screens exist.
 Later: ratings, saved meals, notifications bell; unserved-pincode log.

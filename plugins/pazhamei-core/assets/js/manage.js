@@ -44,14 +44,17 @@ async function bodyOf( form ) {
 	for ( const [ key, file ] of files ) {
 		body[ key ] = file.size ? await file.text() : '';
 	}
-	// An unticked checkbox is not in FormData: send it as false (several boxes with one name stay a list).
-	const names = [ ...new Set( [ ...form.querySelectorAll( 'input[type="checkbox"]' ) ].map( ( box ) => box.name ) ) ];
-	names.forEach( ( name ) => {
-		const boxes = [ ...form.querySelectorAll( 'input[type="checkbox"]' ) ].filter( ( box ) => box.name === name );
-		if ( boxes.length > 1 ) {
-			body[ name ] = boxes.filter( ( box ) => box.checked ).map( ( box ) => box.value );
+	// Checkboxes: a name ending in [] is always a list (ticked values); a single plain box is true or false.
+	const boxes = [ ...form.querySelectorAll( 'input[type="checkbox"]' ) ];
+	[ ...new Set( boxes.map( ( box ) => box.name ) ) ].forEach( ( name ) => {
+		const same = boxes.filter( ( box ) => box.name === name );
+		if ( name.endsWith( '[]' ) ) {
+			delete body[ name ];
+			body[ name.slice( 0, -2 ) ] = same.filter( ( box ) => box.checked ).map( ( box ) => box.value );
+		} else if ( same.length > 1 ) {
+			body[ name ] = same.filter( ( box ) => box.checked ).map( ( box ) => box.value );
 		} else {
-			body[ name ] = boxes[ 0 ].checked;
+			body[ name ] = same[ 0 ].checked;
 		}
 	} );
 	return body;
@@ -99,6 +102,56 @@ const { state } = store( 'pz/manage', {
 				state.error = FALLBACK_ERROR;
 			}
 			state.busy = false;
+		},
+
+		/** Upload a photo or PDF picked in a .pz-m-photo box and keep its attachment ID in the box's hidden field. */
+		upload: async ( event ) => {
+			const input = event.target;
+			const file = input.files && input.files[ 0 ];
+			const box = input.closest( '.pz-m-photo' );
+			if ( ! file || ! box || state.busy ) {
+				return;
+			}
+			state.busy = true;
+			state.error = '';
+			try {
+				const data = new FormData();
+				data.append( 'file', file );
+				data.append( 'kind', box.dataset.kind || 'image' );
+				const response = await fetch( state.restUrl + 'manage/media', {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { 'X-WP-Nonce': state.nonce },
+					body: data,
+				} );
+				const json = await response.json();
+				if ( json.ok ) {
+					box.querySelector( 'input[type="hidden"]' ).value = json.data.id;
+					const view = box.querySelector( '.pz-m-photo__view' );
+					view.textContent = '';
+					if ( box.dataset.kind === 'pdf' ) {
+						view.textContent = json.data.name;
+					} else {
+						const img = document.createElement( 'img' );
+						img.src = json.data.url;
+						img.alt = '';
+						view.appendChild( img );
+					}
+				} else {
+					state.error = json.message || FALLBACK_ERROR;
+				}
+			} catch ( e ) {
+				state.error = FALLBACK_ERROR;
+			}
+			input.value = '';
+			state.busy = false;
+		},
+
+		/** Remove the photo from a .pz-m-photo box (it is saved when the form is sent). */
+		clearPhoto: ( event ) => {
+			const box = event.target.closest( '.pz-m-photo' );
+			box.querySelector( 'input[type="hidden"]' ).value = '0';
+			box.querySelector( '.pz-m-photo__view' ).textContent = '';
 		},
 
 		/** Download a file from a route that answers { text }. */

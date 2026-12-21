@@ -67,7 +67,7 @@ foreach ( CouponInput::TYPES as $pz_code => $pz_label ) {
 }
 $pz_plan_boxes = '';
 foreach ( PriceGrid::PLANS as $pz_code ) {
-	$pz_plan_boxes .= '<label class="pz-m-field"><span><input type="checkbox" name="plans" value="' . esc_attr( $pz_code ) . '"' . checked( in_array( $pz_code, $pz_edit['plans'], true ), true, false ) . '> ' . esc_html( Plans::short_label( Plans::slug_for_code( $pz_code ) ) ) . '</span></label>';
+	$pz_plan_boxes .= '<label class="pz-m-field"><span><input type="checkbox" name="plans[]" value="' . esc_attr( $pz_code ) . '"' . checked( in_array( $pz_code, $pz_edit['plans'], true ), true, false ) . '> ' . esc_html( Plans::short_label( Plans::slug_for_code( $pz_code ) ) ) . '</span></label>';
 }
 $pz_form = '<input type="hidden" name="id" value="' . esc_attr( (string) $pz_edit['id'] ) . '">'
 	. ManageUi::field( 'code', __( 'Code', 'pazhamei-core' ), '<input type="text" name="code" maxlength="20" required value="' . esc_attr( $pz_edit['code'] ) . '" placeholder="WELCOME10">' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped here.

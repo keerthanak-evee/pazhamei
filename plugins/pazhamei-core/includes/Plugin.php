@@ -40,6 +40,7 @@ use Pazhamei\Rest\SupportController;
 use Pazhamei\Rest\EnquiryController;
 use Pazhamei\Rest\KitchenController;
 use Pazhamei\Rest\ManageController;
+use Pazhamei\Rest\ManageMenuController;
 use Pazhamei\Rest\ManageSettingsController;
 use Pazhamei\Rest\ScheduleController;
 use Pazhamei\Woo\AccountForms;
@@ -132,6 +133,7 @@ final class Plugin {
 		KitchenController::register();  // REST: the kitchen Deliveries page (mark delivered, undo).
 		ManageController::register();   // REST: the admin portal (/manage) actions on a customer.
 		ManageSettingsController::register(); // REST: admin portal plans, coupons, delivery areas and delivery notes.
+		ManageMenuController::register();      // REST: admin portal menus (dishes, rotation, dated menus, photos).
 		Emails\FailureLog::register();   // Remembers failed sends for the admin Dashboard alert.
 
 		add_action( 'init', array( self::class, 'register_blocks' ) );
