@@ -114,7 +114,11 @@ const { state, actions } = store( 'pz/order-builder', {
 			if ( ! state.current || ! state.count ) {
 				return 'No meals selected';
 			}
-			return plural( state.count, 'meal' ) + ' a day · ' + plural( state.count * state.current.days, 'lunch', 'lunches' );
+			// Same words as the checkout and order summaries (Domain/PlanHeading).
+			if ( 1 === state.current.days ) {
+				return plural( state.count, 'lunch', 'lunches' );
+			}
+			return plural( state.count, 'lunch', 'lunches' ) + ' a day · ' + plural( state.count * state.current.days, 'lunch', 'lunches' );
 		},
 		get itemEach() {
 			const price = state.current && state.current.prices[ getContext().type ];

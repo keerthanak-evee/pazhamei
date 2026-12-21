@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "pz/order-builder",
-	"version": "0.9.1",
+	"version": "0.9.2",
 	"title": "Order builder",
 	"category": "widgets",
 	"icon": "cart",

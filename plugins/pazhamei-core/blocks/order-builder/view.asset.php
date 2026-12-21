@@ -7,5 +7,5 @@
 
 return array(
 	'dependencies' => array( '@wordpress/interactivity' ),
-	'version'      => '0.9.1',
+	'version'      => '0.9.2',
 );
