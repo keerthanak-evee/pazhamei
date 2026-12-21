@@ -825,6 +825,21 @@ Commits `496fa3f`, `ee635a8`, `d5385a1`, `efae771` (theme 0.15.2, plugin 0.8.0, 
 - [x] Staging ~20:31 IST: `efae771` (423 files, all identical); site icon attachment 139; About Us updated; WhatsApp settings entered. Checks: பழமெய் on About Us; icon links 32/180/192 (200, image/png); floating button and every wa.me link carry the message; About Us and Contact pass at 1440/375; 0 PHP errors.
 - [x] Production ~20:33 IST: `efae771` (423 files, all identical; production holds exactly 423); site icon attachment 128 (production had none); About Us updated; WhatsApp settings entered. Same checks pass; `/tmp/php-errors` unchanged (136 lines). Store open off. **Visibility: public at the time of the check (see above); not changed.**
 
+### Order builder: several lunches per order, start date, delivery charges (21 Dec 2026)
+
+Prompt: `docs/prompts/meals-and-delivery-charges.md`; prototype `design/order-builder/Pazhamei-Checkout.html`.
+
+Owner decisions (plan approved 21 Dec 2026):
+25. **Rule 5 reworded:** one delivery per customer per day with 1–5 lunches of any types. One pack per order line (meal type × quantity); `wp_pz_schedule` key changes from `UNIQUE (customer_id, service_date)` to `UNIQUE (subscription_id, service_date)`. Orders are walked one after another, so they never overlap.
+26. **Order builder address:** `/account/order/?plan=<trial|6-day|26-day>`. The Delivery step is the WooCommerce block checkout, styled to the prototype.
+27. **Empty delivery-areas table:** checkout follows the rule (no served pincode = blocked). Sign-up and the profile address accept any pincode while the table is empty, and check it once the table has rows. The public pincode checker stays hidden while the table is empty.
+28. **Open-ended pause:** a new order bought while the customer's plan is on an open-ended pause shows "Starts the day after you resume" instead of the calendar; the date check is skipped (rule 9 unchanged).
+29. **Credit meal** stays per pack (one extra day for that pack only).
+30. **Page wording:** Plans ("You pick your start date and pay at checkout") and Home ("One lunch, delivered", "Try one lunch…") stay as they are.
+31. Show the local screens (step 10) before staging.
+
+Build order: 0 prototype + prompt → 1 schema + engine → 2 delivery areas → 3 order rules, products, delivery fee, coupon, start date → 4 order builder → 5 plan cards → 6 checkout look and calendar → 7 emails, order view, dashboard, My meals → 8 kitchen → 9 Test Pay purchases → 10 screenshots → 11 staging, production.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):
