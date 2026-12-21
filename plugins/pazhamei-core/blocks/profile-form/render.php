@@ -93,7 +93,7 @@ $pz_text = static function ( string $name, string $label, string $value, string 
 					<?php $pz_text( 'city', __( 'City', 'pazhamei-core' ), $pz_profile['city'], 'autocomplete="address-level2" maxlength="100"' ); ?>
 					<?php $pz_text( 'pincode', __( 'PIN code', 'pazhamei-core' ), $pz_profile['pincode'], 'inputmode="numeric" autocomplete="postal-code" maxlength="6"' ); ?>
 				</div>
-				<?php $pz_text( 'address_2', __( 'Landmark (optional)', 'pazhamei-core' ), $pz_profile['address_2'], 'autocomplete="address-line2" maxlength="200" placeholder="Opposite Saravana Stores"', __( 'Helps the delivery partner find you.', 'pazhamei-core' ) ); ?>
+				<?php $pz_text( 'address_2', __( 'Landmark (optional)', 'pazhamei-core' ), $pz_profile['address_2'], 'autocomplete="address-line2" maxlength="200" placeholder="Nearby landmark, e.g. Opposite Saravana Stores"', __( 'Nearby landmark, e.g. Opposite Saravana Stores', 'pazhamei-core' ) ); ?>
 				<p class="pz-field">
 					<label for="pz-profile-instructions"><?php esc_html_e( 'Delivery instructions', 'pazhamei-core' ); ?></label>
 					<textarea id="pz-profile-instructions" name="instructions" rows="3" placeholder="<?php esc_attr_e( 'Gate number or where to leave the food', 'pazhamei-core' ); ?>" maxlength="<?php echo (int) ProfileInput::MAX_INSTRUCTIONS; ?>" aria-describedby="pz-profile-instructions-error"><?php echo esc_textarea( $pz_profile['instructions'] ); ?></textarea>

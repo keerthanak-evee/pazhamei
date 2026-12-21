@@ -72,8 +72,47 @@ final class CheckoutFields {
 		add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( self::class, 'check_block_order' ), 10, 1 );
 
 		add_filter( 'woocommerce_checkout_fields', array( self::class, 'classic_field' ) );
+		// Address line 2 is the "Landmark" everywhere (checkout, Profile, kitchen list), 21 Dec 2026.
+		add_filter( 'woocommerce_default_address_fields', array( self::class, 'landmark_field' ) );
+		add_filter( 'woocommerce_get_country_locale', array( self::class, 'landmark_locale' ) );
 		add_action( 'woocommerce_after_checkout_validation', array( self::class, 'check_classic' ), 10, 2 );
 		add_action( 'woocommerce_checkout_create_order', array( self::class, 'save_classic' ), 10, 2 );
+	}
+
+	/** The words for address line 2. */
+	public const LANDMARK_LABEL = 'Landmark';
+	public const LANDMARK_HINT  = 'Nearby landmark, e.g. Opposite Saravana Stores';
+
+	/**
+	 * Relabel address line 2 as Landmark in the default address fields.
+	 *
+	 * @param array<string, array<string, mixed>> $fields Address fields.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function landmark_field( array $fields ): array {
+		if ( isset( $fields['address_2'] ) ) {
+			$fields['address_2']['label']       = self::LANDMARK_LABEL;
+			$fields['address_2']['placeholder'] = self::LANDMARK_HINT;
+		}
+		return $fields;
+	}
+
+	/**
+	 * Country locale overrides (India) also relabel address line 2.
+	 *
+	 * @param array<string, array<string, mixed>> $locales Locales by country.
+	 * @return array<string, array<string, mixed>>
+	 */
+	public static function landmark_locale( array $locales ): array {
+		foreach ( $locales as $country => $locale ) {
+			if ( isset( $locale['address_2'] ) ) {
+				$locales[ $country ]['address_2']['label']       = self::LANDMARK_LABEL;
+				$locales[ $country ]['address_2']['placeholder'] = self::LANDMARK_HINT;
+			}
+		}
+		$locales['IN']['address_2']['label']       = self::LANDMARK_LABEL;
+		$locales['IN']['address_2']['placeholder'] = self::LANDMARK_HINT;
+		return $locales;
 	}
 
 	/**
