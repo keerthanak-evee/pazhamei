@@ -3,7 +3,7 @@
 Reference for every custom table and option. Update this file in the same commit as any table change (see `CLAUDE.md`).
 Source: `docs/build-plan.md`, Phase 3 "Tables". The WordPress prefix is shown as `wp_`.
 
-**Status (plugin 0.9.0, order builder, 21 Dec 2026):** every table below **exists**. The installer creates them with `dbDelta`; it runs on `plugins_loaded` whenever `PZ_VERSION` is newer than the stored `pz_version`. Every table is **InnoDB**: transactions and `SELECT … FOR UPDATE` depend on it. The installer converts any `wp_pz_*` table that isn't InnoDB, and `wp pz tables` shows each table's engine.
+**Status (plugin 0.10.0, kitchen deliveries, 21 Dec 2026):** every table below **exists**. The installer creates them with `dbDelta`; it runs on `plugins_loaded` whenever `PZ_VERSION` is newer than the stored `pz_version`. Every table is **InnoDB**: transactions and `SELECT … FOR UPDATE` depend on it. The installer converts any `wp_pz_*` table that isn't InnoDB, and `wp pz tables` shows each table's engine.
 
 Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `datetime` in IST from `Clock::now()`. Statuses are `varchar` (not `ENUM`) so new values never need a table rebuild; the allowed values are listed here and in `includes/Domain/*Status.php`. All SQL lives in `includes/Repositories/`.
 
@@ -63,7 +63,7 @@ Indexes: `UNIQUE order_item_id`, `KEY customer_status (customer_id, status)`, `K
 | `service_date` | date | |
 | `subscription_id` | bigint unsigned | Pack the day belongs to |
 | `meal_type` | varchar(10) | Copied from the pack; frozen once locked |
-| `status` | varchar(20) | `scheduled`, `skipped`, `paused`, `locked`, `delivered`, `failed`, `holiday_cancelled` |
+| `status` | varchar(20) | `scheduled`, `skipped`, `paused`, `locked`, `delivered` (the kitchen marked it), `unconfirmed` (the 23:30 job closed it unmarked; 0.10.0), `failed`, `holiday_cancelled` |
 | `source` | varchar(10) | `initial` (first reflow after purchase), `reflow`, `admin` |
 | `created_at`, `updated_at` | datetime | IST |
 
@@ -102,7 +102,8 @@ Indexes: `KEY customer_id`, `KEY status`.
 | `address_json` | text | Delivery address snapshot: the customer's saved address (WooCommerce billing address, edited on /account/profile), or the pack's order if the account has none. Taken at 20:00, so a change applies from the next unlocked day |
 | `allergens_json` | text | Customer allergens at lock time |
 | `instructions` | text | Delivery instructions at lock time |
-| `status` | varchar(20) | `confirmed`, `preparing`, `packed`, `out_for_delivery`, `delivered`, `failed`, `cancelled` (holiday declared after the lock) |
+| `status` | varchar(20) | `confirmed` (= pending), `delivered`, `unconfirmed` (closed at 23:30 without a kitchen mark), `failed` (shown as Not delivered), `cancelled` (holiday declared after the lock). `preparing`, `packed`, `out_for_delivery` are unused |
+| `marked_at`, `marked_by` | datetime NULL, bigint unsigned | When and which kitchen user marked the order delivered or failed (0.10.0). Cleared by Undo (15 minutes). Unconfirmed closes leave them empty; the change log has the full trail |
 | `generated_at`, `updated_at` | datetime | IST |
 
 Indexes: `UNIQUE schedule_id`, `KEY date_meal (service_date, meal_type)`, `KEY customer_id`.

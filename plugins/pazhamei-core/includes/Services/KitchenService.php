@@ -19,7 +19,9 @@
 namespace Pazhamei\Services;
 
 use Pazhamei\Domain\AllergyList;
+use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\DayStatus;
+use Pazhamei\Domain\DeliveryBoard;
 use Pazhamei\Domain\KitchenCounts;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,6 +33,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class KitchenService {
 
+	/** From this IST time, lunches still pending are flagged to the admin (owner, 21 Dec 2026). */
+	public const PENDING_FROM = '18:00';
+
 	/** Every schedule status, so the counts see skipped and paused days too. */
 	private const ALL_STATUSES = array(
 		DayStatus::SCHEDULED,
@@ -38,6 +43,7 @@ final class KitchenService {
 		DayStatus::PAUSED,
 		DayStatus::LOCKED,
 		DayStatus::DELIVERED,
+		DayStatus::UNCONFIRMED,
 		DayStatus::FAILED,
 		DayStatus::HOLIDAY_CANCELLED,
 	);
@@ -181,5 +187,72 @@ final class KitchenService {
 			$parts[] = trim( (string) ( $address['city'] ?? '' ) );
 		}
 		return implode( ', ', array_filter( $parts ) );
+	}
+
+	/**
+	 * The Deliveries list for a date: one row per customer (Domain\DeliveryBoard).
+	 *
+	 * @param string        $date         'Y-m-d'.
+	 * @param callable|null $resolve_name Turns a user ID into a display name (who marked a row).
+	 * @return array{date: string, rows: array<int, array<string, mixed>>, counts: array<string, int>, areas: string[]}
+	 */
+	public function deliveries( string $date, ?callable $resolve_name = null ): array {
+		$orders = array();
+		$users  = array();
+		foreach ( $this->engine->stores->daily_orders->for_date( $date ) as $order ) {
+			if ( 'cancelled' === ( $order['status'] ?? '' ) ) {
+				continue;
+			}
+			$address   = json_decode( (string) ( $order['address_json'] ?? '' ), true );
+			$allergens = json_decode( (string) ( $order['allergens_json'] ?? '' ), true );
+			$address   = is_array( $address ) ? $address : array();
+			$name      = trim( (string) ( $address['name'] ?? '' ) );
+			$by        = (int) ( $order['marked_by'] ?? 0 );
+			if ( $by > 0 && $resolve_name && ! isset( $users[ $by ] ) ) {
+				$users[ $by ] = (string) $resolve_name( $by );
+			}
+			$orders[] = array(
+				'customer_id' => (int) $order['customer_id'],
+				'meal_type'   => (string) $order['meal_type'],
+				'quantity'    => (int) ( $order['quantity'] ?? 1 ),
+				'status'      => (string) ( $order['status'] ?? '' ),
+				'name'        => '' !== $name ? $name : 'Customer #' . (int) $order['customer_id'],
+				'area'        => self::area( $address ),
+				'allergy'     => ( is_array( $allergens ) && $allergens ) || '' !== trim( (string) ( $order['instructions'] ?? '' ) ),
+				'marked_at'   => (string) ( $order['marked_at'] ?? '' ),
+				'marked_by'   => $by,
+			);
+		}
+		return array( 'date' => $date ) + DeliveryBoard::build( $orders, $users, $this->engine->stamp(), DeliveryService::UNDO_SECONDS );
+	}
+
+	/**
+	 * What the admin should look at: Not delivered (flagged for offline
+	 * handling), Not confirmed by kitchen (closed at 23:30 unmarked), and
+	 * Pending (today after 18:00, and any earlier day left pending). Looks
+	 * back a week.
+	 *
+	 * @param callable|null $resolve_name User ID => display name.
+	 * @param int           $days_back    Days before today to include.
+	 * @return array<int, array<string, mixed>> Rows (as in deliveries()) with 'date' and 'dateLabel', newest day first.
+	 */
+	public function follow_up( ?callable $resolve_name = null, int $days_back = 7 ): array {
+		$today = $this->engine->today();
+		$late  = $this->engine->now()->format( 'H:i' ) >= self::PENDING_FROM;
+		$out   = array();
+		for ( $i = 0; $i <= $days_back; $i++ ) {
+			$date = Dates::add_days( $today, -$i );
+			foreach ( $this->deliveries( $date, $resolve_name )['rows'] as $row ) {
+				$flag = DeliveryBoard::FAILED === $row['status'] || DeliveryBoard::UNCONFIRMED === $row['status']
+					|| ( DeliveryBoard::PENDING === $row['status'] && ( $date < $today || $late ) );
+				if ( $flag ) {
+					$out[] = $row + array(
+						'date'      => $date,
+						'dateLabel' => Dates::weekday_name( $date ) . ' ' . Dates::display( $date ),
+					);
+				}
+			}
+		}
+		return $out;
 	}
 }

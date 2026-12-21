@@ -47,20 +47,25 @@ final class CloseDayJob {
 	 * Run the job.
 	 *
 	 * @param Actor $actor Usually Actor::system().
-	 * @return array{through: string, auto_mark_delivered: bool, delivered: int}
+	 * @return array{through: string, auto_mark_delivered: bool, closed: int}
 	 */
 	public function run( Actor $actor ): array {
 		$through = $this->last_closed_date();
 		$summary = array(
 			'through'             => $through,
 			'auto_mark_delivered' => $this->engine->config->auto_mark_delivered,
-			'delivered'           => 0,
+			'closed'              => 0,
 		);
 
 		if ( $this->engine->config->auto_mark_delivered ) {
 			foreach ( $this->engine->stores->schedule->in_range( '2000-01-01', $through, array( DayStatus::LOCKED ) ) as $day ) {
-				$this->engine->deliveries()->mark_delivered( $day->id, $actor );
-				++$summary['delivered'];
+				// Closing one row closes the customer's whole day; skip rows already closed with it.
+				$fresh = $this->engine->stores->schedule->find( $day->id );
+				if ( ! $fresh || DayStatus::LOCKED !== $fresh->status ) {
+					continue;
+				}
+				$this->engine->deliveries()->mark_unconfirmed( $day->id, $actor );
+				++$summary['closed'];
 			}
 		}
 

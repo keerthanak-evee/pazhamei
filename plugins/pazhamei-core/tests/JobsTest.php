@@ -99,9 +99,9 @@ final class JobsTest extends TestCase {
 
 		$result = $kit->at( '2026-11-30 23:31:00' )->engine->close_day_job()->run( Actor::system() );
 
-		$this->assertSame( 2, $result['delivered'] );
-		$this->assertSame( DayStatus::DELIVERED, $kit->calendar( 7 )['2026-11-30'] );
-		$this->assertSame( 'delivered', $kit->stores->daily_orders->find_by_day( $kit->stores->schedule->find_by_date( 7, '2026-11-30' )->id )['status'] );
+		$this->assertSame( 2, $result['closed'] );
+		$this->assertSame( DayStatus::UNCONFIRMED, $kit->calendar( 7 )['2026-11-30'] );
+		$this->assertSame( 'unconfirmed', $kit->stores->daily_orders->find_by_day( $kit->stores->schedule->find_by_date( 7, '2026-11-30' )->id )['status'] );
 		$this->assertSame( 1, $kit->pack( 1 )->consumed_meals );
 	}
 
@@ -111,7 +111,7 @@ final class JobsTest extends TestCase {
 
 		$result = $kit->at( '2026-11-30 23:31:00' )->engine->close_day_job()->run( Actor::system() );
 
-		$this->assertSame( 0, $result['delivered'] );
+		$this->assertSame( 0, $result['closed'] );
 		$this->assertFalse( $result['auto_mark_delivered'] );
 		$this->assertSame( DayStatus::LOCKED, $kit->calendar( 7 )['2026-11-30'] );
 		$this->assertSame( 0, $kit->pack( 1 )->consumed_meals );
@@ -126,7 +126,7 @@ final class JobsTest extends TestCase {
 		$kit->at( '2026-11-30 23:31:00' )->engine->close_day_job()->run( Actor::system() );
 
 		$this->assertSame( DayStatus::FAILED, $kit->calendar( 7 )['2026-11-30'] );
-		$this->assertSame( DayStatus::DELIVERED, $kit->calendar( 8 )['2026-11-30'] );
+		$this->assertSame( DayStatus::UNCONFIRMED, $kit->calendar( 8 )['2026-11-30'] );
 		$this->assertSame( 1, $kit->pack( 1 )->consumed_meals, 'A failed day still uses its meal (no automatic credit)' );
 		$this->assertSame( '2026-12-05', $kit->pack( 1 )->end_date );
 	}

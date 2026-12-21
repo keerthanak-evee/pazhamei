@@ -21,7 +21,7 @@ final class HistoryViewTest extends TestCase {
 		$pack = $kit->buy( 7, 'D6', 'VEG', '2026-11-30' );
 		$kit->engine->skips()->skip( 7, '2026-12-02', $kit->customer( 7 ) );
 
-		// Monday: locked at Sunday 20:00, then the day closes as delivered.
+		// Monday: locked at Sunday 20:00, then the 23:30 job closes it unmarked ("unconfirmed", not "Delivered").
 		$kit->at( '2026-11-29 20:01:00' );
 		$kit->engine->lock_job()->run( $kit->admin() );
 		$kit->at( '2026-11-30 23:31:00' );
@@ -37,7 +37,8 @@ final class HistoryViewTest extends TestCase {
 		$history = HistoryView::packs( $kit->engine, 7 );
 
 		$this->assertSame( array( $renewal->id, $pack->id ), array_column( $history, 'id' ), 'Newest first' );
-		$this->assertSame( array( 'Mon 30 Nov 2026' ), $history[1]['delivered'] );
+		$this->assertSame( array(), $history[1]['delivered'], 'An unmarked day is never listed as Delivered' );
+		$this->assertSame( 1, $history[1]['deliveredCount'], 'It still counts as a lunch served' );
 		$this->assertSame( array( 'Tue 1 Dec 2026' ), $history[1]['failed'] );
 		$this->assertSame( 1, $history[1]['skipped'] );
 		$this->assertSame( 'Non-vegetarian', $history[0]['mealType'] );

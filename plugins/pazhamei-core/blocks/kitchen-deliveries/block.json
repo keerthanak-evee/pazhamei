@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/kitchen-deliveries",
+	"version": "0.1.0",
+	"title": "Kitchen deliveries",
+	"category": "widgets",
+	"icon": "yes-alt",
+	"description": "Today's deliveries, one row per customer: mark Delivered or Not delivered (one by one or several at once) and undo for 15 minutes. Kitchen staff and admins only.",
+	"keywords": [ "kitchen", "delivery", "delivered" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": true,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "file:./view.js",
+	"style": [ "pz-portal", "file:./style.css" ],
+	"render": "file:./render.php"
+}

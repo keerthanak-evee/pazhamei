@@ -43,7 +43,7 @@ final class Settings {
 		return array(
 			'cutoff_time'         => '20:00', // IST, on the calendar day before the meal (business rule 3).
 			'trial_enabled'       => false,   // Trial pack is sold only when this is on (rule 10).
-			'auto_mark_delivered' => true,    // At 23:30, locked days not marked failed count as delivered (rule 15).
+			'auto_mark_delivered' => true,    // At 23:30, unmarked locked days close as unconfirmed (rule 15).
 			'service_days'        => array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), // Sunday is always off (rule 1).
 			'delivery_pincodes'   => array(), // Before 0.9.0: served pincodes. Moved into Delivery areas (wp_pz_delivery_areas) by the installer; kept empty.
 			'plan_includes'       => array(), // Plan code => "what's included" lines, edited in Plans & Prices. Empty = the text in Domain\Plans.

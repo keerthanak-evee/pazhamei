@@ -52,4 +52,10 @@ final class MemoryDailyOrders implements DailyOrderStore {
 	public function for_date( string $date ): array {
 		return $this->db->rows( 'daily_orders', static fn( $r ) => $r['service_date'] === $date );
 	}
+
+	public function set_mark( int $schedule_id, ?string $marked_at, int $marked_by ): void {
+		foreach ( $this->db->rows( 'daily_orders', static fn( $r ) => (int) $r['schedule_id'] === $schedule_id ) as $row ) {
+			$this->db->update( 'daily_orders', (int) $row['id'], array( 'marked_at' => $marked_at, 'marked_by' => $marked_by ) );
+		}
+	}
 }

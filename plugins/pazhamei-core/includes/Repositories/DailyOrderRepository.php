@@ -49,6 +49,8 @@ final class DailyOrderRepository implements DailyOrderStore {
   allergens_json text NOT NULL,
   instructions text NOT NULL,
   status varchar(20) NOT NULL DEFAULT 'confirmed',
+  marked_at datetime DEFAULT NULL,
+  marked_by bigint(20) unsigned NOT NULL DEFAULT 0,
   generated_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
@@ -101,5 +103,17 @@ final class DailyOrderRepository implements DailyOrderStore {
 	/** {@inheritDoc} */
 	public function for_date( string $date ): array {
 		return Db::results( Db::wpdb()->prepare( 'SELECT * FROM %i WHERE service_date = %s ORDER BY meal_type, customer_id', self::table(), $date ) );
+	}
+
+	/** {@inheritDoc} */
+	public function set_mark( int $schedule_id, ?string $marked_at, int $marked_by ): void {
+		Db::update(
+			self::table(),
+			array(
+				'marked_at' => $marked_at,
+				'marked_by' => $marked_by,
+			),
+			array( 'schedule_id' => $schedule_id )
+		);
 	}
 }

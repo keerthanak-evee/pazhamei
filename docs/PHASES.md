@@ -858,6 +858,8 @@ Deploy (21 Dec 2026, owner approved with the fixes above):
 
 Local checks before staging (21 Dec 2026): 589 tests; Test Pay orders #289 (6-day, Veg 2 + Non-Veg 1, PZTEST10, delivery ₹120, total ₹2,712) and #290 (26-day Mixed while the 6-day is active, queued 30 Dec–28 Jan); anonymous `/wc/store` 401, `pz/v1/order/cart` 403 without nonce; screens in `design/compare/order-builder/`.
 
+38. **Kitchen Deliveries page (owner, 21 Dec 2026), built locally.** `/kitchen/deliveries` (`pz/kitchen-deliveries`, REST `/pz/v1/kitchen/deliveries`, `/mark`, `/undo`; `pz_view_kitchen` / `pz_mark_delivery` + nonce). One row per customer; marking covers all their lunches; only today and only customers with an order that day; Undo 15 minutes; `marked_at` / `marked_by` on `wp_pz_daily_orders` (plugin 0.10.0). **Change:** the 23:30 job closes unmarked lunches as `unconfirmed` (counts as served, end dates unchanged, shown to the customer as the day's meal, never "Delivered"); shown to admin as "Not confirmed by kitchen" on Pazhamei → Deliveries and in the next 20:05 summary, with Not delivered and Pending (today from 18:00). No automatic credit or refund. 604 tests; checked in headless Chrome at 375 and 1440 px (screens in `design/compare/kitchen-deliveries/`). Not deployed.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

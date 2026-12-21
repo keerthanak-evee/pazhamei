@@ -105,7 +105,7 @@ final class EngineCommands {
 		$engine = Engine::live();
 		self::print_now( $engine );
 		$result = $engine->close_day_job()->run( Actor::cli( get_current_user_id() ) );
-		WP_CLI::success( sprintf( 'Close day through %s: auto_mark_delivered %s, %d day(s) marked delivered.', Dates::display( $result['through'] ), $result['auto_mark_delivered'] ? 'on' : 'off', $result['delivered'] ) );
+		WP_CLI::success( sprintf( 'Close day through %s: auto_mark_delivered %s, %d day(s) closed as unconfirmed.', Dates::display( $result['through'] ), $result['auto_mark_delivered'] ? 'on' : 'off', $result['closed'] ) );
 	}
 
 	/**

@@ -306,6 +306,12 @@ final class Messages {
 				} else {
 					$p[] = 'No allergies or special instructions.';
 				}
+				if ( ! empty( $data['follow_up'] ) ) {
+					$p[] = 'Needs your attention (settle offline; nothing is credited automatically):';
+					foreach ( (array) $data['follow_up'] as $item ) {
+						$p[] = '• ' . $item;
+					}
+				}
 				$label = 'Open the kitchen allergy list';
 				$url   = (string) ( $data['orders_url'] ?? '' );
 				break;

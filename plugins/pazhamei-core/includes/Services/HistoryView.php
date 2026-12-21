@@ -45,12 +45,15 @@ final class HistoryView {
 			$delivered = array();
 			$failed    = array();
 			$skipped   = 0;
+			$unmarked  = 0; // Closed at 23:30 without a kitchen mark: counted as a lunch, never listed as "Delivered".
 			foreach ( $days as $day ) {
 				$label = Dates::weekday_name( $day->service_date ) . ' ' . Dates::display( $day->service_date );
 				if ( DayStatus::DELIVERED === $day->status ) {
 					$delivered[] = $label;
 				} elseif ( DayStatus::FAILED === $day->status ) {
 					$failed[] = $label;
+				} elseif ( DayStatus::UNCONFIRMED === $day->status ) {
+					++$unmarked;
 				} elseif ( DayStatus::SKIPPED === $day->status ) {
 					++$skipped;
 				}
@@ -65,7 +68,7 @@ final class HistoryView {
 				'delivered'      => $delivered,
 				'failed'         => $failed,
 				'skipped'        => $skipped,
-				'deliveredCount' => count( $delivered ),
+				'deliveredCount' => count( $delivered ) + $unmarked,
 				'originalEnd'    => null === $original_end ? $view['end'] : Dates::weekday_name( $original_end ) . ' ' . Dates::display( $original_end ),
 				'endRevised'     => $revised,
 			);

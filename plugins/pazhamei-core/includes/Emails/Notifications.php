@@ -364,6 +364,12 @@ final class Notifications {
 			$alerts[] = $alert;
 		}
 
+		// Deliveries to settle offline: today and yesterday (owner, 21 Dec 2026).
+		$follow = array();
+		foreach ( $kitchen->follow_up( null, 1 ) as $row ) {
+			$follow[] = $row['statusLabel'] . ' · ' . $row['dateLabel'] . ' · ' . $row['name'] . ( '' !== $row['area'] ? ', ' . $row['area'] : '' ) . ' · ' . $row['mealLabel'];
+		}
+
 		return $this->send_once(
 			'kitchen_summary',
 			0,
@@ -376,6 +382,7 @@ final class Notifications {
 				'confirmed'  => $counts['confirmed'],
 				'counts'     => $lines,
 				'alerts'     => $alerts,
+				'follow_up'  => $follow,
 				'orders_url' => (string) $this->config['orders_url'],
 			)
 		);

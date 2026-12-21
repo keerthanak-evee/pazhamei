@@ -45,4 +45,13 @@ interface DailyOrderStore {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function for_date( string $date ): array;
+
+	/**
+	 * Record who marked the order delivered / failed, and when (null clears it).
+	 *
+	 * @param int         $schedule_id Schedule row.
+	 * @param string|null $marked_at   'Y-m-d H:i:s' IST, or null.
+	 * @param int         $marked_by   WordPress user ID (0 = nobody).
+	 */
+	public function set_mark( int $schedule_id, ?string $marked_at, int $marked_by ): void;
 }

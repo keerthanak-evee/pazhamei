@@ -101,10 +101,12 @@ final class MovedPagesMigration {
 		$blocks  = parse_blocks( (string) $menu->post_content );
 		$kept    = array();
 		$changed = false;
+		$has_deliveries = false;
 
 		foreach ( $blocks as $block ) {
 			if ( 'core/navigation-link' === $block['blockName'] ) {
 				$path = trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' );
+				$has_deliveries = $has_deliveries || 'kitchen/deliveries' === $path;
 				if ( in_array( $path, array( 'kitchen/production', 'kitchen/dispatch' ), true ) ) {
 					$changed = true;
 					continue;
@@ -116,6 +118,23 @@ final class MovedPagesMigration {
 			}
 			$kept[] = $block;
 		}
+
+		// Deliveries (21 Dec 2026): a link after Allergies, once the page exists.
+		$page = get_page_by_path( 'kitchen/deliveries', OBJECT, 'page' );
+		if ( ! $has_deliveries && $page ) {
+			$link = parse_blocks( PageInstaller::menu_content( array( 'Deliveries' => 'kitchen/deliveries' ) ) );
+			$out  = array();
+			$put  = false;
+			foreach ( $kept as $block ) {
+				$out[] = $block;
+				if ( ! $put && 'core/navigation-link' === $block['blockName'] && 'kitchen/allergens' === trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' ) ) {
+					$out = array_merge( $out, $link );
+					$put = true;
+				}
+			}
+			$kept    = $put ? $out : array_merge( $kept, $link );
+			$changed = true;
+		}
 		if ( ! $changed ) {
 			return array();
 		}
@@ -126,7 +145,7 @@ final class MovedPagesMigration {
 				'post_content' => wp_slash( serialize_blocks( $kept ) ),
 			)
 		);
-		return array( self::line( 'updated', "Kitchen menu (ID {$menu_id}): Dashboard and Allergies only" ) );
+		return array( self::line( 'updated', "Kitchen menu (ID {$menu_id}): Dashboard, Allergies, Deliveries" ) );
 	}
 
 	/**

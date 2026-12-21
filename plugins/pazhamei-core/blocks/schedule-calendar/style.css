@@ -130,6 +130,7 @@
 
 /* Kinds of day. */
 .pz-day[data-kind="scheduled"],
+.pz-day[data-kind="unconfirmed"],
 .pz-day[data-kind="locked"] {
 	background: var(--wp--preset--color--cream, #fff8e9);
 	border-color: #e2c98f;

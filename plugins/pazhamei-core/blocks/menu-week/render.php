@@ -57,6 +57,14 @@ if ( '' === $pz_mine ) {
 }
 $pz_selected = Plans::is_meal_type( $pz_mine ) ? $pz_mine : 'VEG';
 
+// Days the kitchen marked delivered for this customer (a day closed without a mark is not shown as delivered).
+$pz_delivered = array();
+foreach ( $pz_engine->stores->schedule->for_customer( $pz_user ) as $pz_day ) {
+	if ( 'delivered' === $pz_day->status ) {
+		$pz_delivered[ $pz_day->service_date ] = true;
+	}
+}
+
 // This week and next week, published menus only, with meal details (Services\MenuDisplay).
 $pz_weeks = MenuDisplay::weeks( $pz_today, $pz_mine );
 
@@ -183,6 +191,7 @@ $pz_image_id = static function ( string $key ): int {
 											<th scope="row">
 												<?php echo esc_html( $pz_row['weekday'] ); ?> <small><?php echo esc_html( Dates::display( $pz_row['date'] ) ); ?></small>
 												<?php echo $pz_row['isToday'] ? '<span class="pz-menu-table__today">' . esc_html__( 'Today', 'pazhamei-core' ) . '</span>' : ''; ?>
+												<?php echo isset( $pz_delivered[ $pz_row['date'] ] ) ? '<span class="pz-menu-table__delivered">' . Icons::svg( 'check', 12 ) . ' ' . esc_html__( 'Delivered', 'pazhamei-core' ) . '</span>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG and escaped text. ?>
 											</th>
 											<?php if ( ! $pz_row['meals'] ) : ?>
 												<td colspan="<?php echo esc_attr( (string) ( $pz_span - 1 ) ); ?>" class="pz-menu-table__none"><?php esc_html_e( 'Menu coming soon', 'pazhamei-core' ); ?></td>

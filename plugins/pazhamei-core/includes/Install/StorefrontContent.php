@@ -85,6 +85,7 @@ final class StorefrontContent {
 		// Kitchen portal (Phase 7): counts and the allergy list.
 		'kitchen'           => array( 'pazhamei/kitchen-dashboard' ),
 		'kitchen/allergens' => array( 'pazhamei/kitchen-allergens' ),
+		'kitchen/deliveries' => array( 'pazhamei/kitchen-deliveries' ),
 	);
 
 	/**

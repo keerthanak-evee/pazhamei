@@ -50,7 +50,7 @@ final class ChangeLogTest extends TestCase {
 		$expect( fn() => $kit->engine->packs()->change_meal_type( 1, 'MIXED', $kit->admin() ), array( 'meal_type_changed', 'reflow' ) );
 		$expect( fn() => $kit->engine->packs()->credit_meal( 1, $kit->admin(), 'Late delivery' ), array( 'meal_credited', 'reflow' ) );
 		$expect( fn() => $kit->at( '2026-11-29 20:01:00' )->engine->lock_job()->run( Actor::system() ), array( 'locked', 'lock_run' ) );
-		$expect( fn() => $kit->at( '2026-11-30 23:31:00' )->engine->close_day_job()->run( Actor::system() ), array( 'delivered', 'close_day' ) );
+		$expect( fn() => $kit->at( '2026-11-30 23:31:00' )->engine->close_day_job()->run( Actor::system() ), array( 'unconfirmed', 'close_day' ) );
 		$expect( fn() => $kit->at( '2026-12-01 00:10:00' )->engine->pack_status_job()->run( Actor::system() ), array( 'pack_status' ) );
 		$expect( fn() => $kit->at( '2026-12-01 10:00:00' )->engine->packs()->cancel( 2, PackStatus::CANCELLED, $kit->admin(), 'Test' ), array( 'cancelled' ) );
 	}

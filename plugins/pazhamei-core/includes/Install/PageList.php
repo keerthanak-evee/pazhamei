@@ -85,6 +85,7 @@ final class PageList {
 			// Kitchen portal: /kitchen/...
 			self::row( 'kitchen', 'Kitchen dashboard', '', $k, self::PHASE_KITCHEN, self::LANDING_TEMPLATE ),
 			self::row( 'allergens', 'Allergens & Instructions', 'kitchen', $k, self::PHASE_KITCHEN, self::LANDING_TEMPLATE ),
+			self::row( 'deliveries', 'Deliveries', 'kitchen', $k, self::PHASE_KITCHEN, self::LANDING_TEMPLATE ), // Mark delivered / not delivered (21 Dec 2026).
 			// Production sheet and Packing & Dispatch: not needed (owner decision, Phase 7); see RETIRED.
 
 			// Admin portal: /manage/...
@@ -124,6 +125,7 @@ final class PageList {
 			Portals::KITCHEN    => array(
 				'Dashboard' => 'kitchen',
 				'Allergies' => 'kitchen/allergens',
+				'Deliveries' => 'kitchen/deliveries',
 			),
 			Portals::ADMIN      => array(
 				'Dashboard'     => 'manage',

@@ -19,6 +19,7 @@ use Pazhamei\Admin\MenuTemplatePage;
 use Pazhamei\Admin\SupportPage;
 use Pazhamei\Admin\ExportsPage;
 use Pazhamei\Emails\Boot as EmailBoot;
+use Pazhamei\Admin\DeliveriesPage;
 use Pazhamei\Admin\DeliveryAreasPage;
 use Pazhamei\Admin\HolidaysPage;
 use Pazhamei\Admin\ManualPackPage;
@@ -37,6 +38,7 @@ use Pazhamei\Rest\OrderController;
 use Pazhamei\Rest\ProfileController;
 use Pazhamei\Rest\SupportController;
 use Pazhamei\Rest\EnquiryController;
+use Pazhamei\Rest\KitchenController;
 use Pazhamei\Rest\ScheduleController;
 use Pazhamei\Woo\AccountForms;
 use Pazhamei\Woo\SignUp;
@@ -95,6 +97,7 @@ final class Plugin {
 		ManualPackPage::register();    // wp-admin: Pazhamei > Create a pack (offline payments, granted trials).
 		HolidaysPage::register();      // wp-admin: Pazhamei > Holidays (with an impact preview).
 		DeliveryAreasPage::register(); // wp-admin: Pazhamei > Delivery areas (pincodes, charge per day; CSV).
+		DeliveriesPage::register();    // wp-admin: Pazhamei > Deliveries (not delivered, not confirmed, pending) and a dashboard box.
 		SettingsPage::register();      // wp-admin: Pazhamei > Settings (cutoff, pincodes, jobs, Run lock now).
 		ExportsPage::register();       // wp-admin: Pazhamei > Exports (CSV downloads).
 		MealPostType::register();      // The pz_meal post type (menus point at meals) with its Meal details box.
@@ -123,6 +126,7 @@ final class Plugin {
 		ProfileController::register();  // REST: the customer Profile page and password change.
 		SupportController::register();  // REST: customer support tickets.
 		AdminController::register();    // Admin REST routes: holidays, credit, cancel, meal type.
+		KitchenController::register();  // REST: the kitchen Deliveries page (mark delivered, undo).
 
 		add_action( 'init', array( self::class, 'register_blocks' ) );
 

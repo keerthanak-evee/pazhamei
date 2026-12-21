@@ -242,3 +242,16 @@
 	font-weight: 600;
 	white-space: nowrap;
 }
+
+.pz-menu-table__delivered {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #dff3e4;
+	color: #1a7f37;
+	font-size: 0.72rem;
+	font-weight: 800;
+}

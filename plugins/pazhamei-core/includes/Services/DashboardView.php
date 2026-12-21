@@ -44,6 +44,7 @@ final class DashboardView {
 		DayStatus::PAUSED            => 'Paused',
 		DayStatus::LOCKED            => 'Lunch',
 		DayStatus::DELIVERED         => 'Delivered',
+		DayStatus::UNCONFIRMED       => 'Lunch', // Never "Delivered" unless the kitchen marked it.
 		DayStatus::FAILED            => 'Not delivered',
 		DayStatus::HOLIDAY_CANCELLED => 'Kitchen holiday',
 	);
