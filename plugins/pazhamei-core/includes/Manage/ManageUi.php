@@ -32,8 +32,13 @@ final class ManageUi {
 	 */
 	public const PAGES = array(
 		array( '/manage/', 'grid', 'Dashboard' ),
+		array( '/manage/deliveries/', 'truck', 'Deliveries' ),
 		array( '/manage/customers/', 'user', 'Customers' ),
 		array( '/manage/subscriptions/', 'utensils', 'Packs' ),
+		array( '/manage/order-list/', 'receipt', 'Orders' ),
+		array( '/manage/plans/', 'calendar', 'Plans' ),
+		array( '/manage/coupons/', 'diamond', 'Coupons' ),
+		array( '/manage/areas/', 'location', 'Delivery areas' ),
 	);
 
 	/**
@@ -100,6 +105,36 @@ final class ManageUi {
 		$html   .= '<button type="submit" class="pz-m-btn" data-wp-bind--disabled="state.busy">' . esc_html( $label ) . '</button>';
 		$html   .= '</form></details>';
 		return $html;
+	}
+
+	/**
+	 * A form sent to a /manage REST route (not tied to one customer).
+	 *
+	 * @param string $endpoint Route under /pz/v1/, e.g. 'manage/plans'.
+	 * @param string $op       Action name the route understands.
+	 * @param string $fields   Fields as HTML already escaped by the caller.
+	 * @param string $button   Button text.
+	 * @param array  $options  confirm (browser confirmation text), class (extra CSS class).
+	 * @return string HTML.
+	 */
+	public static function form( string $endpoint, string $op, string $fields, string $button, array $options = array() ): string {
+		$confirm = (string) ( $options['confirm'] ?? '' );
+		return '<form class="pz-m-form ' . esc_attr( (string) ( $options['class'] ?? '' ) ) . '" data-endpoint="' . esc_attr( $endpoint ) . '" data-op="' . esc_attr( $op ) . '"'
+			. ( '' !== $confirm ? ' data-confirm="' . esc_attr( $confirm ) . '"' : '' )
+			. ' data-wp-on--submit="actions.submit">' . $fields
+			. '<button type="submit" class="pz-m-btn" data-wp-bind--disabled="state.busy">' . esc_html( $button ) . '</button></form>';
+	}
+
+	/**
+	 * A button that downloads a CSV from a route answering { text }.
+	 *
+	 * @param string $endpoint Route under /pz/v1/.
+	 * @param string $filename File name offered to the browser.
+	 * @param string $label    Button text.
+	 * @return string HTML.
+	 */
+	public static function download( string $endpoint, string $filename, string $label ): string {
+		return '<button type="button" class="pz-m-link-btn" data-endpoint="' . esc_attr( $endpoint ) . '" data-filename="' . esc_attr( $filename ) . '" data-wp-on--click="actions.download" data-wp-bind--disabled="state.busy">' . esc_html( $label ) . '</button>';
 	}
 
 	/**

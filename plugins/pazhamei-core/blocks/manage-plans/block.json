@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/manage-plans",
+	"version": "0.1.0",
+	"title": "Admin Plans",
+	"category": "widgets",
+	"icon": "admin-generic",
+	"description": "The admin portal's Plans screen (/manage/plans): prices, names, short texts, what is included, trial switch and order rules. Admins only.",
+	"keywords": [ "manage", "admin" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"reusable": false,
+		"interactivity": true
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "pz-manage",
+	"style": [ "pz-portal", "pz-manage" ],
+	"render": "file:./render.php"
+}

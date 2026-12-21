@@ -47,6 +47,7 @@ final class Settings {
 			'service_days'        => array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), // Sunday is always off (rule 1).
 			'delivery_pincodes'   => array(), // Before 0.9.0: served pincodes. Moved into Delivery areas (wp_pz_delivery_areas) by the installer; kept empty.
 			'plan_includes'       => array(), // Plan code => "what's included" lines, edited in Plans & Prices. Empty = the text in Domain\Plans.
+			'plan_texts'          => array(), // 21 Dec 2026: plan code => array( name, summary ) the admin typed in /manage/plans. Empty = the names in Domain\Plans.
 			'max_lunches_per_order' => 5,   // 21 Dec 2026: lunches a day in one order (1 to Plans::MAX_QUANTITY), any mix of types.
 			'start_max_days'      => 30,      // 21 Dec 2026: the latest start date, in days from today (rule 4).
 			'store_open'          => false,   // Phase 2: OFF until go-live. While off, only administrators can reach the cart and checkout.

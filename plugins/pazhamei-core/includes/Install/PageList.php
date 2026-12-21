@@ -103,6 +103,11 @@ final class PageList {
 			self::row( 'customers', 'Customers', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'enquiries', 'Enquiries', 'manage', $a, self::PHASE_ADMIN ),
 			self::row( 'subscriptions', 'Packs', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
+			self::row( 'order-list', 'Orders', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
+			self::row( 'plans', 'Plans', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
+			self::row( 'coupons', 'Coupons', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
+			self::row( 'areas', 'Delivery areas', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
+			self::row( 'deliveries', 'Deliveries', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'users', 'Users & Roles', 'manage', $a, self::PHASE_ADMIN ),
 			self::row( 'settings', 'Settings', 'manage', $a, self::PHASE_ADMIN ),
 		);

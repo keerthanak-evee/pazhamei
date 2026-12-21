@@ -476,3 +476,56 @@
 	flex-basis: 100%;
 	margin: 0;
 }
+
+/* Forms that fill a whole card (no box of their own) and tiny forms inside a table cell */
+.pz-m-form--wide {
+	min-width: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+.pz-m-form--inline {
+	display: inline-grid;
+	min-width: 0;
+	margin: 0 0 0 8px;
+	padding: 0;
+	background: none;
+	border: 0;
+	vertical-align: baseline;
+}
+
+.pz-m-form--inline .pz-m-btn {
+	padding: 4px 12px;
+	font-size: 0.85rem;
+}
+
+.pz-m-form--wide .pz-m-field input:not([type="checkbox"]),
+.pz-m-form--wide .pz-m-field select,
+.pz-m-form--wide .pz-m-field textarea {
+	max-width: 520px;
+}
+
+.pz-m-field textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 9px 11px;
+	border: 1px solid #cfcab6;
+	border-radius: 9px;
+	background: #fff;
+	font: inherit;
+}
+
+fieldset.pz-m-field {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pz-m-note {
+	margin: 0 0 6px;
+}
+
+.pz-m-head .pz-m-link-btn {
+	padding: 6px 14px;
+}

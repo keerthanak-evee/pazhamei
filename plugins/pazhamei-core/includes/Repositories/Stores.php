@@ -106,6 +106,7 @@ final class Stores {
 				ProfileRepository::schema(),
 				TrialClaimRepository::schema(),
 				SentLogRepository::schema(),
+				DeliveryNoteRepository::schema(),
 			),
 			CatalogSchema::schemas()
 		);

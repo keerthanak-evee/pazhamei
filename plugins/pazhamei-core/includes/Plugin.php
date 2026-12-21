@@ -40,6 +40,7 @@ use Pazhamei\Rest\SupportController;
 use Pazhamei\Rest\EnquiryController;
 use Pazhamei\Rest\KitchenController;
 use Pazhamei\Rest\ManageController;
+use Pazhamei\Rest\ManageSettingsController;
 use Pazhamei\Rest\ScheduleController;
 use Pazhamei\Woo\AccountForms;
 use Pazhamei\Woo\SignUp;
@@ -74,6 +75,7 @@ final class Plugin {
 	public static function boot(): void {
 		Installer::register();     // Upgrades roles, settings and tables when PZ_VERSION changes.
 		PortalMeta::register();    // The `_pz_portal` page setting and its sidebar dropdown.
+		Domain\Plans::override( (array) Settings::get( 'plan_texts' ) ); // The admin's own plan names and short texts (/manage/plans).
 		PortalGuard::register();   // Blocks portal pages for the wrong users.
 		LoginRedirect::register(); // Sends each role to its landing page after sign-in.
 		AccountForms::register();  // Register fields, phone sign-in, sign-in page views.
@@ -129,6 +131,7 @@ final class Plugin {
 		AdminController::register();    // Admin REST routes: holidays, credit, cancel, meal type.
 		KitchenController::register();  // REST: the kitchen Deliveries page (mark delivered, undo).
 		ManageController::register();   // REST: the admin portal (/manage) actions on a customer.
+		ManageSettingsController::register(); // REST: admin portal plans, coupons, delivery areas and delivery notes.
 		Emails\FailureLog::register();   // Remembers failed sends for the admin Dashboard alert.
 
 		add_action( 'init', array( self::class, 'register_blocks' ) );
@@ -151,6 +154,7 @@ final class Plugin {
 		// Stable handles for stylesheets /manage borrows from the customer blocks (block handles can get number suffixes).
 		wp_register_style( 'pz-rail', PZ_CORE_URL . 'blocks/account-rail/style.css', array( 'pz-portal' ), PZ_VERSION );
 		wp_register_style( 'pz-lcal', PZ_CORE_URL . 'blocks/lunch-calendar/style.css', array( 'pz-dashboard' ), PZ_VERSION );
+		wp_register_style( 'pz-pay', PZ_CORE_URL . 'blocks/payments/style.css', array( 'pz-dashboard' ), PZ_VERSION );
 		// Buttons, alerts and fields shared by the customer portal blocks (each lists "pz-portal" in its block.json).
 		wp_register_style( 'pz-portal', PZ_CORE_URL . 'assets/css/portal.css', array(), PZ_VERSION );
 		// The Dashboard cards (My plan, popup, buttons), also used on the Subscriptions page.

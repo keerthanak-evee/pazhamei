@@ -36,7 +36,7 @@ $pz_addr  = array_filter(
 ?>
 <div <?php echo get_block_wrapper_attributes( array( 'class' => 'pz-pay pz-portal-block' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this. ?>>
 	<p class="pz-pay__tools">
-		<a class="pz-dash__link" href="<?php echo esc_url( home_url( '/account/payments/' ) ); ?>"><?php echo Icons::svg( 'angle-left', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( 'All orders', 'pazhamei-core' ); ?></a>
+		<a class="pz-dash__link" href="<?php echo esc_url( isset( $pz_back ) ? $pz_back : home_url( "/account/payments/" ) ); ?>"><?php echo Icons::svg( 'angle-left', 14 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( "All orders", "pazhamei-core" ); ?></a>
 		<button type="button" class="pz-btn" onclick="window.print()"><?php echo Icons::svg( 'print', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?>&nbsp;<?php esc_html_e( 'Print receipt', 'pazhamei-core' ); ?></button>
 	</p>
 

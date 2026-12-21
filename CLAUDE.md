@@ -71,7 +71,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 | Kitchen | `/kitchen/...` | `pz_kitchen`, `pz_admin`, `administrator` | `/kitchen` |
 | Admin | `/manage/...` | `pz_admin`, `administrator` | `/manage` |
 
-- Never use the slugs `/login` or `/admin`. WordPress redirects them to `wp-login.php` and `wp-admin`. Use `/sign-in` and `/manage`.
+- Never use the slugs `/login` or `/admin`. WordPress redirects them to `wp-login.php` and `wp-admin`. Use `/sign-in` and `/manage`. Never use a slug that is a WooCommerce account endpoint (`orders`, `downloads`, `edit-address`, `payment-methods`, `lost-password`): WooCommerce adds those to every page and the page 404s (the admin Orders page is `/manage/order-list`).
 - Each page stores its portal in the post meta `_pz_portal` (`storefront`, `customer`, `kitchen`, `admin`).
 - The portal guard (`includes/Access`) checks every request.
 - Every REST route must check both a capability and a nonce. The page guard alone is never enough.

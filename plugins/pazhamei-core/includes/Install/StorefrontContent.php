@@ -91,6 +91,11 @@ final class StorefrontContent {
 		'manage'            => array( 'pazhamei/manage-dashboard' ),
 		'manage/customers'  => array( 'pazhamei/manage-customers' ),
 		'manage/subscriptions' => array( 'pazhamei/manage-packs' ),
+		'manage/order-list' => array( 'pazhamei/manage-orders' ),
+		'manage/plans'      => array( 'pazhamei/manage-plans' ),
+		'manage/coupons'    => array( 'pazhamei/manage-coupons' ),
+		'manage/areas'      => array( 'pazhamei/manage-areas' ),
+		'manage/deliveries' => array( 'pazhamei/manage-deliveries' ),
 	);
 
 	/**

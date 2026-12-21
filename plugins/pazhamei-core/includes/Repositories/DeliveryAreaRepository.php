@@ -116,6 +116,36 @@ final class DeliveryAreaRepository {
 	}
 
 	/**
+	 * How many customers and open packs each pincode has (pincode = the customer's billing postcode).
+	 * Open packs are active, paused or queued.
+	 *
+	 * @return array<string, array{customers: int, packs: int}> Pincode => counts.
+	 */
+	public function usage(): array {
+		global $wpdb;
+		$meta = $wpdb->prefix . 'usermeta';
+		$subs = Db::table( 'subscriptions' );
+		$rows = Db::results(
+			$wpdb->prepare(
+				"SELECT m.meta_value AS pincode, COUNT(DISTINCT m.user_id) AS customers, COUNT(s.id) AS packs
+				 FROM %i m LEFT JOIN %i s ON s.customer_id = m.user_id AND s.status IN ('active','paused','queued')
+				 WHERE m.meta_key = 'billing_postcode' AND m.meta_value <> ''
+				 GROUP BY m.meta_value",
+				$meta,
+				$subs
+			)
+		);
+		$out  = array();
+		foreach ( $rows as $row ) {
+			$out[ (string) $row['pincode'] ] = array(
+				'customers' => (int) $row['customers'],
+				'packs'     => (int) $row['packs'],
+			);
+		}
+		return $out;
+	}
+
+	/**
 	 * Cast the columns.
 	 *
 	 * @param array<string, mixed> $row Raw row.

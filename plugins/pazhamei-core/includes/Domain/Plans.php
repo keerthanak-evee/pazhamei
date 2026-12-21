@@ -42,12 +42,48 @@ final class Plans {
 		'MIXED'  => 'Mixed',
 	);
 
+	/** Name and short text overrides saved by the admin: plan code => array( name, summary ). */
+	private static array $overrides = array();
+
 	/**
-	 * The packs, in display order. Keyed by the URL value.
+	 * Use the admin's own plan names and short texts (Settings `plan_texts`) in place of the starting ones.
+	 * Only the name and the summary can change; anything else in the list is ignored.
+	 *
+	 * @param array<string, array{name?: string, summary?: string}> $by_code Plan code => texts.
+	 */
+	public static function override( array $by_code ): void {
+		self::$overrides = array();
+		foreach ( $by_code as $code => $texts ) {
+			if ( is_array( $texts ) ) {
+				self::$overrides[ (string) $code ] = array_intersect_key( array_map( 'strval', $texts ), array_flip( array( 'name', 'summary' ) ) );
+			}
+		}
+	}
+
+	/**
+	 * The packs, in display order, with the admin's names and short texts applied.
 	 *
 	 * @return array<string, array{code: string, meals: int, name: string, label: string, summary: string, includes: string[], image: string}>
 	 */
 	public static function all(): array {
+		$plans = self::defaults();
+		foreach ( $plans as $slug => $plan ) {
+			foreach ( self::$overrides[ $plan['code'] ] ?? array() as $key => $text ) {
+				if ( '' !== trim( $text ) ) {
+					$plans[ $slug ][ $key ] = trim( $text );
+				}
+			}
+		}
+		return $plans;
+	}
+
+	/**
+	 * The starting packs (before the admin's own names and short texts).
+	 * The packs, in display order. Keyed by the URL value.
+	 *
+	 * @return array<string, array{code: string, meals: int, name: string, label: string, summary: string, includes: string[], image: string}>
+	 */
+	private static function defaults(): array {
 		return array(
 			self::TRIAL => array(
 				'code'     => 'TRIAL',
