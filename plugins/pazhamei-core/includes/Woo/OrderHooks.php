@@ -62,16 +62,16 @@ final class OrderHooks {
 		}
 		$engine = Engine::live();
 
-		foreach ( self::requests( $order ) as $request ) {
-			try {
-				$result = $engine->activation()->activate( $request, Actor::system() );
+		try {
+			foreach ( $engine->activation()->activate_order( self::requests( $order ), Actor::system() ) as $result ) {
 				if ( $result['created'] ) {
 					$pack = $result['pack'];
 					$order->add_order_note(
 						sprintf(
-							'Pazhamei pack #%d activated (%s, %s): %s to %s, status %s.',
+							'Pazhamei pack #%d activated (%s, %d × %s): %s to %s, status %s.',
 							$pack->id,
 							$pack->plan_code,
+							$pack->quantity,
 							$pack->meal_type,
 							Dates::display( $pack->start_date ),
 							Dates::display( $pack->end_date ),
@@ -79,10 +79,10 @@ final class OrderHooks {
 						)
 					);
 				}
-			} catch ( Throwable $error ) {
-				$order->add_order_note( 'Pazhamei: could not activate the pack for this order line: ' . $error->getMessage() );
-				error_log( 'Pazhamei activation failed for order ' . $order->get_id() . ': ' . $error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 			}
+		} catch ( Throwable $error ) {
+			$order->add_order_note( 'Pazhamei: could not activate the packs for this order: ' . $error->getMessage() );
+			error_log( 'Pazhamei activation failed for order ' . $order->get_id() . ': ' . $error->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		}
 	}
 
@@ -156,6 +156,7 @@ final class OrderHooks {
 			$request->product_id      = (int) $product->get_id();
 			$request->plan_code       = $code;
 			$request->meal_type       = PlanProducts::meal_type( $product );
+			$request->quantity        = max( 1, (int) $item->get_quantity() );
 			$request->requested_start = Dates::is_valid( $start ) ? $start : null;
 			$request->mobile          = $order->get_billing_phone();
 			$request->pincode         = $shipping ? $order->get_shipping_postcode() : $order->get_billing_postcode();

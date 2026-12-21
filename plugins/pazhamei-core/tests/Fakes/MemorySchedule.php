@@ -1,6 +1,6 @@
 <?php
 /**
- * MemorySchedule: in-memory ScheduleStore for tests. UNIQUE (customer_id,
+ * MemorySchedule: in-memory ScheduleStore for tests. UNIQUE (subscription_id,
  * service_date) is enforced by MemoryDb.
  *
  * @package Pazhamei
@@ -37,7 +37,11 @@ final class MemorySchedule implements ScheduleStore {
 
 	public function find_by_date( int $customer_id, string $date ): ?Day {
 		$rows = $this->db->rows( 'schedule', static fn( $r ) => (int) $r['customer_id'] === $customer_id && $r['service_date'] === $date );
-		return $rows ? Rows::day( $rows[0] ) : null;
+		return $rows ? $this->sorted( $rows )[0] : null;
+	}
+
+	public function on_date( int $customer_id, string $date ): array {
+		return $this->sorted( $this->db->rows( 'schedule', static fn( $r ) => (int) $r['customer_id'] === $customer_id && $r['service_date'] === $date ) );
 	}
 
 	public function for_customer( int $customer_id, bool $for_update = false ): array {
@@ -75,13 +79,13 @@ final class MemorySchedule implements ScheduleStore {
 	}
 
 	/**
-	 * Rows by date, then customer.
+	 * Rows by date, then customer, then pack.
 	 *
 	 * @param array<int, array<string, mixed>> $rows Rows.
 	 * @return Day[]
 	 */
 	private function sorted( array $rows ): array {
-		usort( $rows, static fn( $a, $b ) => array( $a['service_date'], $a['customer_id'] ) <=> array( $b['service_date'], $b['customer_id'] ) );
+		usort( $rows, static fn( $a, $b ) => array( $a['service_date'], $a['customer_id'], (int) $a['subscription_id'] ) <=> array( $b['service_date'], $b['customer_id'], (int) $b['subscription_id'] ) );
 		return array_map( array( Rows::class, 'day' ), $rows );
 	}
 }

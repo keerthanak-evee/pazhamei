@@ -18,6 +18,7 @@ namespace Pazhamei\Services;
 use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\Day;
 use Pazhamei\Domain\DayStatus;
+use Pazhamei\Domain\LunchMix;
 use Pazhamei\Domain\Pack;
 use Pazhamei\Domain\PackStatus;
 use Pazhamei\Domain\Pause;
@@ -79,7 +80,7 @@ final class DashboardView {
 		}
 
 		$pause = self::live_pause( $stores->pauses->for_customer( $customer_id ), $engine->first_unlocked() );
-		$days  = self::days( $engine, $stores->schedule->for_customer( $customer_id ), $packs );
+		$days  = self::days( $engine, $stores->schedule->for_customer( $customer_id ), $packs, self::quantities( $stores->subscriptions->for_customer( $customer_id ) ) );
 
 		return array(
 			'today'      => $engine->today(),
@@ -206,14 +207,29 @@ final class DashboardView {
 	}
 
 	/**
+	 * Pack ID => lunches a day, for every pack of the customer.
+	 *
+	 * @param Pack[] $packs Packs.
+	 * @return array<int, int>
+	 */
+	private static function quantities( array $packs ): array {
+		$out = array();
+		foreach ( $packs as $pack ) {
+			$out[ $pack->id ] = $pack->quantity;
+		}
+		return $out;
+	}
+
+	/**
 	 * Every date from today to a little after the last meal, with what the calendar shows.
 	 *
 	 * @param Engine $engine Engine.
 	 * @param Day[]  $rows   The customer's schedule rows.
 	 * @param Pack[] $packs  Open packs.
+	 * @param array<int, int> $quantity Pack ID => lunches a day.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function days( Engine $engine, array $rows, array $packs ): array {
+	private static function days( Engine $engine, array $rows, array $packs, array $quantity = array() ): array {
 		$today    = $engine->today();
 		$calendar = $engine->calendar();
 		$by_date  = array();
@@ -221,8 +237,8 @@ final class DashboardView {
 
 		foreach ( $rows as $row ) {
 			if ( $row->service_date >= $today ) {
-				$by_date[ $row->service_date ] = $row;
-				$last                          = max( $last, $row->service_date );
+				$by_date[ $row->service_date ][] = $row; // One row per pack: an order's lunches share the day.
+				$last                            = max( $last, $row->service_date );
 			}
 		}
 		foreach ( $packs as $pack ) {
@@ -234,7 +250,8 @@ final class DashboardView {
 
 		$days = array();
 		for ( $date = $today; $date <= $last; $date = Dates::add_days( $date, 1 ) ) {
-			$row    = $by_date[ $date ] ?? null;
+			$same   = $by_date[ $date ] ?? array();
+			$row    = $same[0] ?? null;
 			$locked = $engine->is_locked( $date );
 			$day    = array(
 				'date'       => $date,
@@ -261,7 +278,7 @@ final class DashboardView {
 			} elseif ( null !== $row ) {
 				$day['kind']     = $row->status;
 				$day['label']    = self::DAY_LABELS[ $row->status ] ?? $row->status;
-				$day['mealType'] = Plans::MEAL_TYPES[ $row->meal_type ] ?? '';
+				$day['mealType'] = LunchMix::label( LunchMix::from_rows( $same, $quantity ) );
 				$day['locked']   = $locked;
 				if ( $locked && in_array( $row->status, array( DayStatus::SCHEDULED, DayStatus::LOCKED, DayStatus::SKIPPED, DayStatus::PAUSED ), true ) ) {
 					$day['lockReason'] = $engine->locked_message( $date );

@@ -93,6 +93,36 @@ final class TestKit implements CustomerInfo, Events {
 	}
 
 	/**
+	 * Activate one order with several lunches a day: one line per meal type.
+	 *
+	 * @param int                $customer_id Customer.
+	 * @param string             $plan_code   TRIAL, D6 or D26.
+	 * @param array<string, int> $mix         Meal type => lunches a day, e.g. [ 'VEG' => 2, 'NONVEG' => 1 ].
+	 * @param string|null        $start       Chosen start date.
+	 * @return Pack[] The order's packs, in line order.
+	 */
+	public function buy_order( int $customer_id, string $plan_code, array $mix, ?string $start = '2026-11-30' ): array {
+		$order_id = ++$this->next_item + 9000;
+		$requests = array();
+		foreach ( $mix as $meal_type => $quantity ) {
+			$request                  = new PackRequest();
+			$request->customer_id     = $customer_id;
+			$request->order_item_id   = ++$this->next_item;
+			$request->order_id        = $order_id;
+			$request->product_id      = 55;
+			$request->plan_code       = $plan_code;
+			$request->meal_type       = $meal_type;
+			$request->quantity        = $quantity;
+			$request->requested_start = $start;
+			$request->mobile          = '9876543210';
+			$request->pincode         = '600001';
+			$request->address_line    = 'No. 12, Gandhi Street';
+			$requests[]               = $request;
+		}
+		return array_map( static fn( $r ) => $r['pack'], $this->engine->activation()->activate_order( $requests, Actor::system() ) );
+	}
+
+	/**
 	 * Fresh copy of a pack.
 	 *
 	 * @param int $id Pack ID.

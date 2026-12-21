@@ -28,6 +28,9 @@ final class PackRequest {
 	/** VEG, NONVEG or MIXED. */
 	public string $meal_type = '';
 
+	/** Lunches of this type a day (the order line's quantity, rule 5). */
+	public int $quantity = 1;
+
 	/** Start date chosen at checkout ('Y-m-d'), or null. */
 	public ?string $requested_start = null;
 

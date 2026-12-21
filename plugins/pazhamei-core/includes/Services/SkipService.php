@@ -40,13 +40,14 @@ final class SkipService {
 	}
 
 	/**
-	 * Skip one day.
+	 * Skip one day: every lunch of the customer that day (rule 5: an order's
+	 * lunches are delivered together, so a skip is for the whole day).
 	 *
 	 * @param int    $customer_id Customer.
 	 * @param string $date        'Y-m-d'.
 	 * @param Actor  $actor       Who.
 	 * @param AdminAction|null $admin Set when the admin acts for the customer. With override_cutoff() a locked day can be skipped too.
-	 * @return Day The skipped row.
+	 * @return Day The first skipped row (one per pack that day).
 	 * @throws RuleViolation When the day is locked (and not overridden) or has no scheduled meal.
 	 */
 	public function skip( int $customer_id, string $date, Actor $actor, ?AdminAction $admin = null ): Day {
@@ -58,29 +59,36 @@ final class SkipService {
 				$override = null !== $admin && $admin->overrides_cutoff;
 				$this->guard_unlocked( $date, $override );
 
-				$day        = $this->engine->stores->schedule->find_by_date( $customer_id, $date );
-				$was_locked = $day && DayStatus::LOCKED === $day->status;
-				if ( ! $day || ! ( DayStatus::SCHEDULED === $day->status || ( $override && $was_locked ) ) ) {
+				$days = array_values(
+					array_filter(
+						$this->engine->stores->schedule->on_date( $customer_id, $date ),
+						static fn( Day $d ) => DayStatus::SCHEDULED === $d->status || ( $override && DayStatus::LOCKED === $d->status )
+					)
+				);
+				if ( ! $days ) {
 					throw new RuleViolation( 'not_scheduled', 'There is no meal scheduled on ' . Dates::display( $date ) . ' to skip.' );
 				}
 
-				$this->engine->stores->schedule->update(
-					$day->id,
-					array(
-						'status'     => DayStatus::SKIPPED,
-						'updated_at' => $this->engine->stamp(),
-					)
-				);
 				$what = 'Skip ' . $date;
-				$text = null === $admin ? $date : $admin->log_text( $what, $was_locked );
-				$this->engine->log( 'schedule', $day->id, 'skipped', array( 'status' => $day->status ), array( 'status' => DayStatus::SKIPPED ), $actor, $text );
-				if ( $was_locked ) {
-					// The kitchen must not cook it: cancel its order. The row stays, so the lock job cannot recreate it.
-					$this->engine->cancel_daily_order( $day->id, $actor, $text );
+				foreach ( $days as $day ) {
+					$was_locked = DayStatus::LOCKED === $day->status;
+					$this->engine->stores->schedule->update(
+						$day->id,
+						array(
+							'status'     => DayStatus::SKIPPED,
+							'updated_at' => $this->engine->stamp(),
+						)
+					);
+					$text = null === $admin ? $date : $admin->log_text( $what, $was_locked );
+					$this->engine->log( 'schedule', $day->id, 'skipped', array( 'status' => $day->status ), array( 'status' => DayStatus::SKIPPED ), $actor, $text );
+					if ( $was_locked ) {
+						// The kitchen must not cook it: cancel its order. The row stays, so the lock job cannot recreate it.
+						$this->engine->cancel_daily_order( $day->id, $actor, $text );
+					}
 				}
-				$this->engine->reflow()->run( $customer_id, $actor, null === $admin ? $what : $text );
+				$this->engine->reflow()->run( $customer_id, $actor, null === $admin ? $what : $admin->log_text( $what, DayStatus::LOCKED === $days[0]->status ) );
 
-				return $this->engine->stores->schedule->find( $day->id );
+				return $this->engine->stores->schedule->find( $days[0]->id );
 			}
 		);
 
@@ -105,14 +113,17 @@ final class SkipService {
 			function () use ( $customer_id, $date, $actor, $admin ) {
 				$this->guard_unlocked( $date, false );
 
-				$day = $this->engine->stores->schedule->find_by_date( $customer_id, $date );
-				if ( ! $day || DayStatus::SKIPPED !== $day->status ) {
+				$days = array_values( array_filter( $this->engine->stores->schedule->on_date( $customer_id, $date ), static fn( Day $d ) => DayStatus::SKIPPED === $d->status ) );
+				if ( ! $days ) {
 					throw new RuleViolation( 'not_skipped', Dates::display( $date ) . ' is not skipped.' );
 				}
 
-				$this->engine->stores->schedule->delete( array( $day->id ) );
+				// The whole day comes back (every pack's skipped row on that date).
+				$this->engine->stores->schedule->delete( array_map( static fn( Day $d ) => $d->id, $days ) );
 				$text = null === $admin ? $date : $admin->log_text( 'Undo skip ' . $date, false );
-				$this->engine->log( 'schedule', $day->id, 'skip_undone', $day->to_array(), null, $actor, $text );
+				foreach ( $days as $day ) {
+					$this->engine->log( 'schedule', $day->id, 'skip_undone', $day->to_array(), null, $actor, $text );
+				}
 				$this->engine->reflow()->run( $customer_id, $actor, null === $admin ? 'Undo skip ' . $date : $text );
 			}
 		);

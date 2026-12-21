@@ -286,7 +286,7 @@ final class EngineCommands {
 		}
 		$by_date  = array();
 		foreach ( $days as $day ) {
-			$by_date[ $day->service_date ] = $day;
+			$by_date[ $day->service_date ][] = $day;
 		}
 		$holidays = array_column( $stores->holidays->list_from( $days[0]->service_date ), 'label', 'holiday_date' );
 		$calendar = $engine->calendar();
@@ -294,11 +294,11 @@ final class EngineCommands {
 		$last     = end( $days )->service_date;
 
 		for ( $date = $days[0]->service_date; $date <= $last; $date = Dates::add_days( $date, 1 ) ) {
-			$day = $by_date[ $date ] ?? null;
-			if ( $day ) {
-				$status = $day->status;
-				$pack   = '#' . $day->subscription_id;
-				$meal   = DayStatus::uses_meal( $day->status ) ? $day->meal_type : '';
+			$same = $by_date[ $date ] ?? array();
+			if ( $same ) {
+				$status = implode( ', ', array_unique( array_map( static fn( $d ) => $d->status, $same ) ) );
+				$pack   = implode( ', ', array_map( static fn( $d ) => '#' . $d->subscription_id, $same ) );
+				$meal   = implode( ', ', array_map( static fn( $d ) => DayStatus::uses_meal( $d->status ) ? $d->meal_type : '', $same ) );
 			} else {
 				$status = $calendar->is_sunday( $date ) ? '(Sunday, off)' : ( isset( $holidays[ $date ] ) ? '(holiday: ' . $holidays[ $date ] . ')' : '' );
 				$pack   = '';

@@ -109,7 +109,8 @@ final class ReflowService {
 	}
 
 	/**
-	 * If the customer has no current pack, the oldest queued pack becomes active.
+	 * If the customer has no current pack, the oldest queued order becomes
+	 * active: all of its packs (one per meal type) start together.
 	 *
 	 * @param int   $customer_id Customer.
 	 * @param Actor $actor       Who triggered it.
@@ -120,14 +121,18 @@ final class ReflowService {
 			return;
 		}
 
-		$next = $open[0];
-		$this->engine->stores->subscriptions->update(
-			$next->id,
-			array(
-				'status'     => PackStatus::ACTIVE,
-				'updated_at' => $this->engine->stamp(),
-			)
-		);
-		$this->engine->log( 'subscription', $next->id, 'started', array( 'status' => $next->status ), array( 'status' => PackStatus::ACTIVE ), $actor, 'Previous pack finished' );
+		foreach ( Reflow::orders( $open )[0] as $next ) {
+			if ( PackStatus::QUEUED !== $next->status ) {
+				continue;
+			}
+			$this->engine->stores->subscriptions->update(
+				$next->id,
+				array(
+					'status'     => PackStatus::ACTIVE,
+					'updated_at' => $this->engine->stamp(),
+				)
+			);
+			$this->engine->log( 'subscription', $next->id, 'started', array( 'status' => $next->status ), array( 'status' => PackStatus::ACTIVE ), $actor, 'Previous pack finished' );
+		}
 	}
 }

@@ -98,6 +98,11 @@ final class Installer {
 		// The old key (weekday, meal type, meal) is dropped first; the table was never used before 0.7.0.
 		SchemaRepository::drop_index_if_exists( Db::table( 'menu_templates' ), 'weekday_type_meal' );
 
+		// 0.9.0: several lunches a day (rule 5, 21 Dec 2026). The schedule's unique key moves from
+		// (customer, date) to (pack, date). The old unique index is dropped so dbDelta adds it back as
+		// a plain index. No row changes: one row per customer per date is also one per pack per date.
+		SchemaRepository::drop_unique_index( Db::table( 'schedule' ), 'customer_date' );
+
 		dbDelta( EnquiryRepository::schema() );
 		dbDelta( Stores::schemas() );
 		dbDelta( SupportRepository::schemas() );

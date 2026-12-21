@@ -23,29 +23,31 @@ use RuntimeException;
  */
 final class ConstraintsTest extends TestCase {
 
-	private function day( int $customer, string $date ): Day {
+	private function day( int $customer, string $date, int $pack = 0 ): Day {
 		$day                  = new Day();
 		$day->customer_id     = $customer;
 		$day->service_date    = $date;
-		$day->subscription_id = 1;
+		$day->subscription_id = $pack > 0 ? $pack : $customer;
 		$day->meal_type       = 'VEG';
 		$day->created_at      = '2026-11-27 10:00:00';
 		$day->updated_at      = '2026-11-27 10:00:00';
 		return $day;
 	}
 
-	public function test_one_row_per_customer_per_date_like_mysql(): void {
+	public function test_one_row_per_pack_per_date_like_mysql(): void {
 		$kit = new TestKit();
 		$kit->stores->schedule->insert( $this->day( 7, '2026-11-30' ) );
 		$kit->stores->schedule->insert( $this->day( 8, '2026-11-30' ) ); // Another customer: fine.
+		$kit->stores->schedule->insert( $this->day( 7, '2026-11-30', 70 ) ); // Same customer, another pack of the order (rule 5): fine.
 
 		try {
 			$kit->stores->schedule->insert( $this->day( 7, '2026-11-30' ) );
 			$this->fail( 'Expected a duplicate key error' );
 		} catch ( DuplicateKey $error ) {
-			$this->assertSame( "Duplicate entry '7-2026-11-30' for key 'wp_pz_schedule.customer_date'", $error->getMessage() );
+			$this->assertSame( "Duplicate entry '7-2026-11-30' for key 'wp_pz_schedule.pack_date'", $error->getMessage() );
 		}
-		$this->assertCount( 2, $kit->db->rows( 'schedule' ), 'The failed insert changed nothing' );
+		$this->assertCount( 3, $kit->db->rows( 'schedule' ), 'The failed insert changed nothing' );
+		$this->assertCount( 2, $kit->stores->schedule->on_date( 7, '2026-11-30' ) );
 	}
 
 	public function test_moving_a_row_onto_a_taken_date_fails_too(): void {

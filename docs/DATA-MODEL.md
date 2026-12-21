@@ -3,7 +3,7 @@
 Reference for every custom table and option. Update this file in the same commit as any table change (see `CLAUDE.md`).
 Source: `docs/build-plan.md`, Phase 3 "Tables". The WordPress prefix is shown as `wp_`.
 
-**Status (plugin 0.4.1, Phase 4):** every table below **exists**. The installer creates them with `dbDelta`; it runs on `plugins_loaded` whenever `PZ_VERSION` is newer than the stored `pz_version`. Every table is **InnoDB**: transactions and `SELECT … FOR UPDATE` depend on it. The installer converts any `wp_pz_*` table that isn't InnoDB, and `wp pz tables` shows each table's engine.
+**Status (plugin 0.9.0, order builder, 21 Dec 2026):** every table below **exists**. The installer creates them with `dbDelta`; it runs on `plugins_loaded` whenever `PZ_VERSION` is newer than the stored `pz_version`. Every table is **InnoDB**: transactions and `SELECT … FOR UPDATE` depend on it. The installer converts any `wp_pz_*` table that isn't InnoDB, and `wp pz tables` shows each table's engine.
 
 Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `datetime` in IST from `Clock::now()`. Statuses are `varchar` (not `ENUM`) so new values never need a table rebuild; the allowed values are listed here and in `includes/Domain/*Status.php`. All SQL lives in `includes/Repositories/`.
 
@@ -11,8 +11,8 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 
 | Table | Holds | Status | Definition |
 |---|---|---|---|
-| `wp_pz_subscriptions` | One row per purchased pack | exists (0.3.0) | `SubscriptionRepository` |
-| `wp_pz_schedule` | One row per customer per date | exists (0.3.0) | `ScheduleRepository` |
+| `wp_pz_subscriptions` | One row per purchased pack (one per order line: a meal type × lunches a day) | exists (0.3.0) | `SubscriptionRepository` |
+| `wp_pz_schedule` | One row per pack per date (0.9.0; was one per customer per date) | exists (0.3.0) | `ScheduleRepository` |
 | `wp_pz_pauses` | Pause ranges | exists (0.3.0) | `PauseRepository` |
 | `wp_pz_daily_orders` | Frozen kitchen orders (made by the 20:00 lock job) | exists (0.3.0) | `DailyOrderRepository` |
 | `wp_pz_holidays` | Kitchen closed dates | exists (0.3.0) | `HolidayRepository` |
@@ -38,12 +38,12 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 | `id` | bigint unsigned, auto increment | Primary key |
 | `customer_id` | bigint unsigned | WordPress user ID |
 | `order_id` | bigint unsigned | WooCommerce order (HPOS) |
-| `order_item_id` | bigint unsigned, **UNIQUE** | The order line; a repeated payment webhook can't create a second pack |
+| `order_item_id` | bigint unsigned, **UNIQUE** | The order line; a repeated payment webhook can't create a second pack. The packs of one `order_id` are one **order**: they start together and share every day (rule 5) |
 | `product_id` | bigint unsigned | Variation ID |
 | `plan_code` | varchar(10) | `TRIAL`, `D6`, `D26` |
 | `meal_type` | varchar(10) | `VEG`, `NONVEG`, `MIXED`. Admin may change it (unlocked days only) |
-| `quantity` | smallint unsigned, default 1 | Meals per day. Always 1; not exposed anywhere (open decision 5) |
-| `total_meals` | smallint unsigned | 1, 6 or 26, plus credited meals |
+| `quantity` | smallint unsigned, default 1 | Lunches of this meal type a day: the order line's quantity, 1–5 (setting `max_lunches_per_order`; 0.9.0). Packs from before 0.9.0 have 1 |
+| `total_meals` | smallint unsigned | Delivery **days** of the pack: 1, 6 or 26, plus credited days. Each day brings `quantity` lunches |
 | `consumed_meals` | smallint unsigned | Rows `delivered` or `failed`; recounted by the jobs |
 | `requested_start` | date, NULL | Start date picked at checkout |
 | `start_date`, `end_date` | date, NULL | First and last meal (rule 8). Set only by `reflow()`. NULL while the pack has no dates (queued behind an open-ended pause) |
@@ -53,7 +53,7 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 
 Indexes: `UNIQUE order_item_id`, `KEY customer_status (customer_id, status)`, `KEY order_id`.
 
-## wp_pz_schedule (one row per customer per date)
+## wp_pz_schedule (one row per pack per date)
 
 | Column | Type | Notes |
 |---|---|---|
@@ -66,9 +66,11 @@ Indexes: `UNIQUE order_item_id`, `KEY customer_status (customer_id, status)`, `K
 | `source` | varchar(10) | `initial` (first reflow after purchase), `reflow`, `admin` |
 | `created_at`, `updated_at` | datetime | IST |
 
-Indexes: **`UNIQUE customer_date (customer_id, service_date)`** (rule 5), `KEY date_status (service_date, status)`, `KEY subscription_id`.
+Indexes: **`UNIQUE pack_date (subscription_id, service_date)`** (rule 5, 0.9.0), `KEY customer_date (customer_id, service_date)` (was UNIQUE before 0.9.0; the installer drops the unique index and dbDelta adds the plain one, no row changes), `KEY date_status (service_date, status)`, `KEY subscription_id`.
 
-`reflow()` only deletes or rewrites `scheduled` and `paused` rows on unlocked dates. Rows that use up a meal: `scheduled`, `locked`, `delivered`, `failed`. `holiday_cancelled` gives the meal back to the pack.
+An order with Veg × 2 and Non-Veg × 1 has two rows on each of its days (one per pack). Skip, undo, pause, holidays and "failed" change every row of the customer on that date: the order's lunches arrive together. Orders never share a day: `reflow()` walks one order after another, and any kept row on a date (locked, skipped, delivered…) keeps every other order off it.
+
+`reflow()` only deletes or rewrites `scheduled` and `paused` rows on unlocked dates; rows are matched by date and pack. Rows that use up a meal: `scheduled`, `locked`, `delivered`, `failed`. `holiday_cancelled` gives the meal back to the pack.
 
 ## wp_pz_pauses
 
@@ -94,7 +96,7 @@ Indexes: `KEY customer_id`, `KEY status`.
 | `subscription_id`, `customer_id` | bigint unsigned | |
 | `service_date` | date | |
 | `meal_type` | varchar(10) | |
-| `quantity` | smallint unsigned, default 1 | Always 1; not exposed (open decision 5) |
+| `quantity` | smallint unsigned, default 1 | The pack's lunches a day, copied at lock time. Kitchen counts add these up |
 | `menu_id` | bigint unsigned, NULL | Menu snapshot (Phase 7–8); NULL until menus exist |
 | `address_json` | text | Delivery address snapshot: the customer's saved address (WooCommerce billing address, edited on /account/profile), or the pack's order if the account has none. Taken at 20:00, so a change applies from the next unlocked day |
 | `allergens_json` | text | Customer allergens at lock time |

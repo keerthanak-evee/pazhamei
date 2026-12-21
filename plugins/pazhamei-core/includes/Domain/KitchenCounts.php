@@ -34,7 +34,7 @@ final class KitchenCounts {
 	 * Counts for a date.
 	 *
 	 * @param bool                             $cutoff_passed The date's 20:00 cutoff has passed.
-	 * @param array<int, array<string, mixed>> $days          Schedule rows for the date: status, meal_type.
+	 * @param array<int, array<string, mixed>> $days          Schedule rows for the date: status, meal_type, quantity (the pack's lunches a day).
 	 * @param array<int, array<string, mixed>> $orders        Daily orders for the date: status, meal_type, quantity.
 	 * @return array{confirmed: bool, types: array<string, int>, total: int, skipped: int, paused: int}
 	 */
@@ -45,8 +45,9 @@ final class KitchenCounts {
 		foreach ( $days as $day ) {
 			$status      = (string) ( $day['status'] ?? '' );
 			$still_open  = $still_open || DayStatus::SCHEDULED === $status;
-			$skipped    += DayStatus::SKIPPED === $status ? 1 : 0;
-			$paused     += DayStatus::PAUSED === $status ? 1 : 0;
+			$lunches     = max( 1, (int) ( $day['quantity'] ?? 1 ) ); // Lunches a day of the row's pack (rule 5).
+			$skipped    += DayStatus::SKIPPED === $status ? $lunches : 0;
+			$paused     += DayStatus::PAUSED === $status ? $lunches : 0;
 		}
 		$confirmed = $cutoff_passed && ! $still_open;
 
@@ -65,7 +66,7 @@ final class KitchenCounts {
 			foreach ( $days as $day ) {
 				$type = (string) ( $day['meal_type'] ?? '' );
 				if ( isset( $types[ $type ] ) && in_array( $day['status'] ?? '', array( DayStatus::SCHEDULED, DayStatus::LOCKED ), true ) ) {
-					++$types[ $type ];
+					$types[ $type ] += max( 1, (int) ( $day['quantity'] ?? 1 ) );
 				}
 			}
 		}

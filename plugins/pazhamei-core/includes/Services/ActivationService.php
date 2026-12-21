@@ -1,14 +1,18 @@
 <?php
 /**
- * ActivationService: turns one paid order line into a pack.
+ * ActivationService: turns the paid lines of an order into packs.
+ *
+ * One pack per order line: a meal type with a quantity (lunches a day). The
+ * packs of one order start together and share every day (rule 5); they are
+ * created in one transaction, then reflow() lays them out once.
  *
  * Idempotent on order_item_id: a repeated payment webhook, or the order
  * moving from processing to completed, finds the existing pack and does
  * nothing. The UNIQUE key on order_item_id backs this up when two requests
  * arrive at the same moment.
  *
- * If the customer already has an open pack, the new one is queued behind
- * it (rule 9); otherwise it is active. Then reflow() gives it dates.
+ * If the customer already has an open pack from another order, the new packs
+ * are queued behind it (rule 9); otherwise they are active. Then reflow() gives it dates.
  *
  * @package Pazhamei
  */
@@ -52,25 +56,75 @@ final class ActivationService {
 	 * @throws RuleViolation When the order line is not a valid plan.
 	 */
 	public function activate( PackRequest $request, Actor $actor ): array {
-		$this->validate( $request );
+		return $this->activate_order( array( $request ), $actor )[0];
+	}
 
-		$existing = $this->engine->stores->subscriptions->find_by_order_item( $request->order_item_id );
-		if ( $existing ) {
-			return array(
-				'pack'    => $existing,
+	/**
+	 * Create the packs for all plan lines of one order (same customer), or
+	 * return the ones that already exist. One transaction, one reflow, and one
+	 * "plan activated" event (with the order's first new pack).
+	 *
+	 * @param PackRequest[] $requests Order lines.
+	 * @param Actor         $actor    Usually Actor::system().
+	 * @return array<int, array{pack: Pack, created: bool}> One result per request, in order.
+	 * @throws RuleViolation When a line is not a valid plan.
+	 */
+	public function activate_order( array $requests, Actor $actor ): array {
+		if ( ! $requests ) {
+			return array();
+		}
+		foreach ( $requests as $request ) {
+			$this->validate( $request );
+		}
+		$customer_id = $requests[0]->customer_id;
+
+		// A repeated webhook: every line already has its pack. Nothing to lock or change.
+		$existing = array();
+		foreach ( $requests as $request ) {
+			$pack = $this->engine->stores->subscriptions->find_by_order_item( $request->order_item_id );
+			if ( ! $pack ) {
+				$existing = null;
+				break;
+			}
+			$existing[] = array(
+				'pack'    => $pack,
 				'created' => false,
 			);
 		}
+		if ( null !== $existing ) {
+			return $existing;
+		}
 
-		$result = $this->engine->customer_tx(
-			$request->customer_id,
-			fn() => $this->create( $request, $actor )
+		$results = $this->engine->customer_tx(
+			$customer_id,
+			function () use ( $requests, $actor, $customer_id ) {
+				$results = array();
+				foreach ( $requests as $request ) {
+					$results[] = $this->create( $request, $actor );
+				}
+				$new = array_values( array_filter( $results, static fn( $r ) => $r['created'] ) );
+				if ( $new ) {
+					$ids = implode( ', #', array_map( static fn( $r ) => $r['pack']->id, $new ) );
+					$this->engine->reflow()->run( $customer_id, $actor, 'New pack #' . $ids, 'initial' );
+				}
+				// Fresh copies, with the dates reflow gave them.
+				return array_map(
+					fn( $r ) => array(
+						'pack'    => $r['pack'] ? $this->engine->stores->subscriptions->find( $r['pack']->id ) : null,
+						'created' => $r['created'],
+					),
+					$results
+				);
+			}
 		);
 
-		if ( $result['created'] ) {
-			$this->engine->emit( 'pack_activated', array( $result['pack']->id ) );
+		foreach ( $results as $result ) {
+			if ( $result['created'] ) {
+				$this->engine->emit( 'pack_activated', array( $result['pack']->id ) );
+				break; // One welcome email per order: it lists every lunch of the order.
+			}
 		}
-		return $result;
+		return $results;
 	}
 
 	/**
@@ -92,7 +146,10 @@ final class ActivationService {
 			);
 		}
 
+		// Open packs of other orders. Packs of this order (earlier lines) share its status: they start together.
 		$open = Reflow::in_walk_order( $stores->subscriptions->for_customer( $request->customer_id, PackStatus::OPEN ) );
+		$same = array_values( array_filter( $open, static fn( Pack $p ) => $request->order_id > 0 && $p->order_id === $request->order_id ) );
+		$open = array_values( array_filter( $open, static fn( Pack $p ) => ! ( $request->order_id > 0 && $p->order_id === $request->order_id ) ) );
 		$now  = $this->engine->stamp();
 
 		$pack                  = new Pack();
@@ -102,10 +159,16 @@ final class ActivationService {
 		$pack->product_id      = $request->product_id;
 		$pack->plan_code       = $request->plan_code;
 		$pack->meal_type       = $request->meal_type;
+		$pack->quantity        = $request->quantity;
 		$pack->total_meals     = Plans::meals_for_code( $request->plan_code );
 		$pack->requested_start = $request->requested_start;
-		$pack->status          = $open ? PackStatus::QUEUED : PackStatus::ACTIVE; // Rule 9.
-		$pack->renewed_from_id = $open ? end( $open )->id : null;
+		if ( $same ) {
+			$pack->status          = $same[0]->status === PackStatus::QUEUED ? PackStatus::QUEUED : PackStatus::ACTIVE;
+			$pack->renewed_from_id = $same[0]->renewed_from_id;
+		} else {
+			$pack->status          = $open ? PackStatus::QUEUED : PackStatus::ACTIVE; // Rule 9.
+			$pack->renewed_from_id = $open ? end( $open )->id : null;
+		}
 		$pack->created_at      = $now;
 		$pack->updated_at      = $now;
 
@@ -130,10 +193,9 @@ final class ActivationService {
 		$this->remember_contact( $request );
 
 		$this->engine->log( 'subscription', $pack->id, 'activated', null, $pack->to_array(), $actor, 'Order #' . $request->order_id );
-		$this->engine->reflow()->run( $pack->customer_id, $actor, 'New pack #' . $pack->id, 'initial' );
 
 		return array(
-			'pack'    => $stores->subscriptions->find( $pack->id ),
+			'pack'    => $pack,
 			'created' => true,
 		);
 	}
@@ -156,6 +218,9 @@ final class ActivationService {
 		}
 		if ( ! Plans::is_meal_type( $request->meal_type ) ) {
 			throw new RuleViolation( 'unknown_meal_type', "Unknown meal type '{$request->meal_type}'." );
+		}
+		if ( $request->quantity < 1 || $request->quantity > Plans::MAX_QUANTITY ) {
+			throw new RuleViolation( 'bad_quantity', 'An order line must have 1 to ' . Plans::MAX_QUANTITY . ' lunches a day.' );
 		}
 		if ( null !== $request->requested_start && ! Dates::is_valid( $request->requested_start ) ) {
 			throw new RuleViolation( 'bad_start', 'The start date is not a valid date.' );

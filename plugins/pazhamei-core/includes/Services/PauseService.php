@@ -206,6 +206,25 @@ final class PauseService {
 	}
 
 	/**
+	 * Move a cancelled pack's live pauses to another pack of the same order,
+	 * which carries on (rule 5: the order's lunches share every day).
+	 *
+	 * @param int   $from_pack   Cancelled pack.
+	 * @param int   $to_pack     Pack of the same order that stays open.
+	 * @param int   $customer_id Customer.
+	 * @param Actor $actor       Who.
+	 */
+	public function move_to_pack( int $from_pack, int $to_pack, int $customer_id, Actor $actor ): void {
+		foreach ( $this->engine->stores->pauses->for_customer( $customer_id ) as $pause ) {
+			if ( $pause->subscription_id !== $from_pack || Pause::ACTIVE !== $pause->status ) {
+				continue;
+			}
+			$this->engine->stores->pauses->update( $pause->id, array( 'subscription_id' => $to_pack ) );
+			$this->engine->log( 'pause', $pause->id, 'moved_to_pack', array( 'subscription_id' => $from_pack ), array( 'subscription_id' => $to_pack ), $actor, 'Pack #' . $from_pack . ' cancelled' );
+		}
+	}
+
+	/**
 	 * End or withdraw every pause made for one pack (used when the pack is cancelled).
 	 *
 	 * @param int   $subscription_id Pack.

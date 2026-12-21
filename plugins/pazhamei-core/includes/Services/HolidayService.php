@@ -129,20 +129,21 @@ final class HolidayService {
 	 * @param Actor  $actor       Admin.
 	 */
 	private function cancel_locked_day( int $customer_id, string $date, Actor $actor ): void {
-		$day = $this->engine->stores->schedule->find_by_date( $customer_id, $date );
-		if ( ! $day || DayStatus::LOCKED !== $day->status ) {
-			return;
+		foreach ( $this->engine->stores->schedule->on_date( $customer_id, $date ) as $day ) {
+			if ( DayStatus::LOCKED !== $day->status ) {
+				continue;
+			}
+			$now = $this->engine->stamp();
+			$this->engine->stores->schedule->update(
+				$day->id,
+				array(
+					'status'     => DayStatus::HOLIDAY_CANCELLED,
+					'updated_at' => $now,
+				)
+			);
+			$this->engine->log( 'schedule', $day->id, 'holiday_cancelled', array( 'status' => $day->status ), array( 'status' => DayStatus::HOLIDAY_CANCELLED ), $actor, $date );
+			// The kitchen must not cook it: cancel and log the daily order. The row stays, so the lock job cannot recreate it.
+			$this->engine->cancel_daily_order( $day->id, $actor, 'Holiday ' . $date );
 		}
-		$now = $this->engine->stamp();
-		$this->engine->stores->schedule->update(
-			$day->id,
-			array(
-				'status'     => DayStatus::HOLIDAY_CANCELLED,
-				'updated_at' => $now,
-			)
-		);
-		$this->engine->log( 'schedule', $day->id, 'holiday_cancelled', array( 'status' => $day->status ), array( 'status' => DayStatus::HOLIDAY_CANCELLED ), $actor, $date );
-		// The kitchen must not cook it: cancel and log the daily order. The row stays, so the lock job cannot recreate it.
-		$this->engine->cancel_daily_order( $day->id, $actor, 'Holiday ' . $date );
 	}
 }

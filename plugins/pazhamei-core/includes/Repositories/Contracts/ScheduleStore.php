@@ -39,6 +39,16 @@ interface ScheduleStore {
 	public function find_by_date( int $customer_id, string $date ): ?Day;
 
 	/**
+	 * Every row of a customer on one date (one per pack: an order with Veg and
+	 * Non-Veg lunches has two rows that day), by pack ID.
+	 *
+	 * @param int    $customer_id Customer.
+	 * @param string $date        'Y-m-d'.
+	 * @return Day[]
+	 */
+	public function on_date( int $customer_id, string $date ): array;
+
+	/**
 	 * All of a customer's rows, by date. With $for_update, the rows are
 	 * locked until the transaction ends (SELECT ... FOR UPDATE).
 	 *

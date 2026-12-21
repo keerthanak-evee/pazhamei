@@ -60,13 +60,16 @@ final class KitchenService {
 	 * @return array{date: string, confirmed: bool, types: array<string, int>, total: int, skipped: int, paused: int}
 	 */
 	public function counts( string $date ): array {
-		$days = array_map(
-			static fn( $day ) => array(
+		$packs = array();
+		$days  = array();
+		foreach ( $this->engine->stores->schedule->in_range( $date, $date, self::ALL_STATUSES ) as $day ) {
+			$packs[ $day->subscription_id ] ??= $this->engine->stores->subscriptions->find( $day->subscription_id );
+			$days[] = array(
 				'status'    => $day->status,
 				'meal_type' => $day->meal_type,
-			),
-			$this->engine->stores->schedule->in_range( $date, $date, self::ALL_STATUSES )
-		);
+				'quantity'  => $packs[ $day->subscription_id ] ? $packs[ $day->subscription_id ]->quantity : 1,
+			);
+		}
 
 		return array( 'date' => $date ) + KitchenCounts::for_date(
 			$this->engine->is_locked( $date ),

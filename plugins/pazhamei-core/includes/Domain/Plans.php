@@ -28,6 +28,13 @@ final class Plans {
 	/** Extra enquiry choice for visitors who haven't decided. */
 	public const NOT_SURE = 'not-sure';
 
+	/**
+	 * Engine safety ceiling on lunches a day in one order line. The limit
+	 * customers meet is the admin setting max_lunches_per_order (default 5,
+	 * at most this), checked by Domain\OrderRules.
+	 */
+	public const MAX_QUANTITY = 10;
+
 	/** Meal types, fixed at purchase. Stored in upper case, as in the data model. */
 	public const MEAL_TYPES = array(
 		'VEG'    => 'Vegetarian',

@@ -21,6 +21,7 @@ use Pazhamei\Domain\DayStatus;
 use Pazhamei\Domain\Pack;
 use Pazhamei\Domain\PackStatus;
 use Pazhamei\Domain\Plans;
+use Pazhamei\Domain\Reflow;
 use Pazhamei\Domain\RuleViolation;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -88,7 +89,21 @@ final class PackAdminService {
 					'updated_at' => $this->engine->stamp(),
 				);
 				$stores->subscriptions->update( $pack->id, $fields );
-				$this->engine->pauses()->end_for_pack( $pack->id, $pack->customer_id, $actor );
+
+				// A pause belongs to the customer's whole day. If another pack of the same order
+				// carries on, the pause moves to it; otherwise it ends with this pack.
+				$sibling = null;
+				foreach ( $stores->subscriptions->for_customer( $pack->customer_id, PackStatus::OPEN ) as $other ) {
+					if ( $other->id !== $pack->id && Reflow::order_key( $other ) === Reflow::order_key( $pack ) ) {
+						$sibling = $other;
+						break;
+					}
+				}
+				if ( $sibling ) {
+					$this->engine->pauses()->move_to_pack( $pack->id, $sibling->id, $pack->customer_id, $actor );
+				} else {
+					$this->engine->pauses()->end_for_pack( $pack->id, $pack->customer_id, $actor );
+				}
 
 				$this->engine->log(
 					'subscription',

@@ -29,7 +29,7 @@ final class MemoryDb implements Transaction {
 	/** UNIQUE keys per table, as in the repositories' schema(): key name => columns. */
 	private const UNIQUE = array(
 		'subscriptions'     => array( 'order_item_id' => array( 'order_item_id' ) ),
-		'schedule'          => array( 'customer_date' => array( 'customer_id', 'service_date' ) ),
+		'schedule'          => array( 'pack_date' => array( 'subscription_id', 'service_date' ) ),
 		'daily_orders'      => array( 'schedule_id' => array( 'schedule_id' ) ),
 		'holidays'          => array( 'holiday_date' => array( 'holiday_date' ) ),
 		'customer_profiles' => array( 'customer_id' => array( 'customer_id' ) ),

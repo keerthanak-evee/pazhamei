@@ -1,7 +1,8 @@
 <?php
 /**
- * ScheduleRepository: wp_pz_schedule in MySQL. One row per customer per date;
- * UNIQUE (customer_id, service_date) enforces one meal a day (rule 5).
+ * ScheduleRepository: wp_pz_schedule in MySQL. One row per pack per date,
+ * UNIQUE (subscription_id, service_date). An order with several meal types has
+ * one row per type on each of its days (rule 5, 21 Dec 2026).
  *
  * See docs/DATA-MODEL.md.
  *
@@ -45,7 +46,8 @@ final class ScheduleRepository implements ScheduleStore {
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),
-  UNIQUE KEY customer_date (customer_id,service_date),
+  UNIQUE KEY pack_date (subscription_id,service_date),
+  KEY customer_date (customer_id,service_date),
   KEY date_status (service_date,status),
   KEY subscription_id (subscription_id)
 ) " . Db::table_options() . ';';
@@ -64,13 +66,19 @@ final class ScheduleRepository implements ScheduleStore {
 
 	/** {@inheritDoc} */
 	public function find_by_date( int $customer_id, string $date ): ?Day {
-		$row = Db::row( Db::wpdb()->prepare( 'SELECT * FROM %i WHERE customer_id = %d AND service_date = %s', self::table(), $customer_id, $date ) );
+		$row = Db::row( Db::wpdb()->prepare( 'SELECT * FROM %i WHERE customer_id = %d AND service_date = %s ORDER BY subscription_id LIMIT 1', self::table(), $customer_id, $date ) );
 		return $row ? Rows::day( $row ) : null;
 	}
 
 	/** {@inheritDoc} */
+	public function on_date( int $customer_id, string $date ): array {
+		$sql = Db::wpdb()->prepare( 'SELECT * FROM %i WHERE customer_id = %d AND service_date = %s ORDER BY subscription_id', self::table(), $customer_id, $date );
+		return array_map( array( Rows::class, 'day' ), Db::results( $sql ) );
+	}
+
+	/** {@inheritDoc} */
 	public function for_customer( int $customer_id, bool $for_update = false ): array {
-		$sql = Db::wpdb()->prepare( 'SELECT * FROM %i WHERE customer_id = %d ORDER BY service_date', self::table(), $customer_id );
+		$sql = Db::wpdb()->prepare( 'SELECT * FROM %i WHERE customer_id = %d ORDER BY service_date, subscription_id', self::table(), $customer_id );
 		if ( $for_update ) {
 			$sql .= ' FOR UPDATE';
 		}
@@ -80,7 +88,7 @@ final class ScheduleRepository implements ScheduleStore {
 	/** {@inheritDoc} */
 	public function in_range( string $from, string $to, array $statuses ): array {
 		$sql = Db::wpdb()->prepare(
-			'SELECT * FROM %i WHERE service_date BETWEEN %s AND %s AND status IN (' . Db::placeholders( $statuses ) . ') ORDER BY service_date, customer_id', // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders -- Placeholders built above.
+			'SELECT * FROM %i WHERE service_date BETWEEN %s AND %s AND status IN (' . Db::placeholders( $statuses ) . ') ORDER BY service_date, customer_id, subscription_id', // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders -- Placeholders built above.
 			self::table(),
 			$from,
 			$to,
