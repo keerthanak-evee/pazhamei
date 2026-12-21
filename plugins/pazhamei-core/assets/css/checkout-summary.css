@@ -1,0 +1,255 @@
+/*
+ * The checkout's order summary in the order builder's look (design/order-builder):
+ * a green panel; our plan and meal rows (assets/js/checkout-summary.js) in place of
+ * WooCommerce's product list; every row label left, amount right; the total last and larger.
+ */
+.wc-block-checkout__sidebar .wp-block-woocommerce-checkout-order-summary-block {
+	--pz-sum-gold: #f7d08c;
+	padding: clamp(22px, 2.2vw, 34px);
+	color: #fffaf0;
+	background: radial-gradient(ellipse at 106% -11%, #395d3c, transparent 53%), linear-gradient(142deg, #194532, #113729);
+	border: 0;
+	border-radius: 23px;
+	box-shadow: 0 12px 30px -14px #27392045;
+}
+
+/* WooCommerce's product list (thumbnails, product names, "Lunches:" lines): our rows replace it. */
+.wp-block-woocommerce-checkout-order-summary-block .wp-block-woocommerce-checkout-order-summary-cart-items-block {
+	display: none;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title-text {
+	color: #fffaec;
+	font-family: var(--wp--preset--font-family--heading, serif);
+	font-size: clamp(26px, 2.2vw, 33px);
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title-icon {
+	color: #fffaec;
+	fill: currentColor;
+}
+
+/* Plan and meal rows. */
+.pz-co-sum {
+	padding: 4px 0 0;
+}
+
+.pz-co-sum p {
+	margin: 0;
+}
+
+.pz-co-sum__plan {
+	color: var(--pz-sum-gold, #f7d08c);
+	font-size: 18px;
+	font-weight: 640;
+}
+
+.pz-co-sum__count,
+.pz-co-sum__dates {
+	margin-top: 6px !important;
+	color: #e1eadf;
+	font-size: 15px;
+}
+
+.pz-co-sum__dates[hidden] {
+	display: none;
+}
+
+.pz-co-sum__rows {
+	display: grid;
+	gap: 17px;
+	margin-top: 22px;
+	padding: 22px 0;
+	border-block: 1px solid #fffaee36;
+}
+
+.pz-co-sum__row {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.pz-co-sum__row strong,
+.pz-co-sum__row b {
+	font-size: 17px;
+	font-weight: 590;
+}
+
+.pz-co-sum__row small {
+	display: block;
+	margin-top: 3px;
+	color: #cad9cb;
+	font-size: 14px;
+}
+
+/* WooCommerce's rows: no grey dividers, light text, label left and amount right. */
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-wrapper {
+	padding: 0;
+	border: 0;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-coupon {
+	padding: 4px 0;
+	border-bottom: 1px dashed #e3d5a478;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button {
+	min-height: 54px;
+	color: #fffaf0;
+	font-weight: 540;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button:hover {
+	color: #ffe098;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button svg {
+	fill: currentColor;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wp-block-woocommerce-checkout-order-summary-totals-block {
+	margin-top: 18px;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 0 16px;
+	padding: 5px 0;
+	color: #e2ecdf;
+}
+
+/* A long delivery label wraps on the left; the amount stays on the first line at the right. */
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-item__label {
+	flex: 1 1 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-item__value,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-item > .wc-block-formatted-money-amount {
+	flex: 0 0 auto;
+	margin-left: auto;
+	font-weight: 560;
+	white-space: nowrap;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-item__description {
+	flex-basis: 100%;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-discount {
+	color: #ffde9b;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-discount .wc-block-components-chip {
+	color: #183729;
+	background: var(--pz-sum-gold, #f7d08c);
+	border: 0;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-discount .wc-block-components-chip__remove-icon {
+	fill: currentColor;
+}
+
+/* Total: last and larger. */
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-footer-item {
+	align-items: baseline;
+	margin-top: 14px;
+	padding-top: 16px;
+	color: #fffdf1;
+	border-top: 1px solid #fffaee36;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-footer-item .wc-block-components-totals-item__label {
+	font-size: 23px;
+	font-weight: 620;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-footer-item .wc-block-components-totals-item__value {
+	font-size: 27px;
+	font-weight: 670;
+	line-height: 1.2;
+}
+
+/* Coupon form inside the green panel. */
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-coupon__content input {
+	color: #33231d;
+	background: #fffaf0;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-coupon__content label {
+	color: #5e5148;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block :focus-visible {
+	outline-color: #ffdb99;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title {
+	margin: 0;
+	padding: 0;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__content,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__content-container {
+	padding: 0;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button > svg {
+	position: static;
+	margin-left: auto;
+	transform: none;
+}
+
+/* Coupon row: "Apply coupon" left, arrow right (WooCommerce puts the arrow first). */
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button {
+	flex-direction: row-reverse;
+	justify-content: space-between;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button > svg {
+	margin-left: 0;
+}
+
+/* Phones: WooCommerce repeats the summary just above "Pay and place order"; same green panel. */
+.wc-block-checkout__actions .checkout-order-summary-block-fill-wrapper {
+	--pz-sum-gold: #f7d08c;
+	margin-bottom: 18px;
+	padding: 22px;
+	color: #fffaf0;
+	background: radial-gradient(ellipse at 106% -11%, #395d3c, transparent 53%), linear-gradient(142deg, #194532, #113729);
+	border: 0;
+	border-radius: 18px;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .checkout-order-summary-block-fill {
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+/* WooCommerce indents rows on phones; ours line up with the meal rows. */
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-wrapper,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-item,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-totals-coupon,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__button,
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-panel__content {
+	padding-left: 0 !important; /* WooCommerce sets these with longer selectors on phones. */
+	padding-right: 0 !important;
+}
+
+.wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title-text {
+	margin: 0 0 8px !important; /* WooCommerce indents the title 16px with a longer selector. */
+	padding: 0;
+}

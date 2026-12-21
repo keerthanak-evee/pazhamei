@@ -1,0 +1,54 @@
+/* A paid order for the customer (order received, My account → orders): the order builder's summary layout. */
+.pz-order-plan {
+	margin: 0 0 1rem;
+}
+
+.pz-order-plan p {
+	margin: 0;
+}
+
+.pz-order-plan__name {
+	color: var(--wp--preset--color--leaf, #273d23);
+	font-size: 1.15rem;
+	font-weight: 650;
+}
+
+.pz-order-plan__count,
+.pz-order-plan__dates {
+	margin-top: 4px !important;
+	color: #5e5148;
+}
+
+.woocommerce-table--order-details .pz-line__name,
+.wc-block-order-confirmation-totals__table .pz-line__name {
+	font-weight: 600;
+}
+
+.woocommerce-table--order-details .pz-line__each,
+.wc-block-order-confirmation-totals__table .pz-line__each {
+	color: #6f625a;
+}
+
+/* Every row: label left (wrapping if long), amount right on its first line. */
+.woocommerce-table--order-details th,
+.wc-block-order-confirmation-totals__table th,
+.woocommerce-table--order-details td,
+.wc-block-order-confirmation-totals__table td {
+	vertical-align: top;
+}
+
+.woocommerce-table--order-details td:last-child,
+.wc-block-order-confirmation-totals__table td:last-child,
+.woocommerce-table--order-details tfoot td,
+.wc-block-order-confirmation-totals__table tfoot td {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.woocommerce-table--order-details tfoot tr:last-child th,
+.wc-block-order-confirmation-totals__table tfoot tr:last-child th,
+.woocommerce-table--order-details tfoot tr:last-child td,
+.wc-block-order-confirmation-totals__table tfoot tr:last-child td {
+	font-size: 1.25rem;
+	font-weight: 700;
+}

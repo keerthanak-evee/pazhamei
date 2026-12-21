@@ -43,6 +43,8 @@ use Pazhamei\Woo\SignUp;
 use Pazhamei\Storefront\SiteText;
 use Pazhamei\Woo\BuyLink;
 use Pazhamei\Woo\CheckoutPage;
+use Pazhamei\Woo\OrderDisplay;
+use Pazhamei\Woo\PriceFormat;
 use Pazhamei\Woo\StoreGuard;
 use Pazhamei\Woo\CheckoutFields;
 use Pazhamei\Woo\PlanCart;
@@ -109,6 +111,8 @@ final class Plugin {
 		StoreGuard::register();         // "Store open" off: cart and checkout closed to everyone but administrators.
 		BuyLink::register();          // Old Buy links open the order builder.
 		CheckoutPage::register();     // Checkout as step 2: steps bar, Delivery address, lunches per line.
+		PriceFormat::register();      // Whole rupees, Indian grouping: ₹1,23,456.
+		OrderDisplay::register();     // Paid orders for customers: Delivery address, "Veg / 2 × ₹900" lines.
 		EmailBoot::register();          // Phase 6: email guard, WooCommerce email classes, event and job emails.
 		ManualOrder::register();       // Offline payment: never at checkout, only for orders the owner records.
 		TestPay::register();           // Local only: "Pazhamei Test Pay" marks orders paid, for testing.

@@ -97,6 +97,8 @@
 		function showEnd( d ) {
 			const day = input.value ? find( d, input.value ) : null;
 			ends.textContent = day && day.endDisplay ? 'Starts ' + day.display + ' · Ends ' + day.endDisplay : '';
+			// The order summary (checkout-summary.js) shows the same dates under the plan.
+			document.dispatchEvent( new CustomEvent( 'pz:start-date', { detail: day && day.endDisplay ? { start: day.display, end: day.endDisplay } : {} } ) );
 		}
 
 		function describe( d ) {

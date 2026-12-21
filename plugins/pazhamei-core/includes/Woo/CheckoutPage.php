@@ -7,6 +7,9 @@
 
 namespace Pazhamei\Woo;
 
+use Pazhamei\Domain\PlanHeading;
+use Pazhamei\Domain\Money;
+use Pazhamei\Domain\LunchMix;
 use Pazhamei\Domain\Plans;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,6 +36,8 @@ final class CheckoutPage {
 		'Enter the billing address that matches your payment method.' => 'Where we deliver your lunches. Delivery is charged by area.',
 		'Additional order information'                                 => 'Start date',
 		'Place Order'                                                  => 'Pay and place order',
+		'Add coupons'                                                  => 'Apply coupon',
+		'Add a coupon'                                                 => 'Apply coupon',
 	);
 
 	/**
@@ -89,6 +94,56 @@ final class CheckoutPage {
 		$script = 'window.wp && wp.hooks && wp.hooks.addFilter("i18n.gettext_woocommerce","pazhamei/checkout-words",function(t,text){var w=' . wp_json_encode( self::WORDS ) . ';return Object.prototype.hasOwnProperty.call(w,text)?w[text]:t;});';
 		wp_enqueue_script( 'wp-hooks' );
 		wp_add_inline_script( 'wp-hooks', $script );
+
+		$summary = self::summary();
+		if ( $summary ) {
+			wp_enqueue_style( 'pz-checkout-summary', PZ_CORE_URL . 'assets/css/checkout-summary.css', array(), PZ_VERSION );
+			wp_enqueue_script( 'pz-checkout-summary', PZ_CORE_URL . 'assets/js/checkout-summary.js', array(), PZ_VERSION, true );
+			wp_add_inline_script( 'pz-checkout-summary', 'window.pzCheckoutSummary=' . wp_json_encode( $summary ) . ';', 'before' );
+		}
+	}
+
+	/**
+	 * The plan and one row per meal type, for the checkout summary (assets/js/checkout-summary.js).
+	 *
+	 * @return array{plan: string, count: string, lines: array<int, array{name: string, each: string, total: string}>}|null
+	 */
+	public static function summary(): ?array {
+		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return null;
+		}
+		$rows    = array();
+		$days    = 0;
+		$per_day = 0;
+		foreach ( WC()->cart->get_cart() as $item ) {
+			$product = $item['data'] ?? null;
+			if ( ! $product instanceof \WC_Product || '' === PlanProducts::plan_code( $product ) ) {
+				continue;
+			}
+			$quantity = max( 1, (int) $item['quantity'] );
+			$type     = PlanProducts::meal_type( $product );
+			$days     = Plans::meals_for_code( PlanProducts::plan_code( $product ) );
+			$per_day += $quantity;
+			$rows[ $type ] = array(
+				'name'  => LunchMix::SHORT[ $type ] ?? $type,
+				'each'  => $quantity . ' × ' . Money::rupees( (float) $item['line_subtotal'] / $quantity ),
+				'total' => Money::rupees( (float) $item['line_subtotal'] ),
+			);
+		}
+		if ( ! $rows ) {
+			return null;
+		}
+		$lines = array();
+		foreach ( array_keys( LunchMix::SHORT ) as $type ) {
+			if ( isset( $rows[ $type ] ) ) {
+				$lines[] = $rows[ $type ];
+			}
+		}
+		return array(
+			'plan'  => PlanHeading::plan( $days ),
+			'count' => PlanHeading::count( $per_day, $days ),
+			'lines' => $lines,
+		);
 	}
 
 	/**

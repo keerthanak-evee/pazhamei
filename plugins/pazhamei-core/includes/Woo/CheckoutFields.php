@@ -100,6 +100,7 @@ final class CheckoutFields {
 				'id'         => self::BLOCK_FIELD,
 				'label'      => __( 'Start date', 'pazhamei-core' ),
 				'location'   => 'order',
+				'show_in_order_confirmation' => false, // The plan line on the order page shows the dates.
 				'type'       => 'text',
 				'required'   => false, // CheckoutCheck requires it, except while the current plan is on an open-ended pause.
 				'attributes' => array(
@@ -114,6 +115,7 @@ final class CheckoutFields {
 				'id'       => self::ALLERGENS_FIELD,
 				'label'    => self::ALLERGENS_LABEL,
 				'location' => 'order',
+				'show_in_order_confirmation' => false, // A tick the customer gave at checkout; wp-admin still shows it.
 				'type'     => 'checkbox',
 				'required' => true,
 			)
@@ -123,6 +125,7 @@ final class CheckoutFields {
 				'id'       => self::TERMS_FIELD,
 				'label'    => self::TERMS_LABEL,
 				'location' => 'order',
+				'show_in_order_confirmation' => false, // A tick the customer gave at checkout; wp-admin still shows it.
 				'type'     => 'checkbox',
 				'required' => true,
 			)

@@ -80,7 +80,7 @@ final class CheckoutController {
 				foreach ( StartDate::options( $engine->now(), $engine->calendar(), $engine->cutoff(), $window['not_before'], $engine->config->start_max_days, $plan ) as $day ) {
 					$day['display'] = Dates::weekday_name( $day['date'] ) . ' ' . Dates::display( $day['date'] );
 					if ( isset( $day['end'] ) ) {
-						$day['endDisplay'] = Dates::weekday_name( $day['end'] ) . ', ' . Dates::display( $day['end'] );
+						$day['endDisplay'] = Dates::weekday_name( $day['end'] ) . ' ' . Dates::display( $day['end'] );
 					}
 					$days[] = $day;
 					if ( '' === $first && 'ok' === $day['status'] ) {
