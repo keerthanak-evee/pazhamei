@@ -974,6 +974,9 @@ Built (plugin 0.16.0, 679 tests): `wp pz uat-data [--dry-run] [--remove] [--refr
 - Checked as the three accounts (short-lived sessions, destroyed afterwards), 1440 and 375 px: all customer, kitchen and `/manage` screens render, no sideways scroll, no JS errors, no new PHP errors.
 - Found and fixed: the admin Dashboard's "paid orders today" counted WooCommerce's automatic refund record (negative). Fixed in `ManageDashboard`; on staging by file copy; **production still has the old file**.
 - Remove: `wp pz uat-data --remove` (on staging, over SSH).
+- **Dashboard rule (owner, 22 Dec 2026):** today's lunch is the card until it is marked Delivered or Not delivered (also Unconfirmed after 23:30); then the next service day; with no lunch today because of a skip or pause, the next lunch shows with a "Today: skipped / paused" line. It was **not** implemented (the card always showed tomorrow), so `HomeView::build` now does it (`DayMeals::title` says "Today's lunch"; `hero.php` and `dialogs.php`; 5 new tests, 684 in all). Staging only; production still has the old behaviour until the next production deploy (together with the Dashboard "paid orders today" fix).
+- **UAT data re-run (22 Dec ~01:05 IST):** deployed over SSH (608 files, md5-identical), `wp pz uat-data --refresh`. Today: `uat_customer` Pending, Meera Delivered, Anand Not delivered (with the follow-up note), Bala skipped; yesterday Meera and Bala Unconfirmed.
+- **Staging "Coming soon" report (22 Dec ~01:00 IST), read-only:** `blog_public` 0, `wpcom_public_coming_soon` 1, `launch-status` launched, `woocommerce_coming_soon` yes, `woocommerce_store_pages_only` no, `woocommerce_private_link` yes. Nothing in our code writes these options and none of tonight's runs touched them; the Edge Cache is enabled (logged-out pages are cached up to 60 seconds).
 
 ## Phase 9: QA, security, performance
 ## Phase 10: Go-live

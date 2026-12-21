@@ -11,6 +11,15 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 22 Dec 2026 (01:15 IST): Dashboard shows today's lunch until it is marked
+
+**Live:** local and staging (22 Dec ~01:10 IST, plugin 0.16.0). Not on production yet.
+
+- **Customer Dashboard:** the green card now shows **Today's lunch** while today's lunch is still pending (the kitchen has not marked it Delivered or Not delivered; it says "Locked — on its way" after the cut-off). Once it is marked, the card shows the next service day as before. When there is no lunch today because you skipped or paused it, the next lunch shows with a small "Today: skipped" or "Today: paused" line. Before this, the card always showed tomorrow's lunch and never today's. Today's lunch has its own "View meals" popup.
+- **UAT data on staging** re-run: `uat_customer`'s today is Pending (so Today's lunch shows), UAT Meera is Delivered, UAT Anand is Not delivered, and UAT Bala skipped today ("Today: skipped"). The follow-up note for today is on Anand.
+
+---
+
 ## 22 Dec 2026 (00:30 IST): UAT test data on staging, `wp pz uat-data`
 
 **Live:** staging only (code at the commit below; not on production, and the command refuses to run there). Screenshots: `design/compare/uat-data-staging/`.
