@@ -46,11 +46,16 @@ final class ExportsPage {
 	}
 
 	/**
-	 * Submenu item.
+	 * The "Pazhamei" top-level menu, with Exports as its only page (21 Dec 2026).
+	 *
+	 * Every other Pazhamei screen moved to /manage; the old ones are hidden pages
+	 * (still reachable by address as a fallback). Exports stays until Reports is
+	 * built in /manage.
 	 */
 	public static function menu(): void {
 		if ( AdminUi::allowed() ) {
-			add_submenu_page( EnquiriesPage::SLUG, 'Exports', 'Exports', AdminUi::CAP, self::SLUG, array( self::class, 'render' ) );
+			add_menu_page( 'Pazhamei', 'Pazhamei', AdminUi::CAP, self::SLUG, array( self::class, 'render' ), 'dashicons-carrot', 56 );
+			add_submenu_page( self::SLUG, 'Exports', 'Exports', AdminUi::CAP, self::SLUG, array( self::class, 'render' ) );
 		}
 	}
 

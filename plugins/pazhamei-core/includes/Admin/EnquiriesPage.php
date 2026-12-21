@@ -51,20 +51,19 @@ final class EnquiriesPage {
 	}
 
 	/**
-	 * "Pazhamei" top-level menu with "Enquiries" as its first page.
+	 * Register the old Enquiries screen as a hidden page (21 Dec 2026).
+	 *
+	 * Enquiries now live in /manage/enquiries. This screen no longer has a menu
+	 * item; it stays reachable at wp-admin/admin.php?page=pazhamei as a
+	 * fallback for administrators. The top-level "Pazhamei" menu is now made by
+	 * ExportsPage, which is the only Pazhamei screen left in the wp-admin menu.
 	 */
 	public static function menu(): void {
 		if ( ! self::allowed() ) {
 			return;
 		}
-
-		$new   = EnquiryRepository::count_by_status()['new'] ?? 0;
-		$badge = $new > 0 ? ' <span class="awaiting-mod">' . (int) $new . '</span>' : '';
-
-		add_menu_page( 'Pazhamei', 'Pazhamei', 'manage_options', self::SLUG, array( self::class, 'render' ), 'dashicons-carrot', 56 );
-		add_submenu_page( self::SLUG, 'Enquiries', 'Enquiries' . $badge, 'manage_options', self::SLUG, array( self::class, 'render' ) );
+		add_submenu_page( self::SLUG, 'Enquiries', 'Enquiries', 'manage_options', self::SLUG, array( self::class, 'render' ) );
 	}
-
 	/**
 	 * Handle a status change, then return to the list.
 	 */
