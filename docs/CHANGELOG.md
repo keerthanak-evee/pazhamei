@@ -13,7 +13,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 21 Dec 2026: order builder, several lunches a day, delivery charges, start-date calendar
 
-**Live:** local only (screens approved 21 Dec 2026 with the fixes below; staging and production next).
+**Live:** local, staging (~15:20 IST) and production (~15:30 IST), code at `e676570`. Delivery areas are still empty on both servers, so checkout refuses every pincode until the owner adds them; Store open stays off on production.
 
 - **Customers build an order** on /account/order/: one plan length (Trial, 6-day, 26-day), 1 to 5 lunches a day
   in any mix of Veg, Non-Veg and Mixed (the 5 is a setting), a coupon, and the meal total. Plan cards show
@@ -32,7 +32,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
   the order summary at checkout, on the order page and in emails reads like the order builder (plan, lunches,
   dates, Veg / Non-Veg rows, coupon, delivery, total); prices in whole rupees (₹2,712, no ".00").
 
-Commits: `1bfec73`, `4404a38` to `751d858`, screens `b8141f7`, fixes `92052fa`, `44838ec`.
+Commits: `1bfec73`, `4404a38` to `751d858`, screens `b8141f7`, fixes `92052fa`, `44838ec`, `e676570`.
 
 ---
 
