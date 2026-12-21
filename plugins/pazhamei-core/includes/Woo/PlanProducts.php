@@ -169,6 +169,40 @@ final class PlanProducts {
 	}
 
 	/**
+	 * Give the plan products (and their variations) the titles the plans have
+	 * now, after the admin changed a plan name. New carts, checkout, emails
+	 * and receipts read the product title; orders already placed keep the
+	 * name they were bought under, because an order line stores its own name.
+	 * Safe to run any number of times: only titles that differ are saved.
+	 *
+	 * @return int How many products and variations were retitled.
+	 */
+	public static function sync_titles(): int {
+		$changed = 0;
+		foreach ( Plans::product_titles( self::OPTIONS ) as $code => $titles ) {
+			$product = wc_get_product( self::find( $code ) );
+			if ( ! $product instanceof WC_Product_Variable ) {
+				continue;
+			}
+			if ( $product->get_name() !== $titles['product'] ) {
+				$product->set_name( $titles['product'] );
+				$product->save();
+				++$changed;
+			}
+			foreach ( $product->get_children() as $variation_id ) {
+				$variation = wc_get_product( $variation_id );
+				$title     = $variation instanceof WC_Product ? ( $titles['variations'][ self::meal_type( $variation ) ] ?? '' ) : '';
+				if ( '' !== $title && $variation->get_name() !== $title ) {
+					$variation->set_name( $title );
+					$variation->save();
+					++$changed;
+				}
+			}
+		}
+		return $changed;
+	}
+
+	/**
 	 * The product ID for a plan code, or 0.
 	 *
 	 * @param string $code TRIAL, D6 or D26.
@@ -250,7 +284,7 @@ final class PlanProducts {
 		$attribute->set_variation( true );
 
 		$product = new WC_Product_Variable();
-		$product->set_name( $plan['name'] . ' – ' . Plans::short_label( $slug ) );
+		$product->set_name( Plans::product_title( $slug ) );
 		$product->set_slug( 'plan-' . $slug );
 		$product->set_status( 'publish' );
 		$product->set_catalog_visibility( 'hidden' );

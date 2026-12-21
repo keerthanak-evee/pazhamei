@@ -17,7 +17,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 - **Deliveries** (`/manage/deliveries`): the kitchen's list for any date (Delivered, Not delivered, Pending, Unconfirmed), area and status filters, "Needs follow-up" for the last 7 days, and your own **follow-up note** for each customer-day. An Allergies tab shows the day's allergy list. Works on a phone (one card per customer). Marking deliveries stays with the kitchen.
 - **Orders** (`/manage/order-list`): every WooCommerce order read only: plan, lunches a day, start date, coupon, delivery charge, total, payment status, Razorpay reference, printable receipt; filters by date, status and plan. "Open in WooCommerce" for the owner. (The address is `order-list` because WooCommerce reserves `orders`.)
-- **Plans** (`/manage/plans`): prices per meal type, plan names and short texts (new: editable), what is included, trial switch, most lunches a day, latest start date. Nothing saves unless everything is valid.
+- **Plans** (`/manage/plans`): prices per meal type, plan names and short texts (new: editable; a changed name also renames the WooCommerce plan product, so new carts, emails and receipts use it; past orders keep theirs), what is included, trial switch, most lunches a day, latest start date. Nothing saves unless everything is valid.
 - **Coupons** (`/manage/coupons`): create, edit, disable and enable coupons (percent or rupees off the meals, expiry, limits, which plans, times used).
 - **Delivery areas** (`/manage/areas`): add, edit, turn off or on, with customers and open packs per pincode; CSV import and export (5 exports an hour).
 - Every change above is in the change log (who, when, old and new). New table `wp_pz_delivery_notes`.

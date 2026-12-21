@@ -125,6 +125,37 @@ final class Plans {
 	}
 
 	/**
+	 * The WooCommerce product title for a plan: "<name> – <label>", e.g.
+	 * "The Weekly Table – 6-day plan (6 lunches)". Uses the admin's own name
+	 * when one is set. Carts, checkout, emails and receipts show this title.
+	 *
+	 * @param string $slug Plan URL value, e.g. '6-day'.
+	 */
+	public static function product_title( string $slug ): string {
+		$plan = self::all()[ $slug ] ?? null;
+		return null === $plan ? '' : $plan['name'] . ' – ' . self::short_label( $slug );
+	}
+
+	/**
+	 * Every title the plan products should have now: plan code => the product's
+	 * title and each variation's title ("<product title> - <option>").
+	 *
+	 * @param array<string, string> $options Meal type code => option label on the product (e.g. 'VEG' => 'Veg').
+	 * @return array<string, array{product: string, variations: array<string, string>}>
+	 */
+	public static function product_titles( array $options ): array {
+		$out = array();
+		foreach ( self::all() as $slug => $plan ) {
+			$title = self::product_title( $slug );
+			$out[ $plan['code'] ] = array( 'product' => $title, 'variations' => array() );
+			foreach ( $options as $code => $label ) {
+				$out[ $plan['code'] ]['variations'][ $code ] = $title . ' - ' . $label;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Short name for drop-downs, e.g. "26-day plan (26 lunches)" or "Trial (1 lunch)".
 	 *
 	 * @param string $slug Plan value, e.g. '26-day'.

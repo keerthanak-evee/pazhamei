@@ -32,6 +32,20 @@ final class ManageSettingsTest extends TestCase {
 		$this->assertSame( 'The Monthly Tradition', Plans::all()[ Plans::D26 ]['name'] );
 	}
 
+	public function test_product_titles_follow_the_admin_plan_names(): void {
+		$options = array( 'VEG' => 'Veg', 'NONVEG' => 'Non-Veg', 'MIXED' => 'Mixed' );
+		$before  = Plans::product_titles( $options );
+		$this->assertSame( 'The Weekly Table – 6-day plan (6 lunches)', $before['D6']['product'] );
+		$this->assertSame( 'The Weekly Table – 6-day plan (6 lunches) - Non-Veg', $before['D6']['variations']['NONVEG'] );
+
+		Plans::override( array( 'D6' => array( 'name' => 'Weekday Pack' ) ) );
+		$after = Plans::product_titles( $options );
+		$this->assertSame( 'Weekday Pack – 6-day plan (6 lunches)', $after['D6']['product'] );
+		$this->assertSame( 'Weekday Pack – 6-day plan (6 lunches) - Veg', $after['D6']['variations']['VEG'] );
+		$this->assertSame( $before['D26'], $after['D26'], 'other plans keep their titles' );
+		$this->assertSame( 'Weekday Pack – 6-day plan (6 lunches)', Plans::product_title( Plans::D6 ) );
+	}
+
 	public function test_plan_settings_accept_good_values(): void {
 		$names = array( 'TRIAL' => 'Taster', 'D6' => 'Week', 'D26' => 'Month' );
 		$sums  = array( 'TRIAL' => 'One lunch', 'D6' => 'Six lunches', 'D26' => 'A month' );

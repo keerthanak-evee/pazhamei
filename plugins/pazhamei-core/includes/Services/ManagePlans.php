@@ -17,6 +17,7 @@ use Pazhamei\Domain\Plans;
 use Pazhamei\Domain\PriceGrid;
 use Pazhamei\Domain\RuleViolation;
 use Pazhamei\Settings;
+use Pazhamei\Woo\PlanProducts;
 use Pazhamei\Woo\WooPriceStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -95,6 +96,7 @@ final class ManagePlans {
 		Settings::set( 'max_lunches_per_order', $rest['max_lunches'] );
 		Settings::set( 'start_max_days', $rest['start_max_days'] );
 		Plans::override( $rest['texts'] );
+		$retitled = PlanProducts::sync_titles(); // Carts, checkout, emails and receipts read the product title; old orders keep theirs.
 
 		$after = array(
 			'prices'         => self::book()->grid(),
@@ -104,6 +106,6 @@ final class ManagePlans {
 			'start_max_days' => $rest['start_max_days'],
 		);
 		Engine::live()->log( 'setting', 0, 'plans_saved', $before, $after, $actor, 'Plans, prices and order rules' );
-		return 'Plans, prices and order rules saved.';
+		return 'Plans, prices and order rules saved.' . ( $retitled > 0 ? ' The plan names are updated in the cart, checkout, emails and receipts of new orders.' : '' );
 	}
 }
