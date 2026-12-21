@@ -68,6 +68,12 @@ final class MediaImporter {
 			// Sign in / Register (Login&RegisterPAgeReference.jpg) and the customer portal.
 			'signin-thali'           => array( 'signin-thali.jpg', 'A brass thali on a banana leaf with rice, greens and a fry, beside a tiffin carrier' ),
 			'member-tiffin'          => array( 'member-brass-tiffin.jpg', 'A brass tiffin carrier' ),
+			// Order builder (/account/order/), from design/order-builder/Pazhamei-Checkout.html.
+			'order-veg'              => array( 'order-veg.webp', 'A vegetarian lunch on a banana leaf: rice, sambar, kootu, potato fry, beetroot poriyal, curd and appalam' ),
+			'order-nonveg'           => array( 'order-nonveg.webp', 'A non-vegetarian lunch on a banana leaf: rice, chicken fry, pepper chicken, fish curry, curd and onion' ),
+			'order-mixed'            => array( 'order-mixed.webp', 'Vegetable biryani with paneer masala, raita and kheer on a banana leaf' ),
+			'order-carrier'          => array( 'order-carrier.webp', 'A brass tiffin carrier on a banana leaf with dried red chillies' ),
+			'order-village'          => array( 'order-village.webp', 'A sketch of a Tamil village with a temple tower, houses, coconut palms and paddy fields' ),
 		);
 	}
 

@@ -33,6 +33,7 @@ use Pazhamei\Cron\Scheduler;
 use Pazhamei\Install\Installer;
 use Pazhamei\Rest\AdminController;
 use Pazhamei\Rest\CheckoutController;
+use Pazhamei\Rest\OrderController;
 use Pazhamei\Rest\ProfileController;
 use Pazhamei\Rest\SupportController;
 use Pazhamei\Rest\EnquiryController;
@@ -112,6 +113,7 @@ final class Plugin {
 		Scheduler::register();          // 20:00 lock, 23:30 close day, 00:10 pack status.
 		ScheduleController::register(); // Customer REST routes: schedule, skip, pause, resume.
 		CheckoutController::register(); // REST: start dates for the checkout date picker.
+		OrderController::register(); // REST: the order builder keeps the cart in step (/account/order/).
 		ProfileController::register();  // REST: the customer Profile page and password change.
 		SupportController::register();  // REST: customer support tickets.
 		AdminController::register();    // Admin REST routes: holidays, credit, cancel, meal type.

@@ -20,6 +20,7 @@ use Pazhamei\Domain\Dates;
 use Pazhamei\Domain\StartDate;
 use Pazhamei\Services\CheckoutCheck;
 use Pazhamei\Services\Engine;
+use Pazhamei\Woo\OrderBuilder;
 use Pazhamei\Woo\PlanCart;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -61,6 +62,7 @@ final class CheckoutController {
 	public static function start_dates(): WP_REST_Response {
 		return Guard::reply(
 			static function () {
+				OrderBuilder::load_cart(); // REST requests don't load the cart on their own.
 				$engine = Engine::live();
 				$window = CheckoutCheck::start_window( $engine, get_current_user_id() );
 				$plan   = PlanCart::plan_days( PlanCart::cart_lines() ); // Plan length in the cart, for the end dates.

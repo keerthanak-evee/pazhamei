@@ -80,6 +80,7 @@ final class PageList {
 			self::row( 'profile', 'Profile', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'support', 'Support', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'history', 'History', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
+			self::row( 'order', 'Build your order', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ), // Order builder, step 1 of 2 (21 Dec 2026); not in the menu: plan cards link here.
 
 			// Kitchen portal: /kitchen/...
 			self::row( 'kitchen', 'Kitchen dashboard', '', $k, self::PHASE_KITCHEN, self::LANDING_TEMPLATE ),

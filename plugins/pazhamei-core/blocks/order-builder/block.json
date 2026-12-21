@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/order-builder",
+	"version": "0.9.1",
+	"title": "Order builder",
+	"category": "widgets",
+	"icon": "cart",
+	"description": "Build a lunch order: one plan length, 1 to 5 lunches a day of any mix of Veg, Non-Veg and Mixed, and a coupon. The heading and intro inside the block are editable. Prices and totals come from the server; Continue goes to the Delivery page (checkout).",
+	"keywords": [ "order", "cart", "plan", "lunch" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"interactivity": true,
+		"multiple": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "file:./view.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}
