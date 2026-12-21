@@ -119,12 +119,32 @@ final class HomeView {
 			'today'     => $today,
 			'todayText' => Dates::weekday_name( $today ) . ', ' . Dates::display( $today ),
 			'hero'      => $hero,
-			'plan'      => self::plan( $view ),
+			'plan'      => self::plan( $engine, $view ),
 			'banner'    => self::banner( $engine, $view, $dates[0] ),
 			'upcoming'  => $view['hasPacks'] ? $days : array(),
 			'window'    => $window,
 			'menuWeek'  => '',
 		);
+	}
+
+	/**
+	 * One date for the Lunch calendar's side panel (same shape as the Dashboard's days).
+	 *
+	 * @param Engine                                          $engine      Engine.
+	 * @param int                                             $customer_id Customer.
+	 * @param string                                          $date        'Y-m-d'.
+	 * @param array<string, array<string, array<string,int>>> $menus       Published menus.
+	 * @param array<int, array<string, mixed>>                $meals       Meals by ID.
+	 * @return array<string, mixed>
+	 */
+	public static function day_detail( Engine $engine, int $customer_id, string $date, array $menus, array $meals ): array {
+		$view = DashboardView::build( $engine, $customer_id );
+		$qty  = array();
+		foreach ( $engine->stores->subscriptions->for_customer( $customer_id ) as $pack ) {
+			$qty[ $pack->id ] = $pack->quantity;
+		}
+		$cal = array_column( $view['days'], null, 'date' )[ $date ] ?? null;
+		return self::day( $engine, $date, $engine->stores->schedule->for_customer( $customer_id ), $qty, $cal, $menus, $meals, $view['pause'] );
 	}
 
 	/**
@@ -243,10 +263,11 @@ final class HomeView {
 	/**
 	 * The "My plan" card.
 	 *
-	 * @param array<string, mixed> $view DashboardView.
+	 * @param Engine               $engine Engine.
+	 * @param array<string, mixed> $view   DashboardView.
 	 * @return array<string, mixed>|null Null when there is no current or queued plan.
 	 */
-	private static function plan( array $view ): ?array {
+	private static function plan( Engine $engine, array $view ): ?array {
 		$pack   = $view['current'];
 		$queued = $view['queued'][0] ?? null;
 		if ( ! $pack && ! $queued ) {
@@ -277,12 +298,45 @@ final class HomeView {
 			'mealsLeft'   => $left * LunchMix::total( $mix ),
 			'mealsMix'    => implode( ' + ', $parts ),
 			'lastDelivery' => $shown['endDate'] ? Dates::display( $shown['endDate'] ) : '',
+			'perType'    => array_map( static fn( int $count ): int => $count * $left, $mix ),
+			'delivered'  => (int) $shown['eaten'] * LunchMix::total( $mix ),
+			'totalMeals' => (int) $shown['total'] * LunchMix::total( $mix ),
+			'nextDelivery' => self::next_delivery( $view['days'], $view['today'] ),
+			'nextStart'  => self::next_start( $engine, $shown ),
 			'nextPlan'    => $pack && $queued && $queued['startDate'] ? 'Next plan starts ' . Dates::display( $queued['startDate'] ) : '',
 			'canPause'    => (bool) $view['canPause'],
 			'canResume'   => (bool) $view['canResume'],
 			'pauseStarts' => $view['pauseStarts'],
 			'hasCurrent'  => null !== $pack,
 		);
+	}
+
+	/**
+	 * The next day after today that has a lunch coming, e.g. "Mon 28 Dec" ('' when none).
+	 *
+	 * @param array<int, array<string, mixed>> $days  DashboardView days.
+	 * @param string                           $today Today.
+	 */
+	private static function next_delivery( array $days, string $today ): string {
+		foreach ( $days as $day ) {
+			if ( $day['date'] > $today && in_array( $day['kind'], array( DayStatus::SCHEDULED, DayStatus::LOCKED ), true ) ) {
+				return Dates::weekday_name( $day['date'] ) . ' ' . substr( Dates::display( $day['date'] ), 0, -5 );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * When the next plan would start: the queued plan's date, or the service day after this plan ends.
+	 *
+	 * @param Engine               $engine Engine.
+	 * @param array<string, mixed> $pack   The plan shown.
+	 */
+	private static function next_start( Engine $engine, array $pack ): string {
+		if ( ! $pack['endDate'] ) {
+			return '';
+		}
+		return Dates::display( $engine->calendar()->next_service_day_after( $pack['endDate'] ) );
 	}
 
 	/**

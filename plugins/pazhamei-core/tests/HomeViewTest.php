@@ -265,4 +265,22 @@ final class HomeViewTest extends TestCase {
 		$this->assertSame( '1 hour left', DayMeals::hours_left( 3600 ) );
 		$this->assertSame( '45 minutes left', DayMeals::hours_left( 2700 ) );
 	}
+	public function test_plan_card_has_the_subscriptions_numbers(): void {
+		$this->kit->buy_order( 7, 'D6', array( 'VEG' => 2, 'NONVEG' => 1 ), '2026-11-30' );
+		$plan = $this->build()['plan'];
+
+		$this->assertSame( array( 'VEG' => $plan['daysLeft'] * 2, 'NONVEG' => $plan['daysLeft'] ), $plan['perType'] );
+		$this->assertSame( 18, $plan['totalMeals'], '6 days of 3 lunches' );
+		$this->assertSame( 'Thu 3 Dec', $plan['nextDelivery'] );
+		$this->assertSame( '7 Dec 2026', $plan['nextStart'], 'The service day after Saturday 5 Dec' );
+	}
+
+	public function test_the_area_in_the_kitchen_list_comes_from_delivery_areas_and_the_landmark_is_separate(): void {
+		$address = array( 'area' => 'Porur', 'landmark' => 'Opposite Saravana Stores', 'address_2' => 'Opposite Saravana Stores', 'city' => 'Chennai', 'postcode' => '600116' );
+
+		$this->assertSame( 'Porur, 600116', \Pazhamei\Services\KitchenService::area( $address ) );
+		$this->assertSame( '600116', \Pazhamei\Services\KitchenService::area( array( 'landmark' => 'Near the park', 'address_2' => 'Near the park', 'postcode' => '600116' ) ), 'A landmark is never the area' );
+		$this->assertSame( 'Adyar, 600020', \Pazhamei\Services\KitchenService::area( array( 'address_2' => 'Adyar', 'postcode' => '600020' ) ), 'Older snapshots keep their locality' );
+	}
+
 }

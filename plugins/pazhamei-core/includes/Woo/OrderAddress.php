@@ -18,6 +18,7 @@
 namespace Pazhamei\Woo;
 
 use Pazhamei\Domain\Pack;
+use Pazhamei\Repositories\DeliveryAreaRepository;
 use Pazhamei\Services\CustomerInfo;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,6 +39,8 @@ final class OrderAddress implements CustomerInfo {
 				'phone'     => $customer->get_billing_phone(),
 				'address_1' => $customer->get_billing_address_1(),
 				'address_2' => $customer->get_billing_address_2(),
+				'landmark'  => $customer->get_billing_address_2(), // The "Landmark (optional)" field (21 Dec 2026).
+				'area'      => self::area_name( $customer->get_billing_postcode() ),
 				'city'      => $customer->get_billing_city(),
 				'postcode'  => $customer->get_billing_postcode(),
 			);
@@ -55,8 +58,20 @@ final class OrderAddress implements CustomerInfo {
 			'phone'     => $order->get_billing_phone(),
 			'address_1' => $shipping ? $order->get_shipping_address_1() : $order->get_billing_address_1(),
 			'address_2' => $shipping ? $order->get_shipping_address_2() : $order->get_billing_address_2(),
+			'landmark'  => $shipping ? $order->get_shipping_address_2() : $order->get_billing_address_2(),
+			'area'      => self::area_name( $shipping ? $order->get_shipping_postcode() : $order->get_billing_postcode() ),
 			'city'      => $shipping ? $order->get_shipping_city() : $order->get_billing_city(),
 			'postcode'  => $shipping ? $order->get_shipping_postcode() : $order->get_billing_postcode(),
 		);
+	}
+
+	/**
+	 * The area name for a pincode from Delivery areas ("Porur"), or '' when it is not listed.
+	 *
+	 * @param string $pincode Pincode.
+	 */
+	private static function area_name( string $pincode ): string {
+		$row = '' !== $pincode ? ( new DeliveryAreaRepository() )->find_by_pincode( $pincode ) : null;
+		return $row ? (string) $row['area'] : '';
 	}
 }

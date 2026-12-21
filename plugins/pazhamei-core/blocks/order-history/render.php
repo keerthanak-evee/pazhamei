@@ -1,26 +1,27 @@
 <?php
 /**
- * Front-end output of the pz/order-history block (/account/history).
+ * Front end of the pz/order-history block: the Subscriptions page (/account/subscriptions).
  *
- * Two parts, as in the prototype:
- * - "My subscriptions": a table of every pack (Services\HistoryView), newest
- *   first: plan and meal type, original → revised end date (from the change
- *   log), lunches delivered of the total, the payment reference and a status
- *   pill. The delivered / not delivered days sit in a fold under each row.
- * - "Payments & invoices": the customer's WooCommerce orders (HPOS-safe
- *   wc_get_orders), each linking to its order page, which works as the
- *   receipt. The Razorpay payment reference shows when the order has one.
- * Read-only, so it needs no script.
+ * From the top, as in the owner's prototype (21 Dec 2026):
+ * - "My plan" (the same card as the Dashboard, with Pause / Resume);
+ * - "Every delivery": meals left by type, delivered so far, next and final delivery;
+ * - "Next pack": a link to buy the next plan (it starts after this one ends);
+ * - "Subscription history": a table of every pack (Services\HistoryView), newest
+ *   first, with original → revised end date, delivered / total, the payment
+ *   reference when there is one and a status pill. Delivered and not delivered
+ *   days sit in a fold under each row.
+ * Payments and receipts are on /account/payments.
  *
  * Variables WordPress provides: $attributes, $content, $block.
  *
  * @package Pazhamei
  */
 
-use Pazhamei\Domain\Money;
 use Pazhamei\Rest\PortalState;
 use Pazhamei\Services\Engine;
 use Pazhamei\Services\HistoryView;
+use Pazhamei\Services\HomeView;
+use Pazhamei\Settings;
 use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,6 +37,10 @@ if ( ! PortalState::is_customer() || ! function_exists( 'wc_get_orders' ) ) {
 }
 
 $pz_user_id = get_current_user_id();
+$pz_home    = HomeView::live( Engine::live(), $pz_user_id, Settings::site( 'delivery_window' ) );
+$pz_plan    = $pz_home['plan'];
+$pz_dash    = PortalState::dashboard();
+wp_interactivity_state( 'pz/dashboard', $pz_dash + array( 'reload' => true ) );
 $pz_packs   = HistoryView::packs( Engine::live(), $pz_user_id );
 $pz_orders  = wc_get_orders(
 	array(
@@ -58,9 +63,12 @@ foreach ( $pz_orders as $pz_order ) {
 // The reference column shows only when at least one pack has a reference to show.
 $pz_show_refs = (bool) array_intersect( array_column( $pz_packs, 'orderId' ), array_keys( $pz_refs ) );
 ?>
-<div <?php echo get_block_wrapper_attributes( array( 'class' => 'pz-history pz-portal-block' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this. ?>>
-	<section class="pz-history__card" aria-labelledby="pz-history-packs">
-		<h2 id="pz-history-packs"><?php esc_html_e( 'My subscriptions', 'pazhamei-core' ); ?></h2>
+<div <?php echo get_block_wrapper_attributes( array( 'class' => 'pz-history pz-portal-block' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this. ?> data-wp-interactive="pz/dashboard" data-wp-init="callbacks.start">
+	<p class="pz-dash__error" role="alert" data-wp-bind--hidden="!state.message" data-wp-text="state.message" hidden></p>
+	<?php include __DIR__ . '/parts/current.php'; ?>
+
+	<section class="pz-card pz-history__card" aria-labelledby="pz-history-packs">
+		<h2 id="pz-history-packs"><?php esc_html_e( 'Subscription history', 'pazhamei-core' ); ?></h2>
 		<?php if ( ! $pz_packs ) : ?>
 			<p><?php esc_html_e( 'No packs yet.', 'pazhamei-core' ); ?> <a href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Choose a plan', 'pazhamei-core' ); ?></a></p>
 		<?php else : ?>
@@ -136,44 +144,6 @@ $pz_show_refs = (bool) array_intersect( array_column( $pz_packs, 'orderId' ), ar
 				</table>
 			</div>
 		<?php endif; ?>
-	</section>
-
-	<section class="pz-history__card" aria-labelledby="pz-history-payments">
-		<h2 id="pz-history-payments"><?php esc_html_e( 'Payments & invoices', 'pazhamei-core' ); ?></h2>
-		<?php if ( ! $pz_orders ) : ?>
-			<p><?php esc_html_e( 'No payments yet.', 'pazhamei-core' ); ?></p>
-		<?php else : ?>
-			<ul class="pz-history__orders">
-				<?php foreach ( $pz_orders as $pz_order ) : ?>
-					<?php
-					if ( ! $pz_order instanceof WC_Order ) {
-						continue;
-					}
-					$pz_items = array();
-					foreach ( $pz_order->get_items() as $pz_item ) {
-						$pz_items[] = $pz_item->get_name();
-					}
-					$pz_created = $pz_order->get_date_created();
-					?>
-					<li class="pz-history__order">
-						<span class="pz-history__order-main">
-							<a href="<?php echo esc_url( $pz_order->get_view_order_url() ); ?>"><?php echo esc_html( sprintf( /* translators: %s: order number. */ __( 'Order #%s', 'pazhamei-core' ), $pz_order->get_order_number() ) ); ?></a>
-							<span><?php echo esc_html( $pz_created ? wp_date( 'j M Y', $pz_created->getTimestamp() ) : '' ); ?></span>
-						</span>
-						<span class="pz-history__order-items">
-							<?php echo esc_html( implode( ', ', $pz_items ) ); ?>
-							<?php if ( isset( $pz_refs[ $pz_order->get_id() ] ) ) : ?>
-								<span class="pz-history__ref"><?php echo esc_html( sprintf( /* translators: %s: Razorpay payment ID. */ __( 'Razorpay ref %s', 'pazhamei-core' ), $pz_refs[ $pz_order->get_id() ] ) ); ?></span>
-							<?php endif; ?>
-						</span>
-						<span class="pz-history__order-total">
-							<strong><?php echo esc_html( Money::rupees( (float) $pz_order->get_total() ) ); ?></strong>
-							<span class="pz-history__pill"><?php echo esc_html( wc_get_order_status_name( $pz_order->get_status() ) ); ?></span>
-						</span>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-			<p class="pz-field__hint"><?php esc_html_e( 'Open an order to see its details; it works as your receipt.', 'pazhamei-core' ); ?></p>
-		<?php endif; ?>
+		<p><a class="pz-dash__link" href="<?php echo esc_url( home_url( '/account/payments/' ) ); ?>"><?php echo Icons::svg( 'receipt', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( 'Payments & invoices', 'pazhamei-core' ); ?></a></p>
 	</section>
 </div>

@@ -901,6 +901,11 @@ Owner decisions:
 42. **Landmark:** an optional "Landmark" field in the delivery address (Profile), shown on the kitchen Deliveries list and on the order. Area comes from the delivery-areas table; no separate Area field.
 43. Only the Dashboard area (every left-pane page) shows personal data; the Dashboard alone shows dated menus.
 
+Built locally (21 Dec 2026, plugin 0.12.0, theme 0.16.4; 641 PHPUnit tests): `pz/dashboard-home`, restyled `pz/account-rail`, `pz/profile-form` (cards + Landmark), `pz/order-history` (now the Subscriptions page), new `pz/payments` (list + printable Receipt) and `pz/lunch-calendar` (month view, `?cm=` and `?cd=` because `month` and `day` are reserved WordPress query variables), Support pattern. Services `HomeView`, `CalendarView`, domain `DayMeals`. Kitchen story fields in Settings. Pages `/account/subscriptions` (renamed from history, 301), `/account/payments`, `/account/calendar`. Template `page-account-home` for the Dashboard.
+- [x] Landmark = the billing `address_2`, relabelled; the daily-order address snapshot now also has `area` (from Delivery areas) and `landmark`; the kitchen Deliveries list shows both.
+- [x] Dashboard states checked as a customer with a 2 Veg + 1 Non-Veg plan (scheduled, skipped, after cut-off, menu not published, Monday after Saturday), a customer with no plan, and kitchen/admin/visitor access (redirects). 1440 and 375 px, nothing scrolls sideways, no JS errors.
+- Assumptions: unconfirmed days count as served on the calendar; the Dashboard "tomorrow" is the next service day from tomorrow (so after 20:00 it shows tomorrow locked); Next delivery on Subscriptions means after today; the one Veg and one Non-Veg thumbnails and the hero tray are static pictures cropped from the prototype (replace later).
+- [ ] Deploy to staging and production after the owner's OK (outside 19:45–20:15 IST, backup first, Store open stays off). Nothing to remove by hand except `account-history.php` pattern and `blocks/account-rail/view.js` + `view.asset.php` on both servers.
 Later:
 - [ ] Ratings (card on the Dashboard, averages for admins in Phase 8)
 - [ ] Saved meals (hearts on the Dashboard and Meals page, the Saved meals page)

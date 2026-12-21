@@ -992,3 +992,61 @@
 		transition: none !important;
 	}
 }
+
+/* ---------- Subscriptions page (same cards) ---------- */
+.pz-dash--embed {
+	display: grid;
+	gap: 22px;
+}
+
+.pz-dash--embed .pz-dash__front {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+}
+
+.pz-dash__facts {
+	margin: 0 0 14px;
+}
+
+.pz-dash__facts > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 0;
+	border-bottom: 1px solid #ece8da;
+}
+
+.pz-dash__facts dt {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+}
+
+.pz-dash__facts dd {
+	margin: 0;
+	text-align: right;
+	font-weight: 600;
+}
+
+.pz-dash__next {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px 24px;
+	flex-wrap: wrap;
+}
+
+.pz-dash__next h2 {
+	margin: 0 0 6px;
+}
+
+.pz-dash__next p {
+	margin: 0;
+	color: var(--pzd-mute, #676e63);
+}
+
+@media (max-width: 1100px) {
+	.pz-dash--embed .pz-dash__front {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

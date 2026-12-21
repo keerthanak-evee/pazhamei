@@ -134,6 +134,7 @@ wp_interactivity_state(
 						<span class="pz-delivery__count" data-wp-text="state.mealsText"></span>
 					</p>
 					<p class="pz-delivery__area" data-wp-text="context.row.area"></p>
+					<p class="pz-delivery__landmark" data-wp-bind--hidden="!context.row.landmark" data-wp-text="context.row.landmark" hidden></p>
 					<p class="pz-delivery__status">
 						<span class="pz-delivery__badge" data-wp-text="context.row.statusLabel"></span>
 						<span class="pz-delivery__marked" data-wp-text="state.markedText"></span>

@@ -1,29 +1,15 @@
-/* pz/order-history: the subscriptions table and the payments card. Phone first. */
+/* pz/order-history: the Subscriptions page (top cards in dashboard-home/style.css) and the history table. Phone first. */
 .pz-history {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr); /* Lets the table scroll inside its box instead of widening the page. */
 	gap: 22px;
-	max-width: 1100px;
-}
-
-.pz-history__card {
-	padding: clamp(16px, 2.2vw, 26px);
-	background: #fffbf0;
-	border: 1px solid #d9cfbd;
-	border-radius: 12px;
-}
-
-.pz-history h2 {
-	margin: 0 0 14px;
-	font-size: clamp(1.4rem, 3.5vw, 1.8rem);
-	color: var(--wp--preset--color--oxblood, #5b090b);
 }
 
 /* Subscriptions table: same look as the menu table. */
 .pz-history__scroll {
 	overflow-x: auto;
-	border: 1px solid #d6c4a4;
-	border-radius: 8px;
+	border: 1px solid var(--pzd-line, #e7e2d4);
+	border-radius: 14px;
 }
 
 .pz-history__table {
@@ -39,12 +25,12 @@
 .pz-history__table td {
 	padding: 10px 12px;
 	vertical-align: top;
-	border-bottom: 1px solid #e6dac1;
+	border-bottom: 1px solid #ece8da;
 }
 
 .pz-history__table thead th {
-	background: #e9dcc2;
-	color: #452b1a;
+	background: #f7f2e3;
+	color: #5c4a2b;
 	font-size: 0.78rem;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;

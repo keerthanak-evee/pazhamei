@@ -13,3 +13,5 @@
 <!-- wp:paragraph {"className":"pz-account-intro"} -->
 <p class="pz-account-intro">See what you paid for each order and print a receipt.</p>
 <!-- /wp:paragraph -->
+
+<!-- wp:pz/payments /-->

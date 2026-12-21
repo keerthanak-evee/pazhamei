@@ -60,3 +60,81 @@
 .pz-field__error:empty {
 	display: none;
 }
+
+/* Four cards in two columns, then Save (Dashboard prototype, 21 Dec 2026). */
+.pz-profile {
+	max-width: none;
+}
+
+.pz-profile__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 22px;
+}
+
+.pz-profile__card {
+	padding: clamp(20px, 2.2vw, 30px);
+	background: var(--pzd-paper, #fffefa);
+	border: 1px solid var(--pzd-line, #e7e2d4);
+	border-radius: 22px;
+}
+
+.pz-profile__card h2 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 14px;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(1.6rem, 2vw, 2rem);
+	font-weight: 500;
+	color: var(--pzd-green, #143f2f);
+}
+
+.pz-profile__card h2 svg {
+	flex: none;
+	color: #94601d;
+}
+
+.pz-profile__card input[readonly] {
+	background: #f6f4ec;
+	color: var(--pzd-mute, #676e63);
+}
+
+details.pz-profile__allergens {
+	margin-top: 4px;
+	border-top: 1px solid var(--pzd-line, #e7e2d4);
+}
+
+details.pz-profile__allergens summary {
+	padding-block: 14px;
+	cursor: pointer;
+	font-weight: 610;
+}
+
+.pz-profile__save {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 20px;
+	margin-top: 22px;
+}
+
+.pz-profile__save .pz-field__hint {
+	margin: 0;
+}
+
+.pz-profile__password {
+	margin-top: 22px;
+	max-width: 520px;
+}
+
+@media (max-width: 900px) {
+	.pz-profile__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pz-profile__save .pz-btn {
+		width: 100%;
+	}
+}

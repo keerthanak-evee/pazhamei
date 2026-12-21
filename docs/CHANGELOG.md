@@ -11,6 +11,22 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026 (night 2): customer Dashboard and left-pane pages redesigned
+
+**Live:** local only (plugin 0.12.0, theme 0.16.4). Screenshots next to the prototype screens: `design/compare/dashboard/`.
+
+- **Customers, Dashboard:** greeting with today's date and delivery area; **tomorrow's lunch** card (or Monday's when tomorrow is Sunday) with one row per meal type (count, main dish, ~kcal per box) from the published dated menu, "View N meals" popup with the five dishes, Skip / Undo skip before the cut-off, "Locked — on its way" after; **My plan** (days left, progress, meals left by type, last delivery, next plan, Manage plan, Pause / Resume); the **cut-off line** with live hours left; **Upcoming lunches** (next 3 service days, Sundays skipped); the **Kitchen story** card. States for no plan, paused and plan-starts-later. A day with no published menu says "Menu coming soon".
+- **Left pane** on every customer page: initials, name, email, Dashboard, Profile, Subscriptions, Payments & invoices, Support, Quick access (Lunch calendar). On phones it is one row you scroll sideways.
+- **Profile:** four cards (Your details, Delivery address, Food preferences, Email reminders) and the optional **Landmark**, which the kitchen's Deliveries list shows under the area.
+- **Subscriptions** (was History, old link redirects 301): My plan, Every delivery, Next pack, history table.
+- **Payments & invoices:** orders with amount, status and Razorpay reference; a printable **Receipt** per order (not a tax invoice).
+- **Support:** contact details and common questions above the message form and tickets.
+- **Lunch calendar:** month view with the chosen day's meals and Skip / Undo.
+- **Admin:** Pazhamei → Settings → Kitchen story (title, text, link, picture).
+- Left for later (owner): ratings, saved meals / hearts, notification bell.
+- Commits: `c3701a9` and the commits that follow it.
+
+---
 ## 21 Dec 2026 (late): the real 12-week menu, shown as a rotation
 
 **Live:** local, staging and production (21 Dec ~18:50 IST, code at the latest `main`, plugin 0.11.0, theme 0.15.6).

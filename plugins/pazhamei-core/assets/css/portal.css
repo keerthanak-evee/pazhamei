@@ -126,3 +126,81 @@
 .pz-portal-block [hidden] {
 	display: none !important;
 }
+
+/*
+ * The customer area (Dashboard prototype, 21 Dec 2026): green buttons, white cards,
+ * calmer fields. Scoped to the account layout, so the kitchen and checkout keep their look.
+ */
+.pz-account-layout .pz-btn {
+	min-height: 46px;
+	padding: 11px 24px;
+	border-color: var(--pzd-green, #143f2f);
+	background: var(--pzd-green, #143f2f);
+	color: #fff;
+	font-weight: 650;
+}
+
+.pz-account-layout .pz-btn:hover,
+.pz-account-layout .pz-btn:focus-visible {
+	background: #225b43;
+	color: #fff;
+}
+
+.pz-account-layout .pz-btn--outline {
+	border-color: #9caa99;
+	background: transparent;
+	color: var(--pzd-green, #143f2f);
+}
+
+.pz-account-layout .pz-btn--outline:hover,
+.pz-account-layout .pz-btn--outline:focus-visible {
+	background: #edf3e6;
+	color: var(--pzd-green, #143f2f);
+}
+
+.pz-account-layout .pz-field > label,
+.pz-account-layout .pz-field > .pz-field__label {
+	font-size: 15px;
+	font-weight: 580;
+}
+
+.pz-account-layout .pz-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+	max-width: none;
+	min-height: 46px;
+	border-color: #d7d5c7;
+	border-radius: 10px;
+}
+
+.pz-account-layout .pz-field :is(input, select, textarea):focus-visible {
+	outline-color: #c58122;
+}
+
+.pz-account-layout .pz-field__hint {
+	color: var(--pzd-mute, #676e63);
+}
+
+.pz-account-layout .pz-panel,
+.pz-card {
+	padding: clamp(20px, 2.2vw, 30px);
+	background: var(--pzd-paper, #fffefa);
+	border: 1px solid var(--pzd-line, #e7e2d4);
+	border-radius: 22px;
+	box-shadow: none;
+}
+
+.pz-card h2 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 14px;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(1.6rem, 2vw, 2rem);
+	font-weight: 500;
+	line-height: 1.1;
+	color: var(--pzd-green, #143f2f);
+}
+
+.pz-card h2 svg {
+	flex: none;
+	color: #94601d;
+}

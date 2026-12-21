@@ -11,7 +11,7 @@
 
 ?>
 <!-- wp:paragraph {"className":"pz-account-intro"} -->
-<p class="pz-account-intro">Keep your delivery details and allergies up to date. Changes to your address and instructions apply from the next day that isn’t locked yet.</p>
+<p class="pz-account-intro">Contact details, delivery instructions and food preferences.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:pz/profile-form /-->

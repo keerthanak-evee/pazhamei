@@ -63,3 +63,4 @@
 	.pz-delivery { grid-template-columns: auto 1fr auto; align-items: center; }
 	.pz-delivery__buttons { grid-column: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; }
 }
+.pz-delivery__landmark { margin: 2px 0 0; color: #6b5a50; font-size: 0.85rem; font-style: italic; }

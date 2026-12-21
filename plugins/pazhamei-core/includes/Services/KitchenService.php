@@ -176,17 +176,17 @@ final class KitchenService {
 	 * @param array<string, mixed> $address Delivery address.
 	 */
 	public static function area( array $address ): string {
-		$parts = array();
-		foreach ( array( 'address_2', 'postcode' ) as $key ) {
-			$value = trim( (string) ( $address[ $key ] ?? '' ) );
-			if ( '' !== $value ) {
-				$parts[] = $value;
-			}
+		// The area name from Delivery areas when the order has one (21 Dec 2026). Older snapshots had
+		// the locality in address_2 and no 'area' or 'landmark' key.
+		$place = trim( (string) ( $address['area'] ?? '' ) );
+		if ( '' === $place && ! array_key_exists( 'landmark', $address ) ) {
+			$place = trim( (string) ( $address['address_2'] ?? '' ) );
 		}
-		if ( ! $parts ) {
-			$parts[] = trim( (string) ( $address['city'] ?? '' ) );
+		$post  = trim( (string) ( $address['postcode'] ?? '' ) );
+		if ( '' === $place && '' === $post ) {
+			$place = trim( (string) ( $address['city'] ?? '' ) );
 		}
-		return implode( ', ', array_filter( $parts ) );
+		return implode( ', ', array_filter( array( $place, $post ) ) );
 	}
 
 	/**
@@ -218,6 +218,7 @@ final class KitchenService {
 				'status'      => (string) ( $order['status'] ?? '' ),
 				'name'        => '' !== $name ? $name : 'Customer #' . (int) $order['customer_id'],
 				'area'        => self::area( $address ),
+				'landmark'    => trim( (string) ( $address['landmark'] ?? '' ) ),
 				'allergy'     => ( is_array( $allergens ) && $allergens ) || '' !== trim( (string) ( $order['instructions'] ?? '' ) ),
 				'marked_at'   => (string) ( $order['marked_at'] ?? '' ),
 				'marked_by'   => $by,

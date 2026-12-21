@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/lunch-calendar",
+	"version": "0.1.0",
+	"title": "Lunch calendar (month view)",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "A month view of the customer's lunches. Choose a day to see its meals, then Skip or Undo skip until the cut-off.",
+	"keywords": [ "calendar", "skip", "lunch", "month" ],
+	"textdomain": "pazhamei-core",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"interactivity": true,
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "pz-dashboard",
+	"style": [ "pz-portal", "pz-dashboard", "file:./style.css" ],
+	"render": "file:./render.php"
+}

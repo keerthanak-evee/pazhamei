@@ -144,6 +144,8 @@ final class Plugin {
 		wp_register_script_module( 'pz-dashboard', PZ_CORE_URL . 'assets/js/dashboard.js', array( '@wordpress/interactivity' ), PZ_VERSION );
 		// Buttons, alerts and fields shared by the customer portal blocks (each lists "pz-portal" in its block.json).
 		wp_register_style( 'pz-portal', PZ_CORE_URL . 'assets/css/portal.css', array(), PZ_VERSION );
+		// The Dashboard cards (My plan, popup, buttons), also used on the Subscriptions page.
+		wp_register_style( 'pz-dashboard', PZ_CORE_URL . 'blocks/dashboard-home/style.css', array( 'pz-portal' ), PZ_VERSION );
 		// Enquiry popup, WhatsApp button, veg / non-veg marks and footer contact (Storefront\*).
 		wp_register_style( 'pz-storefront', PZ_CORE_URL . 'assets/css/storefront.css', array(), PZ_VERSION );
 

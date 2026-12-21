@@ -21,6 +21,7 @@ use Pazhamei\Domain\Plans;
 use Pazhamei\Domain\ProfileInput;
 use Pazhamei\Rest\PortalState;
 use Pazhamei\Services\ProfileService;
+use Pazhamei\Storefront\Icons;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -72,70 +73,82 @@ $pz_text = static function ( string $name, string $label, string $value, string 
 	data-wp-interactive="pz/profile"
 	<?php echo wp_interactivity_data_wp_context( $pz_context ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this. ?>
 >
-	<form class="pz-panel pz-profile__form" data-wp-on--submit="actions.save" novalidate>
-		<h2><?php esc_html_e( 'Your details', 'pazhamei-core' ); ?></h2>
-		<p class="pz-field__hint"><?php echo esc_html( sprintf( /* translators: %s: email address. */ __( 'Signed in as %s.', 'pazhamei-core' ), $pz_profile['email'] ) ); ?></p>
-		<?php $pz_text( 'name', __( 'Full name', 'pazhamei-core' ), $pz_profile['name'], 'autocomplete="name" maxlength="100"' ); ?>
-		<?php $pz_text( 'mobile', __( 'Mobile number', 'pazhamei-core' ), $pz_profile['mobile'], 'type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16"', __( 'You can sign in with this number too.', 'pazhamei-core' ) ); ?>
+	<form class="pz-profile__form" data-wp-on--submit="actions.save" novalidate>
+		<div class="pz-profile__grid">
+			<section class="pz-profile__card">
+				<h2><?php echo Icons::svg( 'user', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( 'Your details', 'pazhamei-core' ); ?></h2>
+				<?php $pz_text( 'name', __( 'Full name', 'pazhamei-core' ), $pz_profile['name'], 'autocomplete="name" maxlength="100"' ); ?>
+				<p class="pz-field">
+					<label for="pz-profile-email"><?php esc_html_e( 'Email address', 'pazhamei-core' ); ?></label>
+					<input id="pz-profile-email" type="email" value="<?php echo esc_attr( $pz_profile['email'] ); ?>" readonly />
+					<span class="pz-field__hint"><?php esc_html_e( 'This is the address you sign in with.', 'pazhamei-core' ); ?></span>
+				</p>
+				<?php $pz_text( 'mobile', __( 'Mobile number', 'pazhamei-core' ), $pz_profile['mobile'], 'type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16"', __( 'You can sign in with this number too.', 'pazhamei-core' ) ); ?>
+			</section>
 
-		<h3><?php esc_html_e( 'Delivery address', 'pazhamei-core' ); ?></h3>
-		<?php $pz_text( 'address_1', __( 'House / flat number and street', 'pazhamei-core' ), $pz_profile['address_1'], 'autocomplete="address-line1" maxlength="200"' ); ?>
-		<?php $pz_text( 'address_2', __( 'Area, landmark (optional)', 'pazhamei-core' ), $pz_profile['address_2'], 'autocomplete="address-line2" maxlength="200"' ); ?>
-		<div class="pz-profile__row">
-			<?php $pz_text( 'city', __( 'City', 'pazhamei-core' ), $pz_profile['city'], 'autocomplete="address-level2" maxlength="100"' ); ?>
-			<?php $pz_text( 'pincode', __( 'Pincode', 'pazhamei-core' ), $pz_profile['pincode'], 'inputmode="numeric" autocomplete="postal-code" maxlength="6"' ); ?>
-		</div>
+			<section class="pz-profile__card">
+				<h2><?php echo Icons::svg( 'location', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( 'Delivery address', 'pazhamei-core' ); ?></h2>
+				<?php $pz_text( 'address_1', __( 'House, flat and street', 'pazhamei-core' ), $pz_profile['address_1'], 'autocomplete="address-line1" maxlength="200"' ); ?>
+				<div class="pz-profile__row">
+					<?php $pz_text( 'city', __( 'City', 'pazhamei-core' ), $pz_profile['city'], 'autocomplete="address-level2" maxlength="100"' ); ?>
+					<?php $pz_text( 'pincode', __( 'PIN code', 'pazhamei-core' ), $pz_profile['pincode'], 'inputmode="numeric" autocomplete="postal-code" maxlength="6"' ); ?>
+				</div>
+				<?php $pz_text( 'address_2', __( 'Landmark (optional)', 'pazhamei-core' ), $pz_profile['address_2'], 'autocomplete="address-line2" maxlength="200" placeholder="Opposite Saravana Stores"', __( 'Helps the delivery partner find you.', 'pazhamei-core' ) ); ?>
+				<p class="pz-field">
+					<label for="pz-profile-instructions"><?php esc_html_e( 'Delivery instructions', 'pazhamei-core' ); ?></label>
+					<textarea id="pz-profile-instructions" name="instructions" rows="3" placeholder="<?php esc_attr_e( 'Gate number or where to leave the food', 'pazhamei-core' ); ?>" maxlength="<?php echo (int) ProfileInput::MAX_INSTRUCTIONS; ?>" aria-describedby="pz-profile-instructions-error"><?php echo esc_textarea( $pz_profile['instructions'] ); ?></textarea>
+					<span class="pz-field__error" id="pz-profile-instructions-error" data-wp-text="context.errors.instructions"></span>
+				</p>
+			</section>
 
-		<h3><?php esc_html_e( 'Food', 'pazhamei-core' ); ?></h3>
-		<p class="pz-field">
-			<label for="pz-profile-dietary"><?php esc_html_e( 'Dietary preference', 'pazhamei-core' ); ?></label>
-			<select id="pz-profile-dietary" name="dietary" aria-describedby="pz-profile-dietary-error">
-				<option value=""><?php esc_html_e( 'No preference', 'pazhamei-core' ); ?></option>
-				<?php foreach ( Plans::MEAL_TYPES as $pz_code => $pz_label ) : ?>
-					<option value="<?php echo esc_attr( $pz_code ); ?>" <?php selected( $pz_profile['dietary'], $pz_code ); ?>><?php echo esc_html( $pz_label ); ?></option>
-				<?php endforeach; ?>
-			</select>
-			<span class="pz-field__hint"><?php esc_html_e( 'Used to pre-select the meal type when you buy a pack. Your current pack’s type doesn’t change.', 'pazhamei-core' ); ?></span>
-			<span class="pz-field__error" id="pz-profile-dietary-error" data-wp-text="context.errors.dietary"></span>
-		</p>
-
-		<fieldset class="pz-profile__allergens" aria-describedby="pz-profile-allergens-error">
-			<legend class="pz-field__label"><?php esc_html_e( 'Allergies', 'pazhamei-core' ); ?></legend>
-			<p class="pz-field__hint"><?php esc_html_e( 'The kitchen sees these with every order. Leave “Not allergic” for the rest.', 'pazhamei-core' ); ?></p>
-			<?php foreach ( $pz_profile['allergens'] as $pz_allergen ) : ?>
-				<?php $pz_id = 'pz-allergen-' . (int) $pz_allergen['id']; ?>
-				<p class="pz-profile__allergen">
-					<label for="<?php echo esc_attr( $pz_id ); ?>"><?php echo esc_html( $pz_allergen['name'] ); ?></label>
-					<select id="<?php echo esc_attr( $pz_id ); ?>" name="<?php echo esc_attr( 'allergens[' . (int) $pz_allergen['id'] . ']' ); ?>" data-allergen="<?php echo esc_attr( (string) (int) $pz_allergen['id'] ); ?>">
-						<option value=""><?php esc_html_e( 'Not allergic', 'pazhamei-core' ); ?></option>
-						<?php foreach ( ProfileInput::SEVERITIES as $pz_value => $pz_label ) : ?>
-							<option value="<?php echo esc_attr( $pz_value ); ?>" <?php selected( $pz_allergen['severity'], $pz_value ); ?>><?php echo esc_html( $pz_label ); ?></option>
+			<section class="pz-profile__card">
+				<h2><?php echo Icons::svg( 'utensils', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( 'Food preferences', 'pazhamei-core' ); ?></h2>
+				<p class="pz-field">
+					<label for="pz-profile-dietary"><?php esc_html_e( 'Default for a new plan', 'pazhamei-core' ); ?></label>
+					<select id="pz-profile-dietary" name="dietary" aria-describedby="pz-profile-dietary-error">
+						<option value=""><?php esc_html_e( 'No preference', 'pazhamei-core' ); ?></option>
+						<?php foreach ( Plans::MEAL_TYPES as $pz_code => $pz_label ) : ?>
+							<option value="<?php echo esc_attr( $pz_code ); ?>" <?php selected( $pz_profile['dietary'], $pz_code ); ?>><?php echo esc_html( $pz_label ); ?></option>
 						<?php endforeach; ?>
 					</select>
+					<span class="pz-field__hint"><?php esc_html_e( 'This won’t change your current pack.', 'pazhamei-core' ); ?></span>
+					<span class="pz-field__error" id="pz-profile-dietary-error" data-wp-text="context.errors.dietary"></span>
 				</p>
-			<?php endforeach; ?>
-			<span class="pz-field__error" id="pz-profile-allergens-error" data-wp-text="context.errors.allergens"></span>
-		</fieldset>
+				<?php $pz_chosen = count( array_filter( $pz_profile['allergens'], static fn( array $a ): bool => '' !== (string) $a['severity'] ) ); ?>
+				<details class="pz-profile__allergens" aria-describedby="pz-profile-allergens-error" <?php echo $pz_chosen ? 'open' : ''; ?>>
+					<summary><?php echo esc_html( sprintf( /* translators: %d: number of allergies */ __( 'Allergies · %d selected', 'pazhamei-core' ), $pz_chosen ) ); ?></summary>
+					<p class="pz-field__hint"><?php esc_html_e( 'The kitchen sees these with every order. Leave “Not allergic” for the rest.', 'pazhamei-core' ); ?></p>
+					<?php foreach ( $pz_profile['allergens'] as $pz_allergen ) : ?>
+						<?php $pz_id = 'pz-allergen-' . (int) $pz_allergen['id']; ?>
+						<p class="pz-profile__allergen">
+							<label for="<?php echo esc_attr( $pz_id ); ?>"><?php echo esc_html( $pz_allergen['name'] ); ?></label>
+							<select id="<?php echo esc_attr( $pz_id ); ?>" name="<?php echo esc_attr( 'allergens[' . (int) $pz_allergen['id'] . ']' ); ?>" data-allergen="<?php echo esc_attr( (string) (int) $pz_allergen['id'] ); ?>">
+								<option value=""><?php esc_html_e( 'Not allergic', 'pazhamei-core' ); ?></option>
+								<?php foreach ( ProfileInput::SEVERITIES as $pz_value => $pz_label ) : ?>
+									<option value="<?php echo esc_attr( $pz_value ); ?>" <?php selected( $pz_allergen['severity'], $pz_value ); ?>><?php echo esc_html( $pz_label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</p>
+					<?php endforeach; ?>
+					<span class="pz-field__error" id="pz-profile-allergens-error" data-wp-text="context.errors.allergens"></span>
+				</details>
+			</section>
 
-		<p class="pz-field">
-			<label for="pz-profile-instructions"><?php esc_html_e( 'Special instructions (optional)', 'pazhamei-core' ); ?></label>
-			<textarea id="pz-profile-instructions" name="instructions" maxlength="<?php echo (int) ProfileInput::MAX_INSTRUCTIONS; ?>" aria-describedby="pz-profile-instructions-error"><?php echo esc_textarea( $pz_profile['instructions'] ); ?></textarea>
-			<span class="pz-field__hint"><?php esc_html_e( 'For example: gate number, “call on arrival”. Changes apply from the next day you can still change.', 'pazhamei-core' ); ?></span>
-			<span class="pz-field__error" id="pz-profile-instructions-error" data-wp-text="context.errors.instructions"></span>
-		</p>
-
-		<fieldset class="pz-profile__allergens pz-profile__reminders">
-			<legend><?php esc_html_e( 'Email reminders', 'pazhamei-core' ); ?></legend>
-			<p class="pz-field__hint"><?php esc_html_e( 'We always email you when your plan starts, when you change something, when a holiday moves your dates and when your plan is complete.', 'pazhamei-core' ); ?></p>
-			<p class="pz-field"><label><input type="checkbox" name="remind_tomorrow" value="1" <?php checked( $pz_profile['remind_tomorrow'] ); ?> /> <?php esc_html_e( 'Remind me at 6 PM about tomorrow’s lunch', 'pazhamei-core' ); ?></label></p>
-			<p class="pz-field"><label><input type="checkbox" name="remind_renewal" value="1" <?php checked( $pz_profile['remind_renewal'] ); ?> /> <?php esc_html_e( 'Remind me when my plan is about to end', 'pazhamei-core' ); ?></label></p>
-		</fieldset>
+			<section class="pz-profile__card">
+				<h2><?php echo Icons::svg( 'clock', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?><?php esc_html_e( 'Email reminders', 'pazhamei-core' ); ?></h2>
+				<p class="pz-field"><label><input type="checkbox" name="remind_tomorrow" value="1" <?php checked( $pz_profile['remind_tomorrow'] ); ?> /> <?php esc_html_e( 'Remind me at 6 PM about tomorrow’s lunch', 'pazhamei-core' ); ?></label></p>
+				<p class="pz-field"><label><input type="checkbox" name="remind_renewal" value="1" <?php checked( $pz_profile['remind_renewal'] ); ?> /> <?php esc_html_e( 'Remind me when my plan is about to end', 'pazhamei-core' ); ?></label></p>
+				<p class="pz-field__hint"><?php esc_html_e( 'We always email you when your plan starts, when you change something, when a holiday moves your dates and when your plan is complete.', 'pazhamei-core' ); ?></p>
+			</section>
+		</div>
 
 		<p class="pz-alert" role="alert" data-wp-bind--hidden="!context.message" data-wp-class--pz-alert--ok="context.ok" data-wp-text="context.message" hidden></p>
-		<p><button type="submit" class="pz-btn" data-wp-bind--disabled="context.busy"><?php esc_html_e( 'Save profile', 'pazhamei-core' ); ?></button></p>
+		<div class="pz-profile__save">
+			<p class="pz-field__hint"><?php esc_html_e( 'Address and instruction changes apply from the next day you can still change.', 'pazhamei-core' ); ?></p>
+			<button type="submit" class="pz-btn" data-wp-bind--disabled="context.busy"><?php esc_html_e( 'Save profile', 'pazhamei-core' ); ?></button>
+		</div>
 	</form>
-
-	<form class="pz-panel pz-profile__password" data-wp-on--submit="actions.password" novalidate>
+	<form class="pz-profile__card pz-profile__password" data-wp-on--submit="actions.password" novalidate>
 		<h2><?php esc_html_e( 'Change password', 'pazhamei-core' ); ?></h2>
 		<p class="pz-field">
 			<label for="pz-pw-current"><?php esc_html_e( 'Current password', 'pazhamei-core' ); ?></label>

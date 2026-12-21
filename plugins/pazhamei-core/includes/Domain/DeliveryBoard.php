@@ -88,6 +88,7 @@ final class DeliveryBoard {
 				'customerId'  => $customer_id,
 				'name'        => (string) ( $first['name'] ?? '' ),
 				'area'        => (string) ( $first['area'] ?? '' ),
+				'landmark'    => (string) ( $first['landmark'] ?? '' ),
 				'mealLabel'   => LunchMix::label( $mix ),
 				'meals'       => LunchMix::total( $mix ),
 				'mealTypes'   => array_keys( $mix ),

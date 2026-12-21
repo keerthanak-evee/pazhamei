@@ -3,18 +3,20 @@
 	"apiVersion": 3,
 	"name": "pz/order-history",
 	"version": "0.4.0",
-	"title": "Order history",
+	"title": "Subscriptions",
 	"category": "widgets",
 	"icon": "backup",
-	"description": "The customer's past packs with delivered days, and their payments with links to the WooCommerce order pages.",
+	"description": "The Subscriptions page: My plan with Pause / Resume, every delivery, the next pack, and the history of the customer's packs.",
 	"keywords": [ "history", "orders", "payments", "invoices" ],
 	"textdomain": "pazhamei-core",
 	"supports": {
 		"html": false,
+		"interactivity": true,
 		"multiple": false,
 		"spacing": { "margin": true, "padding": true }
 	},
 	"editorScript": "file:./editor.js",
-	"style": [ "pz-portal", "file:./style.css" ],
+	"viewScriptModule": "pz-dashboard",
+	"style": [ "pz-portal", "pz-dashboard", "file:./style.css" ],
 	"render": "file:./render.php"
 }
