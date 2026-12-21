@@ -854,6 +854,8 @@ Deploy (21 Dec 2026, owner approved with the fixes above):
 - [ ] OWNER: add the real delivery areas (Pazhamei → Delivery areas) on staging and production. Until then checkout refuses every pincode (decision 27); sign-up and profile accept any.
 - Visibility: production `blog_public` read 1 (public) at 15:27 IST; reported, not changed.
 
+37. **Deliveries (owner note, 21 Dec 2026):** an order can hold several lunches per customer per day (one pack per meal type, with a quantity). The kitchen's Deliveries list shows **one row per customer per day** ("2 × Veg, 1 × Non-Veg"), and marking a row delivered or failed marks **all** that customer's lunches for the day. The engine does this: `mark_failed` already did, and `mark_delivered` now does too (it marked only one pack's row before; test `test_marking_delivered_marks_the_whole_day`). The Deliveries list screen itself isn't built yet (kitchen portal, Phase 7): today marking is done by the 23:30 close-day job and `wp pz` commands.
+
 Local checks before staging (21 Dec 2026): 589 tests; Test Pay orders #289 (6-day, Veg 2 + Non-Veg 1, PZTEST10, delivery ₹120, total ₹2,712) and #290 (26-day Mixed while the 6-day is active, queued 30 Dec–28 Jan); anonymous `/wc/store` 401, `pz/v1/order/cart` 403 without nonce; screens in `design/compare/order-builder/`.
 
 ## Phase 8: Admin portal

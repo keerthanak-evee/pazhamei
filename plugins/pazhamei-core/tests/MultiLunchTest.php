@@ -196,6 +196,20 @@ final class MultiLunchTest extends TestCase {
 		$this->assertSame( 1, $kit->pack( $nonveg->id )->consumed_meals );
 	}
 
+	public function test_marking_delivered_marks_the_whole_day(): void {
+		list( $kit, $veg, $nonveg ) = $this->order();
+		$kit->at( '2026-11-29 20:01:00' )->engine->lock_job()->run( Actor::system() );
+
+		$kit->at( '2026-11-30 14:00:00' )->engine->deliveries()->mark_delivered( $kit->stores->schedule->on_date( 7, '2026-11-30' )[0]->id, $kit->admin() );
+
+		foreach ( $kit->stores->schedule->on_date( 7, '2026-11-30' ) as $day ) {
+			$this->assertSame( DayStatus::DELIVERED, $day->status );
+			$this->assertSame( 'delivered', $kit->stores->daily_orders->find_by_day( $day->id )['status'] );
+		}
+		$this->assertSame( 1, $kit->pack( $veg->id )->consumed_meals );
+		$this->assertSame( 1, $kit->pack( $nonveg->id )->consumed_meals );
+	}
+
 	public function test_credit_meal_is_per_pack(): void {
 		list( $kit, $veg, $nonveg ) = $this->order();
 

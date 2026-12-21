@@ -35,14 +35,15 @@ final class DeliveryService {
 	}
 
 	/**
-	 * Mark a locked day delivered.
+	 * Mark a locked day delivered, with the customer's other lunches that day.
 	 *
 	 * @param int   $day_id Schedule row.
 	 * @param Actor $actor  Who.
 	 * @throws RuleViolation When the day is not locked.
 	 */
 	public function mark_delivered( int $day_id, Actor $actor ): void {
-		$this->mark( $day_id, DayStatus::DELIVERED, array( DayStatus::LOCKED ), $actor, '' );
+		// Every lunch of the customer that day, since they arrive together (rule 5).
+		$this->mark( $day_id, DayStatus::DELIVERED, array( DayStatus::LOCKED ), $actor, '', true );
 	}
 
 	/**
