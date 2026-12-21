@@ -16,10 +16,12 @@ use Pazhamei\Clock;
 use Pazhamei\Cron\Scheduler;
 use Pazhamei\Repositories\AllergenRepository;
 use Pazhamei\Repositories\Db;
+use Pazhamei\Repositories\DeliveryAreaRepository;
 use Pazhamei\Repositories\EnquiryRepository;
 use Pazhamei\Repositories\SchemaRepository;
 use Pazhamei\Repositories\Stores;
 use Pazhamei\Repositories\SupportRepository;
+use Pazhamei\Services\DeliveryAreaService;
 use Pazhamei\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -80,6 +82,9 @@ final class Installer {
 		add_option( Settings::OPTION, Settings::defaults() );
 		Settings::upgrade();
 
+		// 0.9.0: the old "Served pincodes" setting becomes rows in Delivery areas (charge 0). Once only.
+		DeliveryAreaService::migrate_setting();
+
 		// Starter allergen list (Phase 4); existing rows are never changed.
 		AllergenRepository::seed( Clock::now()->format( 'Y-m-d H:i:s' ) );
 
@@ -106,6 +111,7 @@ final class Installer {
 		dbDelta( EnquiryRepository::schema() );
 		dbDelta( Stores::schemas() );
 		dbDelta( SupportRepository::schemas() );
+		dbDelta( DeliveryAreaRepository::schema() ); // 0.9.0: Delivery areas.
 
 		SchemaRepository::convert_to_innodb();
 	}

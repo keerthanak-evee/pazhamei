@@ -23,10 +23,9 @@ namespace Pazhamei\Woo;
 
 use Pazhamei\Clock;
 use Pazhamei\Domain\AuthView;
-use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\Registration;
-use Pazhamei\Settings;
 use Pazhamei\Repositories\ProfileRepository;
+use Pazhamei\Services\DeliveryAreaService;
 use WP_Error;
 use WP_User;
 
@@ -111,7 +110,7 @@ final class AccountForms {
 		$input = self::posted();
 		$repo  = new ProfileRepository();
 
-		$served = Pincodes::clean( (array) Settings::get( 'delivery_pincodes' ) );
+		$served = DeliveryAreaService::served_pincodes(); // Empty table = any pincode (owner, 21 Dec 2026).
 		foreach ( Registration::errors( $input, static fn( string $mobile ) => $repo->customer_by_mobile( $mobile ) > 0, $served ) as $field => $message ) {
 			$errors->add( 'pz_' . $field, $message );
 		}

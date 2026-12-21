@@ -51,7 +51,11 @@ final class TestKit implements CustomerInfo, Events {
 		$this->db     = new MemoryDb();
 		$this->stores = MemoryStores::make( $this->db );
 		$this->at( $now );
-		$this->engine = new Engine( $this->stores, $config ?? EngineConfig::defaults(), fn() => $this->now, $this, $this );
+		if ( null === $config ) {
+			$config                    = EngineConfig::defaults();
+			$config->delivery_pincodes = array( '600001', '600002' ); // Served test areas (checkout is strict, 0.9.0).
+		}
+		$this->engine = new Engine( $this->stores, $config, fn() => $this->now, $this, $this );
 	}
 
 	/**

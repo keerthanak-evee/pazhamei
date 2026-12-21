@@ -1,7 +1,8 @@
 /**
  * pz/pincode-check front end. Checks the typed pincode against the served
- * list in data-served (same rules as Domain\Pincodes::check) and answers:
- *   "Yes, we deliver to 600032", or
+ * areas in data-served (pincode => area name; same rules as
+ * Domain\Pincodes::check) and answers:
+ *   "Yes, we deliver to Porur", or
  *   "Not yet in your area — leave your details", where the link opens the
  *   enquiry popup with the pincode filled in (event "pz:enquire").
  * Plain JavaScript; without it the form submits and PHP answers.
@@ -9,9 +10,9 @@
 const PINCODE = /^[1-9][0-9]{5}$/;
 
 document.querySelectorAll( '.pz-pincode-check' ).forEach( ( box ) => {
-	let served = [];
+	let served = {};
 	try {
-		served = JSON.parse( box.dataset.served || '[]' );
+		served = JSON.parse( box.dataset.served || '{}' );
 	} catch ( e ) {
 		return;
 	}
@@ -42,8 +43,8 @@ document.querySelectorAll( '.pz-pincode-check' ).forEach( ( box ) => {
 			input.focus();
 			return;
 		}
-		if ( served.includes( pin ) ) {
-			say( 'is-yes', 'Yes, we deliver to ' + pin );
+		if ( Object.prototype.hasOwnProperty.call( served, pin ) ) {
+			say( 'is-yes', 'Yes, we deliver to ' + ( served[ pin ] || pin ) );
 			return;
 		}
 		const line = say( 'is-no', 'Not yet in your area — ' );

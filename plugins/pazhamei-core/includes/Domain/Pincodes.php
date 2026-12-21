@@ -2,9 +2,11 @@
 /**
  * Pincodes: may we deliver to this pincode?
  *
- * The served pincodes are the `delivery_pincodes` setting. [EDIT] While that
- * list is empty, every valid pincode is accepted (owner decision, Phase 4),
- * so checkout works before the delivery areas are entered.
+ * The served pincodes are the active rows of Delivery areas
+ * (Services\DeliveryAreaService, 0.9.0). Owner decision, 21 Dec 2026:
+ *  - Checkout is strict: only served pincodes, so an empty list serves none.
+ *  - Sign-up and the profile accept any valid pincode while the list is
+ *    empty, and check it once it has pincodes.
  *
  * @package Pazhamei
  */
@@ -24,16 +26,17 @@ final class Pincodes {
 	 * Why we can't deliver to this pincode, or null if we can.
 	 *
 	 * @param string   $pincode Delivery pincode as typed.
-	 * @param string[] $served  Served pincodes; empty = all.
+	 * @param string[] $served  Served pincodes.
+	 * @param bool     $strict  True at checkout: an empty list serves nothing. False for sign-up and the profile: an empty list accepts all.
 	 */
-	public static function refusal( string $pincode, array $served ): ?string {
+	public static function refusal( string $pincode, array $served, bool $strict = false ): ?string {
 		$pincode = trim( $pincode );
 		if ( ! Registration::is_pincode( $pincode ) ) {
 			return 'Please enter a valid 6-digit delivery pincode.';
 		}
 
 		$served = self::clean( $served );
-		if ( $served && ! in_array( $pincode, $served, true ) ) {
+		if ( ( $served || $strict ) && ! in_array( $pincode, $served, true ) ) {
 			return 'Sorry, we don’t deliver to ' . $pincode . ' yet. Talk to the kitchen and we’ll let you know when we do.';
 		}
 		return null;

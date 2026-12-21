@@ -29,6 +29,7 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 | `wp_pz_menus`, `wp_pz_menu_items` | Menu for a real date × meal type, draft or published, one item per plate slot (`slot`, 0.7.0). Customers see published menus only (/account/meals, /plans). Entered in Pazhamei → Menus (Phase 8a; local sample data: `wp pz seed --only=menus`) | exists (0.3.0), slot 0.7.0 | `CatalogSchema`, `MenuRepository` |
 | `wp_pz_substitutions` | Requested meal swaps and their approval. **Not needed (owner decision, Phase 7):** the owner swaps meals directly (Replace a meal) | exists (0.3.0), unused | `CatalogSchema` |
 | `wp_pz_enquiries` | Storefront enquiries | exists (0.2.0) | `EnquiryRepository` |
+| `wp_pz_delivery_areas` | Pincodes we deliver to: area name, delivery charge per day, active (0.9.0; replaces the "Served pincodes" setting) | exists (0.9.0) | `DeliveryAreaRepository` |
 | `wp_pz_support_tickets`, `wp_pz_support_messages` | Customer support threads (raised on /account/support; the owner replies in Pazhamei → Support, Phase 8a) | exists (0.4.1) | `SupportRepository`, `SupportDbStore` |
 
 ## wp_pz_subscriptions (packs)
@@ -187,6 +188,23 @@ Indexes: `PRIMARY KEY (id)`, `KEY status_created (status, created_at)`, `KEY mob
 Not stored: the visitor's IP address. The rate limit (5 per 15 minutes) keeps only a salted hash of the IP, in a transient `pz_rl_enquiry_<hash>` that expires after 15 minutes.
 
 
+## wp_pz_delivery_areas (0.9.0)
+
+One row per pincode, managed in Pazhamei → Delivery areas (add, edit, turn off or on, CSV import and export; `Services\DeliveryAreaService`, rules in `Domain\DeliveryAreas`). Rows are never deleted: old orders name them.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | bigint unsigned, auto increment | Primary key |
+| `pincode` | varchar(6), **UNIQUE** | 6 digits |
+| `area` | varchar(100) | Area name shown to customers ("Yes, we deliver to Porur", "Delivery to Porur · 26 days × ₹20") |
+| `charge_per_day` | int unsigned, default 0 | Whole rupees. Delivery = charge per day × plan days, once per order (not per lunch). 0 = free |
+| `active` | tinyint, default 1 | Only active rows are served |
+| `created_at`, `updated_at` | datetime | IST |
+
+Indexes: `UNIQUE pincode`, `KEY active`.
+
+Who uses it (owner, 21 Dec 2026): checkout delivers only to active pincodes (an empty table serves nobody). Sign-up and the profile address accept any pincode while there are no active rows, and check the table once there are. The public pincode checker is hidden while there are no active rows. The installer moved any old `delivery_pincodes` setting into the table once (area = the pincode, charge 0) and emptied the setting.
+
 ## Not tables
 
 - **Meals** are a custom post type, `pz_meal` (Phase 4, details in Phase 8a), so photos and descriptions use the media library. Meta: see the catalogue tables above.
@@ -196,7 +214,7 @@ Not stored: the visitor's IP address. The rate limit (5 per 15 minutes) keeps on
 
 | Option | Holds |
 |---|---|
-| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (empty list, shown as "Served pincodes"), `store_open` (false), the contact and sharing settings `delivery_window` (`12:00–1:00 pm`), `support_email` (`support@pazhamei.com`), `phone`, `whatsapp`, `fssai`, `instagram_url`, `facebook_url`, `share_image_id` (0 = the hero photo) and `share_description` (empty = default; feedback fixes, 10 Dec 2026), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
+| `pz_settings` | `cutoff_time` (`20:00`), `trial_enabled` (false), `trial_price` (0, rupees), `auto_mark_delivered` (true), `service_days` (`mon`–`sat`), `delivery_pincodes` (before 0.9.0 the "Served pincodes"; moved into `wp_pz_delivery_areas` by the installer and kept empty), `store_open` (false), the contact and sharing settings `delivery_window` (`12:00–1:00 pm`), `support_email` (`support@pazhamei.com`), `phone`, `whatsapp`, `fssai`, `instagram_url`, `facebook_url`, `share_image_id` (0 = the hero photo) and `share_description` (empty = default; feedback fixes, 10 Dec 2026), the Phase 6 reminder numbers, `menu_rotation_weeks` (1, 1 to 4) and `menu_rotation_anchor` (a day in rotation week 1; 0.7.0). `max_pause_days` was removed in 0.3.0 (pauses have no limit) |
 | `pz_version` | Plugin version last installed; the installer upgrades when `PZ_VERSION` is newer |
 | `pz_nav_menus` | Portal → `wp_navigation` post ID for the four header menus |
 | `_transient_pz_rl_enquiry_<hash>` | Enquiry rate limit: recent attempt times for one hashed IP. Expires after 15 minutes (Phase 1) |

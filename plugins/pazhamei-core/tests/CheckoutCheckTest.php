@@ -28,6 +28,18 @@ final class CheckoutCheckTest extends TestCase {
 		$this->assertSame( array(), $this->errors( new TestKit(), 7, array( 'D6' ), '2026-11-30' ) );
 	}
 
+	public function test_checkout_delivers_only_to_served_pincodes(): void {
+		$kit = new TestKit();
+		$this->assertSame(
+			array( 'Sorry, we don’t deliver to 600099 yet. Talk to the kitchen and we’ll let you know when we do.' ),
+			CheckoutCheck::errors( $kit->engine, 7, array( 'D6' ), '2026-11-30', '9123456789', '600099', '22 Temple Road' )
+		);
+
+		// Owner, 21 Dec 2026: with no delivery areas at all, checkout serves nobody.
+		$kit->engine->config->delivery_pincodes = array();
+		$this->assertCount( 1, $this->errors( $kit, 7, array( 'D6' ), '2026-11-30' ) );
+	}
+
 	public function test_non_plan_orders_are_ignored(): void {
 		$this->assertSame( array(), $this->errors( new TestKit(), 0, array(), '' ) );
 	}

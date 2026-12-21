@@ -20,6 +20,8 @@ final class PincodesTest extends TestCase {
 	public function test_empty_list_accepts_any_valid_pincode(): void {
 		$this->assertNull( Pincodes::refusal( '600032', array() ) );
 		$this->assertNull( Pincodes::refusal( ' 110001 ', array() ) );
+		$this->assertNotNull( Pincodes::refusal( '600032', array(), true ), 'Strict (checkout): an empty list serves nobody' );
+		$this->assertNull( Pincodes::refusal( '600032', array( '600032' ), true ) );
 	}
 
 	public function test_invalid_pincode_is_refused_even_when_the_list_is_empty(): void {

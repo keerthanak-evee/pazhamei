@@ -5,7 +5,7 @@
  *  - Only signed-in customers with a confirmed email can buy (guest checkout is off).
  *  - One plan per order.
  *  - A valid start date (rule 4).
- *  - A delivery pincode we serve (the delivery_pincodes setting; all while empty).
+ *  - A delivery pincode we serve (an active row in Delivery areas; none while the table is empty).
  *  - Trial: switch on and the customer is eligible (rule 10).
  *
  * Plain PHP on top of the Engine, so it is unit-tested; Woo\CheckoutFields
@@ -69,7 +69,7 @@ final class CheckoutCheck {
 			$errors[] = $start_error;
 		}
 
-		$pincode_error = Pincodes::refusal( $pincode, $engine->config->delivery_pincodes );
+		$pincode_error = Pincodes::refusal( $pincode, $engine->config->delivery_pincodes, true ); // Strict: Delivery areas only.
 		if ( null !== $pincode_error ) {
 			$errors[] = $pincode_error;
 		}

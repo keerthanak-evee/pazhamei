@@ -12,9 +12,9 @@
 namespace Pazhamei;
 
 use Pazhamei\Domain\EngineConfig;
-use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\Plans;
 use Pazhamei\Domain\SiteInfo;
+use Pazhamei\Services\DeliveryAreaService;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -45,7 +45,7 @@ final class Settings {
 			'trial_enabled'       => false,   // Trial pack is sold only when this is on (rule 10).
 			'auto_mark_delivered' => true,    // At 23:30, locked days not marked failed count as delivered (rule 15).
 			'service_days'        => array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat' ), // Sunday is always off (rule 1).
-			'delivery_pincodes'   => array(), // [EDIT] Pincodes we deliver to. Empty = accept any pincode.
+			'delivery_pincodes'   => array(), // Before 0.9.0: served pincodes. Moved into Delivery areas (wp_pz_delivery_areas) by the installer; kept empty.
 			'plan_includes'       => array(), // Plan code => "what's included" lines, edited in Plans & Prices. Empty = the text in Domain\Plans.
 			'store_open'          => false,   // Phase 2: OFF until go-live. While off, only administrators can reach the cart and checkout.
 			'renewal_reminder_meals' => 2,   // Phase 6: "N meals left" renewal reminder is sent when a pack reaches this many meals left.
@@ -156,7 +156,7 @@ final class Settings {
 			(bool) self::get( 'auto_mark_delivered' ),
 			(bool) self::get( 'trial_enabled' ),
 			wp_timezone(),
-			Pincodes::clean( (array) self::get( 'delivery_pincodes' ) )
+			DeliveryAreaService::served_pincodes() // Active pincodes in Delivery areas (0.9.0).
 		);
 	}
 }

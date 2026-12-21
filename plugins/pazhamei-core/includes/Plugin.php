@@ -19,6 +19,7 @@ use Pazhamei\Admin\MenuTemplatePage;
 use Pazhamei\Admin\SupportPage;
 use Pazhamei\Admin\ExportsPage;
 use Pazhamei\Emails\Boot as EmailBoot;
+use Pazhamei\Admin\DeliveryAreasPage;
 use Pazhamei\Admin\HolidaysPage;
 use Pazhamei\Admin\ManualPackPage;
 use Pazhamei\Admin\PlansPricesPage;
@@ -88,6 +89,7 @@ final class Plugin {
 		SubscriptionsPage::register(); // wp-admin: Pazhamei > Subscriptions (the owner's actions for customers).
 		ManualPackPage::register();    // wp-admin: Pazhamei > Create a pack (offline payments, granted trials).
 		HolidaysPage::register();      // wp-admin: Pazhamei > Holidays (with an impact preview).
+		DeliveryAreasPage::register(); // wp-admin: Pazhamei > Delivery areas (pincodes, charge per day; CSV).
 		SettingsPage::register();      // wp-admin: Pazhamei > Settings (cutoff, pincodes, jobs, Run lock now).
 		ExportsPage::register();       // wp-admin: Pazhamei > Exports (CSV downloads).
 		MealPostType::register();      // The pz_meal post type (menus point at meals) with its Meal details box.

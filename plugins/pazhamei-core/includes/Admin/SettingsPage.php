@@ -20,7 +20,6 @@ use DateTimeImmutable;
 use Pazhamei\Cron\JobStatus;
 use Pazhamei\Cron\Scheduler;
 use Pazhamei\Domain\Actor;
-use Pazhamei\Domain\Pincodes;
 use Pazhamei\Domain\SiteInfo;
 use Pazhamei\Services\Engine;
 use Pazhamei\Settings;
@@ -84,8 +83,6 @@ final class SettingsPage {
 			AdminUi::back( self::SLUG, array(), '', 'Menu rotation: pick 1 to 4 weeks and a start date.' );
 		}
 
-		$pincodes = preg_split( '/[\s,]+/', AdminUi::post( 'delivery_pincodes' ), -1, PREG_SPLIT_NO_EMPTY ) ?: array();
-
 		// Contact details: each is optional; SiteInfo hides anything empty or invalid.
 		$site = array();
 		foreach ( SiteInfo::KEYS as $key ) {
@@ -114,7 +111,6 @@ final class SettingsPage {
 		Settings::set( 'store_open', '' !== AdminUi::post( 'store_open' ) );
 		Settings::set( 'cutoff_time', $cutoff );
 		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
-		Settings::set( 'delivery_pincodes', Pincodes::clean( $pincodes ) );
 		Settings::set( 'renewal_reminder_meals', $meals );
 		Settings::set( 'paused_first_days', $first );
 		Settings::set( 'paused_repeat_days', $repeat );
@@ -158,7 +154,6 @@ final class SettingsPage {
 		foreach ( Scheduler::jobs() as $hook => $time ) {
 			$names[ $hook ] = $names[ $hook ] ?? $hook;
 		}
-		$pincodes = implode( ', ', Pincodes::clean( (array) Settings::get( 'delivery_pincodes' ) ) );
 		?>
 		<div class="wrap">
 			<h1>Settings</h1>
@@ -173,7 +168,7 @@ final class SettingsPage {
 					<tr><th>Store open</th><td><label><input type="checkbox" name="store_open" value="1" <?php checked( (bool) Settings::get( 'store_open' ) ); ?>> Customers can buy plans.</label><p class="description"><strong>Leave this off until go-live.</strong> While it is off, Buy shows "Opening soon" and the cart and checkout are closed to everyone except administrators (you can still test the whole flow). Registration and sign-in still work.</p></td></tr>
 					<tr><th><label for="pz-cutoff">Cutoff time (IST)</label></th><td><input type="text" id="pz-cutoff" name="cutoff_time" value="<?php echo esc_attr( (string) Settings::get( 'cutoff_time' ) ); ?>" size="6"> <span class="description">Changes for a day close at this time on the day before.</span></td></tr>
 					<tr><th>Auto-mark delivered</th><td><label><input type="checkbox" name="auto_mark_delivered" value="1" <?php checked( (bool) Settings::get( 'auto_mark_delivered' ) ); ?>> At 23:30, locked days not marked failed count as delivered.</label></td></tr>
-					<tr><th><label for="pz-pins">Served pincodes</label></th><td><textarea id="pz-pins" name="delivery_pincodes" rows="3" cols="50"><?php echo esc_textarea( $pincodes ); ?></textarea><p class="description">Six-digit pincodes, separated by commas or spaces. Register, checkout and the profile refuse other pincodes, and the Home page shows a "Do we deliver to you?" checker. <strong>While this list is empty, the checker is hidden and any valid pincode is accepted.</strong></p></td></tr>
+					<tr><th>Delivery areas</th><td><a href="<?php echo esc_url( AdminUi::url( DeliveryAreasPage::SLUG ) ); ?>">Pazhamei → Delivery areas</a><p class="description">Pincodes we deliver to, with each area's delivery charge per day.</p></td></tr>
 					<tr><th><label for="pz-meals">Renewal reminder</label></th><td>Send when <input type="number" min="1" max="10" id="pz-meals" name="renewal_reminder_meals" value="<?php echo esc_attr( (string) Settings::get( 'renewal_reminder_meals' ) ); ?>" size="3"> meals are left (09:00 IST).</td></tr>
 					<tr><th>Paused-a-while reminder</th><td>First after <input type="number" min="1" max="365" name="paused_first_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_first_days' ) ); ?>"> days paused, then every <input type="number" min="1" max="365" name="paused_repeat_days" value="<?php echo esc_attr( (string) Settings::get( 'paused_repeat_days' ) ); ?>"> days.</td></tr>
 					<tr><th><label for="pz-rotation">Menu rotation</label></th><td>
