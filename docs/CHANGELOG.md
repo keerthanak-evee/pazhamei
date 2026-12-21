@@ -13,14 +13,14 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 21 Dec 2026 (evening): admin portal approved, old Pazhamei screens leave the wp-admin menu
 
-**Live:** local (production and staging as described in PHASES.md after the deploy).
+**Live:** local and production (21 Dec ~18:25 IST, code at `d8978ce`, plugin 0.16.0, theme 0.20.0; Store open still off, site visibility unchanged). Staging gets this menu change from the `uat` push.
 
 - The whole `/manage` admin portal is approved. In wp-admin the **Pazhamei** menu now has only **Exports** (the fallback for CSV reports until Reports is built). Enquiries, Plans and Prices, Subscriptions, Create a pack, Holidays, Delivery areas, Deliveries, Settings, Menus, Weekly menu, Replace a meal, Support and the Meals list are no longer in the menu; they are still reachable by address as a fallback (for example `wp-admin/admin.php?page=pazhamei`).
 
 ---
 ## 21 Dec 2026 (night 6): admin portal /manage, step 4 (Enquiries, Support, Settings)
 
-**Live:** local and staging (21 Dec ~18:10 IST, plugin 0.16.0, theme 0.20.0; production not yet). Steps 1 to 4 of the admin portal went to staging together. Screenshots: `design/compare/admin-portal-step4/`.
+**Live:** local, staging (21 Dec ~18:10 IST) and production (21 Dec ~18:25 IST), plugin 0.16.0, theme 0.20.0. Steps 1 to 4 of the admin portal went to staging together. Screenshots: `design/compare/admin-portal-step4/`.
 
 - **Enquiries** (`/manage/enquiries`): the storefront enquiries as cards (works on a phone): plan, pincode, message, tap-to-call, status (new, contacted, converted, closed) with filter counts, notes, search and paging, and a CSV export (5 exports an hour for all exports together).
 - **Support** (`/manage/support`): tickets by status (open ones are waiting for a reply), the thread, a reply box with "Send and close" (the customer is emailed as before) and a manual status change.
