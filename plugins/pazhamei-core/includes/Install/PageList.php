@@ -100,7 +100,8 @@ final class PageList {
 			self::row( 'manage', 'Dashboard', '', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'menu', 'Menus', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'customers', 'Customers', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
-			self::row( 'enquiries', 'Enquiries', 'manage', $a, self::PHASE_ADMIN ),
+			self::row( 'enquiries', 'Enquiries', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
+			self::row( 'support', 'Support', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'subscriptions', 'Packs', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'order-list', 'Orders', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'plans', 'Plans', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
@@ -108,7 +109,7 @@ final class PageList {
 			self::row( 'areas', 'Delivery areas', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'deliveries', 'Deliveries', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 			self::row( 'users', 'Users & Roles', 'manage', $a, self::PHASE_ADMIN ),
-			self::row( 'settings', 'Settings', 'manage', $a, self::PHASE_ADMIN ),
+			self::row( 'settings', 'Settings', 'manage', $a, self::PHASE_ADMIN, self::MANAGE_TEMPLATE ),
 		);
 	}
 

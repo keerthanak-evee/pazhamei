@@ -114,6 +114,85 @@ final class EnquiryRepository {
 	}
 
 	/**
+	 * Enquiries, newest first, filtered by status and a search text (name, mobile, email,
+	 * pincode, area or message).
+	 *
+	 * @param string $status Status, or '' for all.
+	 * @param string $text   Search text, or ''.
+	 * @param int    $limit  Rows per page.
+	 * @param int    $offset Rows to skip.
+	 * @return array<int, array<string, string|null>>
+	 */
+	public static function search( string $status, string $text, int $limit, int $offset ): array {
+		global $wpdb;
+		list( $where, $args ) = self::filter_sql( $status, $text );
+		$sql = $wpdb->prepare( 'SELECT * FROM %i WHERE ' . $where . ' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', ...array_merge( array( self::table() ), $args, array( $limit, $offset ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- The WHERE text is built from fixed column names; every value is a placeholder.
+		return (array) $wpdb->get_results( $sql, ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * How many enquiries match the same filters.
+	 *
+	 * @param string $status Status, or ''.
+	 * @param string $text   Search text, or ''.
+	 */
+	public static function count_search( string $status, string $text ): int {
+		global $wpdb;
+		list( $where, $args ) = self::filter_sql( $status, $text );
+		$sql = $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE ' . $where, ...array_merge( array( self::table() ), $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- As above.
+		return (int) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * The WHERE text and values for a status and search text.
+	 *
+	 * @param string $status Status, or ''.
+	 * @param string $text   Search text, or ''.
+	 * @return array{0: string, 1: array<int, string>}
+	 */
+	private static function filter_sql( string $status, string $text ): array {
+		global $wpdb;
+		$where = array( '1 = 1' );
+		$args  = array();
+		if ( '' !== $status ) {
+			$where[] = 'status = %s';
+			$args[]  = $status;
+		}
+		if ( '' !== $text ) {
+			$like    = '%' . $wpdb->esc_like( $text ) . '%';
+			$where[] = '(name LIKE %s OR mobile LIKE %s OR email LIKE %s OR pincode LIKE %s OR area LIKE %s OR message LIKE %s)';
+			array_push( $args, $like, $like, $like, $like, $like, $like );
+		}
+		return array( implode( ' AND ', $where ), $args );
+	}
+
+	/**
+	 * One enquiry, or null.
+	 *
+	 * @param int $id Enquiry ID.
+	 * @return array<string, string|null>|null
+	 */
+	public static function find( int $id ): ?array {
+		global $wpdb;
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', self::table(), $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return is_array( $row ) ? $row : null;
+	}
+
+	/**
+	 * Change an enquiry's status and notes.
+	 *
+	 * @param int    $id     Enquiry ID.
+	 * @param string $status New status (already validated).
+	 * @param string $notes  Staff notes ('' clears them).
+	 * @return bool Whether the update ran.
+	 */
+	public static function update( int $id, string $status, string $notes ): bool {
+		global $wpdb;
+		$result = $wpdb->update( self::table(), array( 'status' => $status, 'notes' => '' === $notes ? null : $notes ), array( 'id' => $id ), array( '%s', '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return false !== $result;
+	}
+
+	/**
 	 * How many enquiries have each status.
 	 *
 	 * @return array<string, int> Status => count.

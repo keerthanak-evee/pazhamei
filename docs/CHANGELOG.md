@@ -11,6 +11,17 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026 (night 6): admin portal /manage, step 4 (Enquiries, Support, Settings)
+
+**Live:** local; staging after the deploy below (plugin 0.16.0, theme 0.20.0). Screenshots: `design/compare/admin-portal-step4/`.
+
+- **Enquiries** (`/manage/enquiries`): the storefront enquiries as cards (works on a phone): plan, pincode, message, tap-to-call, status (new, contacted, converted, closed) with filter counts, notes, search and paging, and a CSV export (5 exports an hour for all exports together).
+- **Support** (`/manage/support`): tickets by status (open ones are waiting for a reply), the thread, a reply box with "Send and close" (the customer is emailed as before) and a manual status change.
+- **Settings** (`/manage/settings`): Operations (cut-off time, Store open, Auto-mark delivered, reminder numbers, the overnight jobs' last runs), Contact (phone, WhatsApp number and message, support email and hours, delivery window, social links, FSSAI, grievance officer, Google Maps link), Sharing and story (link-preview description and image, Kitchen story), Holidays (preview the impact, add, remove) and Pages (links to edit the site's pages, administrators only). Each tab saves only its own settings.
+- The Dashboard links to new enquiries and counts the support tickets waiting.
+- Every change is in the change log. **Later:** Staff, Reports and the Email log (the wp-admin Exports screen stays as the fallback for CSV reports).
+
+---
 ## 21 Dec 2026 (night 5): admin portal /manage, step 3 (Menus)
 
 **Live:** local only (plugin 0.15.0, theme 0.19.0). Screenshots: `design/compare/admin-portal-step3/`. Not deployed.

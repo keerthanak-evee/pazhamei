@@ -935,6 +935,13 @@ Step 3 built locally (plugin 0.15.0, theme 0.19.0; 668 tests): `pz/manage-menus`
 - Left in wp-admin as hidden fallbacks until the portal is approved: Menus, Weekly menu, Replace a meal, Meals list and Settings' menu fields.
 - [ ] Deploy notes: run `install-pages` (refreshes `/manage/menu/`, trashes `/manage/meals/`) and set the page title with `wp post update <id> --post_title=Menus`.
 
+Step 3 approved by the owner (21 Dec 2026).
+
+Step 4 built locally (plugin 0.16.0, theme 0.20.0; 674 tests): `pz/manage-enquiries`, `pz/manage-support`, `pz/manage-settings`; `Services/ManageEnquiries`, `ManageSupport`, `ManageSettings`, `ExportLimit` (one hourly allowance for every CSV export); `Domain/OperationsInput`; `Rest/ManageContentController` (`/manage/enquiries`, `/manage/enquiries/export`, `/manage/support`, `/manage/settings`: nonce + `pz_manage_customers` or `pz_manage_settings`); enquiry search and update in `EnquiryRepository`. Holidays moved into Settings (owner decision 44). Browser-checked at 1440 and 375 px; tried through the UI: enquiry status and notes, a support reply with close and a status change, settings saves, holiday preview, add and remove; visitor, customer and kitchen are redirected.
+
+Owner decision (21 Dec 2026): **Staff, Reports and the Email log are Later.** They are not built; the old wp-admin Exports screen stays as the fallback for CSV reports, and Staff accounts stay in wp-admin (owner is the only admin; `pz_admin` accounts are created only once Staff exists). Also not built yet: "Create a pack" (offline payment) as an action on a customer's profile, "Convert enquiry to customer", and the Email log "Resend". The old wp-admin screens stay as hidden fallbacks until the portal is approved.
+- [ ] Deploy notes (steps 1 to 4, staging first): backup, deploy, `wp pz install-pages --skip=<four policy pages>`, set titles by hand (`/manage/` Dashboard, `/manage/subscriptions/` Packs, `/manage/menu/` Menus, `/manage/enquiries/` Enquiries); `/manage/order-list`, `/manage/plans`, `/manage/coupons`, `/manage/areas`, `/manage/deliveries`, `/manage/support` are created by the installer.
+
 - [ ] Deploy notes: on existing pages set titles by hand (`wp post update <id> --post_title=Dashboard` for `/manage/`, `Packs` for `/manage/subscriptions/`); run `wp pz install-pages` with `--skip` of the four policy pages.
 - Header "Admin" menu still lists the old placeholder pages; it is tidied when their screens exist.
 Later: ratings, saved meals, notifications bell; unserved-pincode log.

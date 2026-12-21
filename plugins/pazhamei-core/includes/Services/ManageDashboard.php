@@ -21,6 +21,7 @@ use Pazhamei\Domain\PackStatus;
 use Pazhamei\Emails\FailureLog;
 use Pazhamei\Repositories\EnquiryRepository;
 use Pazhamei\Repositories\SubscriptionRepository;
+use Pazhamei\Repositories\SupportRepository;
 use WP_User_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -88,6 +89,7 @@ final class ManageDashboard {
 			'ending'     => self::ending_soon( $today ),
 			'queued'     => count( SubscriptionRepository::search( array( 'status' => PackStatus::QUEUED ), 500 ) ),
 			'enquiries'  => (int) ( EnquiryRepository::count_by_status()['new'] ?? 0 ),
+			'support'    => (int) ( SupportRepository::counts()['open'] ?? 0 ),
 		);
 	}
 

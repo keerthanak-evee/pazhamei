@@ -12,7 +12,6 @@
 
 namespace Pazhamei\Services;
 
-use Pazhamei\Clock;
 use Pazhamei\Domain\Actor;
 use Pazhamei\Domain\RuleViolation;
 use Pazhamei\Repositories\DeliveryAreaRepository;
@@ -25,9 +24,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Delivery areas for the admin portal.
  */
 final class ManageAreas {
-
-	/** CSV exports allowed per admin per hour. */
-	public const EXPORTS_PER_HOUR = 5;
 
 	/**
 	 * Every area with its customer and pack counts.
@@ -114,10 +110,7 @@ final class ManageAreas {
 	 * @throws RuleViolation When over the hourly limit.
 	 */
 	public static function export( int $user_id ): string {
-		$limiter = new RateLimiter( new TransientStore(), self::EXPORTS_PER_HOUR, 3600 );
-		if ( ! $limiter->attempt( 'pz_rl_export_' . $user_id, Clock::now()->getTimestamp() ) ) {
-			throw new RuleViolation( 'rate_limited', 'You have exported a lot in the last hour. Please try again later.' );
-		}
+		ExportLimit::take( $user_id );
 		return DeliveryAreaService::export_csv();
 	}
 

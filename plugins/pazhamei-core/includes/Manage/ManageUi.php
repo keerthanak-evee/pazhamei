@@ -34,12 +34,15 @@ final class ManageUi {
 		array( '/manage/', 'grid', 'Dashboard' ),
 		array( '/manage/deliveries/', 'truck', 'Deliveries' ),
 		array( '/manage/customers/', 'user', 'Customers' ),
+		array( '/manage/enquiries/', 'mail', 'Enquiries' ),
+		array( '/manage/support/', 'headset', 'Support' ),
 		array( '/manage/subscriptions/', 'utensils', 'Packs' ),
 		array( '/manage/order-list/', 'receipt', 'Orders' ),
 		array( '/manage/menu/', 'sun', 'Menus' ),
 		array( '/manage/plans/', 'calendar', 'Plans' ),
 		array( '/manage/coupons/', 'diamond', 'Coupons' ),
 		array( '/manage/areas/', 'location', 'Delivery areas' ),
+		array( '/manage/settings/', 'bars', 'Settings' ),
 	);
 
 	/**

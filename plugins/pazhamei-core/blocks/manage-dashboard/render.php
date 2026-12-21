@@ -89,7 +89,8 @@ $pz_d     = ManageDashboard::build( Engine::live() );
 			<ul class="pz-m-stats">
 				<li><strong><?php echo esc_html( (string) $pz_d['orders']['count'] ); ?></strong> <?php echo esc_html( sprintf( /* translators: %s: rupees */ __( 'paid orders today (%s)', 'pazhamei-core' ), ManageUi::money( $pz_d['orders']['total'] ) ) ); ?></li>
 				<li><strong><?php echo esc_html( (string) $pz_d['signups']['today'] ); ?></strong> <?php esc_html_e( 'sign-ups today', 'pazhamei-core' ); ?></li>
-				<li><strong><?php echo esc_html( (string) $pz_d['enquiries'] ); ?></strong> <?php esc_html_e( 'new enquiries', 'pazhamei-core' ); ?></li>
+				<li><strong><?php echo esc_html( (string) $pz_d['enquiries'] ); ?></strong> <a href="<?php echo esc_url( home_url( '/manage/enquiries/?status=new' ) ); ?>"><?php esc_html_e( 'new enquiries', 'pazhamei-core' ); ?></a></li>
+				<li><strong><?php echo esc_html( (string) $pz_d['support'] ); ?></strong> <a href="<?php echo esc_url( home_url( '/manage/support/' ) ); ?>"><?php esc_html_e( 'support tickets waiting', 'pazhamei-core' ); ?></a></li>
 			</ul>
 			<span class="pz-m-sub"><?php echo esc_html( sprintf( 'Last 7 days: %d sign-ups, %d verified, %d not yet verified.', $pz_d['signups']['week'], $pz_d['signups']['verified'], $pz_d['signups']['unverified'] ) ); ?></span>
 		</section>
