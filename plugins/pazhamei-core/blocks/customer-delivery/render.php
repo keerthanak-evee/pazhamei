@@ -62,7 +62,7 @@ $pz_address  = WelcomeView::address_line(
 		<div>
 			<dt><?php esc_html_e( 'Your subscription', 'pazhamei-core' ); ?></dt>
 			<dd><?php echo esc_html( '' !== $pz_view['packLine'] ? $pz_view['packLine'] : ( $pz_view['hasPack'] ? __( 'Your next pack starts after the current one.', 'pazhamei-core' ) : __( 'You don’t have a pack yet.', 'pazhamei-core' ) ) ); ?></dd>
-			<dd><a href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Explore plans', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a></dd>
+			<dd><a href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Explore plans', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a></dd>
 		</div>
 	</dl>
 </details>

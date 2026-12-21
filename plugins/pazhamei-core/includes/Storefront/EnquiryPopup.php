@@ -12,8 +12,9 @@
  *   (Domain\EnquiryLink), for ?enquire=<plan> on any page, and for the
  *   pincode checker ("leave your details"). Without JavaScript those links
  *   simply go to the About Us form, as before.
- * - Not printed on About Us itself (its own form is on the page), on the
- *   cart and checkout, or on portal pages.
+ * - Not printed on Contact itself (its own form is on the page), on the
+ *   cart and checkout, or on portal pages, except the signed-in Meals page
+ *   (/account/meals: "Ask about trial" and the delivery-area check).
  *
  * @package Pazhamei
  */
@@ -47,7 +48,14 @@ final class EnquiryPopup {
 	 * Is this a page that gets the popup?
 	 */
 	public static function wanted(): bool {
-		if ( is_admin() || wp_is_serving_rest_request() || Portals::STOREFRONT !== PagePortal::current() ) {
+		if ( is_admin() || wp_is_serving_rest_request() ) {
+			return false;
+		}
+		$portal = PagePortal::current();
+		if ( Portals::CUSTOMER === $portal ) {
+			return is_page( 'account/meals' ); // Customers: only the Meals page ("Ask about trial", the delivery-area check), 21 Dec 2026.
+		}
+		if ( Portals::STOREFRONT !== $portal ) {
 			return false;
 		}
 		if ( is_page( 'contact' ) || is_page( 'sign-in' ) || is_page( 'register' ) ) {

@@ -74,6 +74,10 @@ final class MediaImporter {
 			'order-mixed'            => array( 'order-mixed.webp', 'Vegetable biryani with paneer masala, raita and kheer on a banana leaf' ),
 			'order-carrier'          => array( 'order-carrier.webp', 'A brass tiffin carrier on a banana leaf with dried red chillies' ),
 			'order-village'          => array( 'order-village.webp', 'A sketch of a Tamil village with a temple tower, houses, coconut palms and paddy fields' ),
+			// Meals page (/account/meals), from design/menu-plan-page. PLACEHOLDERS: the sample tray is shown only where a menu has no lunch photo of its own.
+			'menu-tray'              => array( 'menu-tray.webp', 'A sample lunch tray with five compartments: chickpea sundal, soya gravy, pumpkin poriyal, jeera rice and papaya' ),
+			'menu-banner'            => array( 'menu-banner.webp', '' ),
+			'menu-plan-badge'        => array( 'menu-plan-badge.webp', '' ),
 		);
 	}
 

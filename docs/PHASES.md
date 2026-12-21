@@ -865,6 +865,18 @@ Deployed 21 Dec 2026 (owner approved after the local checks; before 19:45 IST), 
 - Staging: backup `~/backups/pre-deliveries-staging-20261221.sql` (12 MB, chmod 600); `pz_version` 0.10.0, `marked_at` / `marked_by` present; `install-pages --skip=<policies>` created `/kitchen/deliveries/` (ID 149) and the Kitchen menu is Dashboard, Allergies, Deliveries. As `uat_kitchen` (1-hour session, destroyed afterwards) at 375 and 1440 px: the page and menu show, "No deliveries to show" (no packs on staging), no sideways scroll, no JS errors; REST list 200, marking an unknown customer 422 `not_found`, no nonce 403. PHP error log: only the known Razorpay warning.
 - Production: backup `/home/152409503/backups/pre-deliveries-20261221.sql` (4 MB, chmod 600); 0 packs; `pz_version` 0.10.0, columns present; `install-pages --skip=<policies>` created `/kitchen/deliveries/` (ID 139) and updated the Kitchen menu; the six daily jobs and the Saturday menu job unchanged (next lock 20:00 IST). Visitor: the page goes to sign-in, REST list 403. Store open off, `blog_public` unchanged (1). `/tmp/php-errors` unchanged (136 lines). Not checked on production: the page as a kitchen user (no kitchen account there; create one when the kitchen starts).
 
+### Signed-in Meals page: menu and plans (21 Dec 2026)
+
+Prompt: `docs/prompts/menu-plans-page.md`; prototype `design/menu-plan-page/Pazhamei-Box-Menu.html`. Built locally; staging and production wait for the owner's OK on the screenshots.
+
+Owner decisions:
+32. **Lunch photo is stored per weekly-menu template day** (rotation week × weekday × meal type, table `wp_pz_menu_template_photos`), copied into dated menus when drafts are generated and changeable per date (`wp_pz_menus.photo_id`). A date with no photo of its own uses the template photo, then the sample tray.
+33. **Trial card** says "Trial currently unavailable" when the switch is off OR this customer can't buy one (same wording, no reason).
+34. Only the Dashboard shows personal data. Meals and Plans are general; `/account/plans` is retired into `/account/meals/#plans`.
+35. The Enquire popup is also printed on `/account/meals` ("Ask about trial", delivery-area check).
+
+Placeholders (media keys): `menu-tray` (sample tray photo, shown where no lunch photo exists), `menu-banner` and `menu-plan-badge` (decorative). The prototype's PDF and its calorie estimates were not imported; calories come from the meals.
+
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

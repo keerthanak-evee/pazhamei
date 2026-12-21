@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "pz/plan-choices",
+	"version": "0.11.0",
+	"title": "Choose your plan (signed-in customers)",
+	"category": "widgets",
+	"icon": "money-alt",
+	"description": "The three plan cards (1 day, 6 days, 26 days) with the Veg price, a delivery-area check and the skip/pause note. Signed-in customers only; prices come from Plans & Prices.",
+	"keywords": [ "plans", "prices", "subscription" ],
+	"textdomain": "pazhamei-core",
+	"attributes": {
+		"title": { "type": "string", "default": "Choose your plan" }
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"interactivity": true,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"editorScript": "file:./editor.js",
+	"viewScriptModule": "file:./view.js",
+	"style": [ "pz-portal", "file:./style.css" ],
+	"render": "file:./render.php"
+}

@@ -71,6 +71,8 @@ final class Settings {
 			'instagram_url'       => '',
 			'facebook_url'        => '',
 			'share_image_id'      => 0,   // Media Library ID for link previews. 0 = the Home hero photo.
+			'serving_sizes'       => '',  // 21 Dec 2026: text of the "Serving sizes" popover on the Meals page. Empty = hidden.
+			'menu_pdf_id'         => 0,   // Media Library ID of the "All weeks (PDF)" menu on the Meals page. 0 = hidden.
 			'share_description'   => '',  // Link-preview description. Empty = SiteInfo::DEFAULT_DESCRIPTION.
 		);
 	}

@@ -27,6 +27,7 @@ Conventions: dates are `date` columns holding IST dates (`Y-m-d`); times are `da
 | `wp_pz_meal_ingredients` | Meal → ingredient, with grams. **Not needed (owner decision, Phase 7).** Older local sample rows may remain; nothing reads them | exists (0.3.0), unused | `CatalogSchema` |
 | `wp_pz_menu_templates` | Weekly template: one meal per cell, rotation week × weekday × meal type × plate slot (0.7.0) | exists (0.3.0), reshaped and used 0.7.0 | `CatalogSchema`, `MenuRepository` |
 | `wp_pz_menus`, `wp_pz_menu_items` | Menu for a real date × meal type, draft or published, one item per plate slot (`slot`, 0.7.0). Customers see published menus only (/account/meals, /plans). Entered in Pazhamei → Menus (Phase 8a; local sample data: `wp pz seed --only=menus`) | exists (0.3.0), slot 0.7.0 | `CatalogSchema`, `MenuRepository` |
+| `wp_pz_menu_template_photos` | Lunch photo of a template day: rotation week × weekday × meal type → attachment ID (UNIQUE `day_type`). Copied into `wp_pz_menus.photo_id` when drafts are generated; also the fallback for dates without a photo (0.11.0) | 0.11.0 | `CatalogSchema`, `MenuRepository` |
 | `wp_pz_substitutions` | Requested meal swaps and their approval. **Not needed (owner decision, Phase 7):** the owner swaps meals directly (Replace a meal) | exists (0.3.0), unused | `CatalogSchema` |
 | `wp_pz_enquiries` | Storefront enquiries | exists (0.2.0) | `EnquiryRepository` |
 | `wp_pz_delivery_areas` | Pincodes we deliver to: area name, delivery charge per day, active (0.9.0; replaces the "Served pincodes" setting) | exists (0.9.0) | `DeliveryAreaRepository` |
@@ -150,7 +151,7 @@ wp_pz_meal_ingredients (id, meal_id, ingredient_id, grams, UNIQUE (meal_id, ingr
 wp_pz_menu_templates (id, rotation_week 1-4, weekday 1-6, meal_type, slot, meal_id, sort_order,
     UNIQUE cell (rotation_week, weekday, meal_type, slot))          -- 0.7.0; old key weekday_type_meal dropped
 wp_pz_menus (id, menu_date, meal_type, status draft|published, version, published_by, published_at,
-    created_at, updated_at, UNIQUE (menu_date, meal_type))
+    photo_id (0.11.0, attachment ID, 0 = none), created_at, updated_at, UNIQUE (menu_date, meal_type))
 wp_pz_menu_items (id, menu_id, meal_id, slot, sort_order, UNIQUE (menu_id, meal_id))   -- slot 0.7.0
 wp_pz_substitutions (id, menu_id, original_meal_id, replacement_meal_id, reason, status pending|approved|rejected,
     requested_by, decided_by, decided_at, created_at)
@@ -158,7 +159,7 @@ wp_pz_substitutions (id, menu_id, original_meal_id, replacement_meal_id, reason,
 
 Not needed (owner decision, Phase 7): `wp_pz_ingredients`, `wp_pz_ingredient_allergens`, `wp_pz_meal_ingredients` and `wp_pz_substitutions`. They stay (no destructive drop) but nothing writes or reads them.
 
-Plate slots (`slot`): `grain`, `protein`, `gravy`, `vegetables`, `finish` (`Domain\MealSlots`). Menu status: `draft` or `published` (`Domain\MenuBoard`). Every menu and template change is logged in `wp_pz_change_log` (entity `menu` or `menu_template`; actions `menu_drafted`, `menu_created`, `menu_edited`, `menu_published`, `menu_unpublished`, `meal_swapped`, `template_saved`, `template_copied`).
+Plate slots (`slot`): `grain`, `protein`, `gravy`, `vegetables`, `finish` (`Domain\MealSlots`). Menu status: `draft` or `published` (`Domain\MenuBoard`). Every menu and template change is logged in `wp_pz_change_log` (entity `menu` or `menu_template`; actions `menu_drafted`, `menu_created`, `menu_edited`, `menu_published`, `menu_unpublished`, `meal_swapped`, `template_saved`, `template_copied`, `menu_photo_changed`).
 
 `meal_id` columns hold `pz_meal` post IDs. The `pz_meal` post type (`Admin\MealPostType`, administrators only, not public): title, excerpt (short description), featured image (photo), and meta `_pz_slot`, `_pz_meal_types` (array of VEG/NONVEG/MIXED), `_pz_kcal`, `_pz_protein_g`, `_pz_carbs_g`, `_pz_fat_g`, `_pz_fibre_g` (all optional), `_pz_contains` (array of `wp_pz_allergens` IDs, customer information only) and `_pz_unavailable` (0/1). Local sample meals carry `_pz_sample` (`dish-<key>`).
 

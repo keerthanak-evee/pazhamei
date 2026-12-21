@@ -94,11 +94,11 @@ final class MenuService {
 		foreach ( MenuRepository::menus_between( $dates[0], end( $dates ) ) as $menu ) {
 			$existing[ $menu['menu_date'] ][ $menu['meal_type'] ] = true;
 		}
-		$plan = MenuDrafts::plan( $dates, MenuRepository::template_cells(), $existing, self::rotation_anchor(), self::rotation_weeks(), MealCatalog::unavailable_ids() );
+		$plan = MenuDrafts::plan( $dates, MenuRepository::template_cells(), $existing, self::rotation_anchor(), self::rotation_weeks(), MealCatalog::unavailable_ids(), MenuRepository::template_photos() );
 
 		$created = 0;
 		foreach ( $plan as $menu ) {
-			$id = MenuRepository::create( $menu['date'], $menu['meal_type'], MenuBoard::DRAFT, $menu['items'], $this->engine->stamp(), $actor->id );
+			$id = MenuRepository::create( $menu['date'], $menu['meal_type'], MenuBoard::DRAFT, $menu['items'], $this->engine->stamp(), $actor->id, (int) $menu['photo_id'] );
 			if ( $id > 0 ) {
 				++$created;
 				$this->engine->log( 'menu', $id, 'menu_drafted', null, $menu, $actor, 'From the weekly template' );
@@ -113,10 +113,11 @@ final class MenuService {
 	 * @param int                                              $week  Rotation week (1 to 4).
 	 * @param array<int, array<string, array<string, int>>>   $grid  weekday => meal type => slot => meal ID (0 = empty).
 	 * @param Actor                                            $actor Who.
+	 * @param array<int, array<string, int>>                  $photos weekday => meal type => lunch photo (attachment ID, 0 = none).
 	 * @return int Cells saved.
 	 * @throws RuleViolation For a meal in the wrong slot or not suitable for the meal type.
 	 */
-	public function save_template_week( int $week, array $grid, Actor $actor ): int {
+	public function save_template_week( int $week, array $grid, Actor $actor, array $photos = array() ): int {
 		$week  = MenuRotation::clamp_weeks( $week );
 		$meals = MealCatalog::all();
 		$cells = array();
@@ -143,8 +144,17 @@ final class MenuService {
 				}
 			}
 		}
+		$clean_photos = array();
+		foreach ( $photos as $weekday => $types ) {
+			foreach ( (array) $types as $type => $photo_id ) {
+				if ( (int) $weekday >= 1 && (int) $weekday <= 6 && Plans::is_meal_type( (string) $type ) && self::is_photo( (int) $photo_id ) ) {
+					$clean_photos[ (int) $weekday ][ (string) $type ] = (int) $photo_id;
+				}
+			}
+		}
 		$before = MenuRepository::template_cells( $week );
 		MenuRepository::replace_template_week( $week, $cells );
+		MenuRepository::replace_template_photos( $week, $clean_photos );
 		$this->engine->log( 'menu_template', $week, 'template_saved', array( 'cells' => count( $before ) ), array( 'cells' => count( $cells ) ), $actor );
 		return count( $cells );
 	}
@@ -165,6 +175,7 @@ final class MenuService {
 		}
 		$cells = MenuRepository::template_cells( $from );
 		MenuRepository::replace_template_week( $to, $cells );
+		MenuRepository::replace_template_photos( $to, MenuRepository::template_photos()[ $from ] ?? array() );
 		$this->engine->log( 'menu_template', $to, 'template_copied', null, array( 'from_week' => $from, 'cells' => count( $cells ) ), $actor );
 		return count( $cells );
 	}
@@ -177,10 +188,11 @@ final class MenuService {
 	 * @param string             $meal_type VEG, NONVEG or MIXED.
 	 * @param array<string, int> $items     Slot => meal ID (0 = empty).
 	 * @param Actor              $actor     Who.
+	 * @param int|null           $photo_id  Lunch photo (attachment ID, 0 = remove it, null = leave it as it is).
 	 * @return int Menu ID.
 	 * @throws RuleViolation For a bad date, slot or meal.
 	 */
-	public function save_day( string $date, string $meal_type, array $items, Actor $actor ): int {
+	public function save_day( string $date, string $meal_type, array $items, Actor $actor, ?int $photo_id = null ): int {
 		if ( ! Dates::is_valid( $date ) || 7 === Dates::weekday( $date ) ) {
 			throw new RuleViolation( 'menu', 'Pick a date from Monday to Saturday.' );
 		}
@@ -197,15 +209,23 @@ final class MenuService {
 			}
 		}
 
+		if ( null !== $photo_id && $photo_id > 0 && ! self::is_photo( $photo_id ) ) {
+			throw new RuleViolation( 'menu', 'The lunch photo must be an image from the Media Library.' );
+		}
+
 		$menu = MenuRepository::find( $date, $meal_type );
 		if ( ! $menu ) {
-			$id = MenuRepository::create( $date, $meal_type, MenuBoard::DRAFT, $clean, $this->engine->stamp(), $actor->id );
+			$id = MenuRepository::create( $date, $meal_type, MenuBoard::DRAFT, $clean, $this->engine->stamp(), $actor->id, (int) $photo_id );
 			$this->engine->log( 'menu', $id, 'menu_created', null, array( 'date' => $date, 'meal_type' => $meal_type, 'items' => $clean ), $actor );
 			return $id;
 		}
 		if ( $menu['items'] !== $clean ) {
 			MenuRepository::replace_items( $menu['id'], $clean, $this->engine->stamp() );
 			$this->engine->log( 'menu', $menu['id'], 'menu_edited', array( 'items' => $menu['items'] ), array( 'items' => $clean ), $actor, $menu['status'] );
+		}
+		if ( null !== $photo_id && $photo_id !== $menu['photo_id'] ) {
+			MenuRepository::set_photo( $menu['id'], $photo_id, $this->engine->stamp() );
+			$this->engine->log( 'menu', $menu['id'], 'menu_photo_changed', array( 'photo_id' => $menu['photo_id'] ), array( 'photo_id' => $photo_id ), $actor, $menu['status'] );
 		}
 		return $menu['id'];
 	}
@@ -271,6 +291,15 @@ final class MenuService {
 			}
 		}
 		return $changed;
+	}
+
+	/**
+	 * Is this a Media Library image? 0 (no photo) is allowed by the callers, not here.
+	 *
+	 * @param int $photo_id Attachment ID.
+	 */
+	private static function is_photo( int $photo_id ): bool {
+		return $photo_id > 0 && wp_attachment_is_image( $photo_id );
 	}
 
 	/**

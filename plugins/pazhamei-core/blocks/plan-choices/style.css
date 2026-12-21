@@ -1,0 +1,251 @@
+/* pz/plan-choices: "Choose your plan" on the signed-in Meals page (owner prototype, 21 Dec 2026). Phone first. */
+html:has(.pz-plans) {
+	scroll-behavior: smooth;
+}
+
+.pz-plans {
+	--pz-maroon: var(--wp--preset--color--hero-maroon, #470d0d);
+	--pz-ink: var(--wp--preset--color--espresso, #211b18);
+	scroll-margin-top: 90px;
+	padding-top: 28px;
+	border-top: 1px solid #e0d8c5;
+	color: var(--pz-ink);
+}
+
+.pz-plans__intro {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 14px;
+	margin-bottom: 20px;
+}
+
+.pz-plans__intro h2 {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(1.9rem, 4.5vw, 2.7rem);
+	line-height: 1.1;
+	color: var(--pz-maroon);
+}
+
+.pz-plans__intro p {
+	margin: 8px 0 0;
+	color: #5e655c;
+}
+
+.pz-plans__pin {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 20px;
+	border: 1px solid #b39a76;
+	border-radius: 99px;
+	background: transparent;
+	color: var(--pz-maroon);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.pz-plans__pin:hover {
+	background: #f4ece0;
+}
+
+.pz-plans__cards {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+}
+
+.pz-plans__card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+	padding: 26px;
+	overflow: hidden;
+	isolation: isolate;
+	background: #fffefa;
+	border: 1px solid #e3dac9;
+	border-radius: 22px;
+}
+
+.pz-plans__card--featured {
+	color: #fffef7;
+	background: linear-gradient(120deg, #5b090b, var(--pz-maroon));
+	border-color: transparent;
+}
+
+.pz-plans__card--monthly {
+	background: #faedce;
+}
+
+.pz-plans__badge {
+	position: absolute;
+	top: 12px;
+	right: 14px;
+	z-index: -1;
+	width: 72px;
+	height: auto;
+}
+
+.pz-plans__duration {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-weight: 650;
+	color: #91611f;
+}
+
+.pz-plans__card--featured .pz-plans__duration {
+	color: #f3d89a;
+}
+
+.pz-plans__card h3 {
+	margin: 22px 0 6px;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(1.7rem, 3vw, 2rem);
+	font-weight: 600;
+	line-height: 1.15;
+	color: inherit;
+}
+
+.pz-plans__text {
+	margin: 0 0 20px;
+	opacity: 0.88;
+}
+
+.pz-plans__price {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 12px;
+	min-height: 42px;
+	margin: auto 0 18px;
+}
+
+.pz-plans__price strong {
+	font-size: 1.9rem;
+	font-weight: 700;
+	letter-spacing: -0.03em;
+}
+
+.pz-plans__price span {
+	font-size: 0.95rem;
+}
+
+.pz-plans__from {
+	text-transform: lowercase;
+	opacity: 0.8;
+}
+
+.pz-plans__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	box-sizing: border-box;
+	min-height: 48px;
+	padding: 0 24px;
+	border: 1px solid var(--pz-maroon);
+	border-radius: 99px;
+	background: var(--pz-maroon);
+	color: #fff8e9;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.pz-plans__btn:hover,
+.pz-plans__btn:focus-visible {
+	background: #5b090b;
+	color: #fff8e9;
+}
+
+.pz-plans__btn--honey {
+	border-color: var(--wp--preset--color--brass, #d8ae69);
+	background: var(--wp--preset--color--brass, #d8ae69);
+	color: #2b1b0c;
+}
+
+.pz-plans__btn--honey:hover,
+.pz-plans__btn--honey:focus-visible {
+	background: #f3d89a;
+	color: #2b1b0c;
+}
+
+.pz-plans__btn--outline {
+	background: transparent;
+	color: var(--pz-maroon);
+	border-color: #b39a76;
+}
+
+.pz-plans__btn--outline:hover,
+.pz-plans__btn--outline:focus-visible {
+	background: #f4ece0;
+	color: var(--pz-maroon);
+}
+
+.pz-plans__btn--off {
+	border-color: #cfc6b6;
+	background: #ece5d8;
+	color: #7a6f5e;
+	cursor: not-allowed;
+}
+
+.pz-plans__fine {
+	margin: 18px 0 0;
+	font-size: 0.9rem;
+	color: #656b5e;
+	text-align: center;
+}
+
+.pz-plans__dialog {
+	width: min(480px, 94vw);
+	padding: 22px;
+	background: #fffaf0;
+	border: 0;
+	border-radius: 20px;
+	box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+
+.pz-plans__dialog::backdrop {
+	background: rgb(33 27 24 / 0.55);
+}
+
+.pz-plans__close {
+	display: grid;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	margin: 0 0 6px auto;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--pz-maroon);
+	cursor: pointer;
+}
+
+@media (min-width: 760px) {
+	.pz-plans__intro {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+}
+
+@media (min-width: 960px) {
+	.pz-plans__cards {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 18px;
+	}
+}
+
+.pz-plans :focus-visible {
+	outline: 3px solid #c58122;
+	outline-offset: 3px;
+}

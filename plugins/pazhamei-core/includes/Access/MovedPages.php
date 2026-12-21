@@ -7,6 +7,7 @@
  * - /about-us/?plan=… -> /contact/?plan=…#contact (old Enquire buttons; a bare
  *   /about-us/#contact is sent on by a small script, as the server never sees "#")
  * - /register/       -> /sign-in/?view=register (Sign up is the Register tab of /sign-in, 10 Dec 2026)
+ * - /account/plans/  -> /account/meals/#plans (the plans are a section of the Meals page, 21 Dec 2026)
  *
  * Any query string is kept, so /enquire/?plan=6-day lands on
  * /contact/?plan=6-day#contact with the plan pre-selected.
@@ -36,6 +37,7 @@ final class MovedPages {
 		'register'           => array( '/sign-in/?view=register', '' ), // A new path may carry its own query.
 		'kitchen/production' => array( '/kitchen/', '' ), // Not needed (owner decision, Phase 7).
 		'kitchen/dispatch'   => array( '/kitchen/', '' ),
+		'account/plans'      => array( '/account/meals/', 'plans' ), // The signed-in plans now sit on the Meals page (21 Dec 2026).
 	);
 
 	/**

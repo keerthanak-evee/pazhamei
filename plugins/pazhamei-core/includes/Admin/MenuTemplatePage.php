@@ -79,6 +79,14 @@ final class MenuTemplatePage {
 		$week = MenuRotation::clamp_weeks( AdminUi::post( 'week' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Nonce checked above; every value is cast to int below and checked by MenuService.
 		$raw  = isset( $_POST['cell'] ) && is_array( $_POST['cell'] ) ? wp_unslash( $_POST['cell'] ) : array();
+		$photos = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Nonce checked above; every value is cast to int and checked by MenuService.
+		$raw_photos = isset( $_POST['photo'] ) && is_array( $_POST['photo'] ) ? wp_unslash( $_POST['photo'] ) : array();
+		foreach ( (array) $raw_photos as $weekday => $types ) {
+			foreach ( (array) $types as $type => $photo ) {
+				$photos[ (int) $weekday ][ strtoupper( sanitize_key( (string) $type ) ) ] = absint( $photo );
+			}
+		}
 		$grid = array();
 		foreach ( (array) $raw as $weekday => $types ) {
 			foreach ( (array) $types as $type => $slots ) {
@@ -89,7 +97,7 @@ final class MenuTemplatePage {
 			}
 		}
 		try {
-			$saved = Engine::live()->menus()->save_template_week( $week, $grid, AdminUi::actor() );
+			$saved = Engine::live()->menus()->save_template_week( $week, $grid, AdminUi::actor(), $photos );
 		} catch ( RuleViolation $violation ) {
 			AdminUi::back( self::SLUG, array( 'week' => $week ), '', $violation->getMessage() . ' Nothing was saved.' );
 		} catch ( Throwable $error ) {
@@ -122,7 +130,8 @@ final class MenuTemplatePage {
 		$weeks = MenuService::rotation_weeks();
 		$week  = min( $weeks, MenuRotation::clamp_weeks( AdminUi::get( 'week' ) ?: 1 ) );
 		$meals = MealCatalog::all();
-		$cells = array();
+		$photos = MenuRepository::template_photos()[ $week ] ?? array();
+		$cells  = array();
 		foreach ( MenuRepository::template_cells( $week ) as $cell ) {
 			$cells[ $cell['weekday'] ][ $cell['meal_type'] ][ $cell['slot'] ] = $cell['meal_id'];
 		}
@@ -134,6 +143,7 @@ final class MenuTemplatePage {
 				The dishes for each day, used when <a href="<?php echo esc_url( AdminUi::url( MenusPage::SLUG ) ); ?>">drafts are generated</a>.
 				The menu rotates over <strong><?php echo esc_html( (string) $weeks ); ?> week<?php echo 1 === $weeks ? '' : 's'; ?></strong>
 				(change it in <a href="<?php echo esc_url( AdminUi::url( SettingsPage::SLUG ) ); ?>">Settings</a>).
+				The lunch photo is the filled tray for that day; it is copied into the drafts made from this week (change it later on a single date under Menus), and shown on dates whose menu has no photo of its own.
 				Each box only lists dishes in that plate slot that are marked suitable for that meal type; add or change dishes under <a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . MealPostType::TYPE ) ); ?>">Meals</a>.
 			</p>
 
@@ -159,6 +169,7 @@ final class MenuTemplatePage {
 						<table class="widefat striped" style="min-width:900px">
 							<thead><tr><th style="width:8em">Day</th>
 								<?php foreach ( MealSlots::ALL as $slot_label ) : ?><th><?php echo esc_html( $slot_label ); ?></th><?php endforeach; ?>
+								<th>Lunch photo</th>
 							</tr></thead>
 							<tbody>
 								<?php foreach ( self::WEEKDAYS as $weekday => $day_name ) : ?>
@@ -172,6 +183,7 @@ final class MenuTemplatePage {
 												?>
 											</td>
 										<?php endforeach; ?>
+										<td><?php AdminUi::photo_field( 'photo[' . $weekday . '][' . strtolower( $code ) . ']', (int) ( $photos[ $weekday ][ $code ] ?? 0 ), 56 ); ?></td>
 									</tr>
 								<?php endforeach; ?>
 							</tbody>

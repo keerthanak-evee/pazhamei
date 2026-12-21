@@ -1,18 +1,22 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "pz/menu-week",
-	"version": "0.6.0",
-	"title": "Menu of the week",
+	"name": "pz/lunch-menu",
+	"version": "0.11.0",
+	"title": "Lunch menu (signed-in customers)",
 	"category": "widgets",
 	"icon": "food",
-	"description": "This week's menu for Veg, Non-Veg and Mixed side by side, with photos, calories, protein and allergens. The customer's own meal type is highlighted.",
-	"keywords": [ "menu", "meals", "week" ],
+	"description": "The published weekly lunch menus with a tray photo, the five compartments, calories and a week selector. Signed-in customers only; shows no personal data.",
+	"keywords": [ "menu", "lunch", "week", "meals" ],
 	"textdomain": "pazhamei-core",
+	"attributes": {
+		"title": { "type": "string", "default": "Lunch menu" }
+	},
 	"supports": {
 		"html": false,
 		"multiple": false,
 		"interactivity": true,
+		"align": [ "wide", "full" ],
 		"spacing": { "margin": true, "padding": true }
 	},
 	"editorScript": "file:./editor.js",

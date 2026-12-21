@@ -1,0 +1,678 @@
+/* pz/lunch-menu: the Lunch menu on the signed-in Meals page (owner prototype, 21 Dec 2026). Phone first. Colours and fonts come from the theme. */
+.pz-lunch {
+	--pz-ink: var(--wp--preset--color--espresso, #211b18);
+	--pz-maroon: var(--wp--preset--color--hero-maroon, #470d0d);
+	--pz-accent: var(--wp--preset--color--brass, #d8ae69);
+	--pz-line: #e2d3bc;
+	--pz-paper: #fffaf0;
+	color: var(--pz-ink);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 18px;
+}
+
+.pz-lunch button,
+.pz-lunch summary {
+	font: inherit;
+	cursor: pointer;
+}
+
+.pz-lunch__heading {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.pz-lunch__title {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(2.2rem, 6vw, 3.3rem);
+	line-height: 1.05;
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* Veg / Non-Veg / Mixed and the week picker: two pills. */
+.pz-lunch__diet,
+.pz-lunch__weeks {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	background: #f4ece0;
+	border: 1px solid var(--pz-line);
+	border-radius: 99px;
+}
+
+.pz-lunch__weeks {
+	background: #fff;
+}
+
+.pz-lunch__diet button {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 99px;
+	background: transparent;
+	color: var(--pz-ink);
+	font-weight: 600;
+}
+
+.pz-lunch__diet button[aria-pressed='true'] {
+	background: var(--pz-maroon);
+	color: #fff8e9;
+}
+
+.pz-lunch__diet button:not([aria-pressed='true']):hover,
+.pz-lunch__weeks button:not(:disabled):hover {
+	background: #eadfcd;
+}
+
+.pz-lunch__weeks button {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__weeks button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.pz-lunch__weeks label {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 6px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pz-lunch__weeks select {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.pz-lunch__arrow {
+	display: inline-grid;
+	line-height: 0;
+}
+
+.pz-lunch__arrow--left {
+	transform: rotate(90deg);
+}
+
+.pz-lunch__arrow--right {
+	transform: rotate(-90deg);
+}
+
+.pz-lunch__empty {
+	margin: 0;
+	padding: 32px 20px;
+	text-align: center;
+	background: var(--pz-paper);
+	border: 1px solid var(--pz-line);
+	border-radius: 18px;
+	font-size: 1.1rem;
+}
+
+/* ---- The day card ---- */
+.pz-lunch__spot {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow: hidden;
+	background: linear-gradient(115deg, #fff5dd, #fffaf0 95%);
+	border: 1px solid #eadac0;
+	border-radius: 22px;
+}
+
+.pz-lunch__stage {
+	position: relative;
+	background: var(--wp--preset--color--leaf-dark, #152d20);
+}
+
+.pz-lunch__tray {
+	position: relative;
+	aspect-ratio: 4 / 3;
+}
+
+.pz-lunch__tray img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.pz-lunch__tray-empty {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	margin: 0;
+	padding: 24px;
+	text-align: center;
+	color: #fff8e9;
+}
+
+/* Numbered badges at the bottom-right corner of each compartment of the standard tray. */
+.pz-lunch__badge,
+.pz-lunch__num {
+	display: inline-grid;
+	place-items: center;
+	border-radius: 50%;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.pz-lunch__badge {
+	position: absolute;
+	width: clamp(24px, 5.2%, 34px);
+	aspect-ratio: 1;
+	padding: 0;
+	translate: calc(-100% - 6px) calc(-100% - 6px);
+	border: 1px solid #f1d99a;
+	background: #fff8e6;
+	color: var(--pz-maroon);
+	font-size: clamp(12px, 2.4vw, 16px);
+	box-shadow: 0 1px 6px rgb(61 32 13 / 0.45);
+}
+
+.pz-lunch__badge.is-lit,
+.pz-lunch__badge:focus-visible {
+	background: var(--pz-maroon);
+	color: #fff;
+	scale: 1.12;
+}
+
+.pz-lunch__day-arrow {
+	position: absolute;
+	top: 50%;
+	left: 8px;
+	translate: 0 -50%;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid rgb(249 237 204 / 0.6);
+	border-radius: 50%;
+	background: rgb(71 13 13 / 0.88);
+	color: #fff8de;
+}
+
+.pz-lunch__day-arrow--next {
+	left: auto;
+	right: 8px;
+}
+
+.pz-lunch__day-arrow:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.pz-lunch__info {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 20px 18px 22px;
+}
+
+.pz-lunch__day-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding-bottom: 14px;
+	border-bottom: 1px solid #e2d5bb;
+}
+
+.pz-lunch__day-title h2 {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(1.7rem, 4vw, 2.3rem);
+	line-height: 1.1;
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__kcal {
+	padding: 7px 14px;
+	border-radius: 99px;
+	background: #fce9c6;
+	color: #81401b;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.pz-lunch__row {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr) auto;
+	grid-template-areas: 'num label energy' 'num dish energy';
+	column-gap: 12px;
+	align-items: center;
+	padding: 10px 0;
+	border-radius: 9px;
+}
+
+.pz-lunch__row + .pz-lunch__row {
+	border-top: 1px solid #e9e1cd;
+}
+
+.pz-lunch__row .pz-lunch__num {
+	grid-area: num;
+}
+
+.pz-lunch__row .pz-lunch__label {
+	grid-area: label;
+}
+
+.pz-lunch__row strong {
+	grid-area: dish;
+}
+
+.pz-lunch__row .pz-lunch__energy {
+	grid-area: energy;
+}
+
+.pz-lunch__row.is-lit {
+	background: #f1e6d2;
+	box-shadow: 0 0 0 5px #f1e6d2;
+}
+
+.pz-lunch__num {
+	width: 26px;
+	height: 26px;
+	background: #f6e5bd;
+	color: #795122;
+	font-size: 14px;
+}
+
+.pz-lunch__row.is-lit .pz-lunch__num {
+	background: var(--pz-maroon);
+	color: #fff;
+}
+
+.pz-lunch__label,
+.pz-lunch__energy {
+	font-size: 0.9rem;
+	color: #74664e;
+}
+
+.pz-lunch__row strong {
+	font-size: 1.02rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.pz-lunch__energy {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.pz-lunch__rows-empty {
+	margin: 14px 0 0;
+}
+
+.pz-lunch__contains {
+	margin: 6px 0 0;
+	font-size: 0.85rem;
+	color: #74664e;
+}
+
+.pz-lunch__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 22px;
+	padding-top: 18px;
+}
+
+.pz-lunch__btn,
+.pz-lunch__choose summary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 46px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: 99px;
+	background: var(--pz-maroon);
+	color: #fff8e9;
+	font-weight: 650;
+	list-style: none;
+}
+
+.pz-lunch__choose summary::-webkit-details-marker {
+	display: none;
+}
+
+.pz-lunch__choose {
+	position: relative;
+}
+
+.pz-lunch__choose[open] summary svg {
+	transform: rotate(180deg);
+}
+
+.pz-lunch__choose ul {
+	position: absolute;
+	z-index: 5;
+	left: 0;
+	bottom: calc(100% + 6px);
+	min-width: 100%;
+	margin: 0;
+	padding: 6px;
+	list-style: none;
+	background: #fff;
+	border: 1px solid var(--pz-line);
+	border-radius: 14px;
+	box-shadow: 0 8px 24px rgb(61 32 13 / 0.18);
+}
+
+.pz-lunch__choose li a {
+	display: block;
+	padding: 10px 16px;
+	border-radius: 10px;
+	color: var(--pz-ink);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pz-lunch__choose li a:hover,
+.pz-lunch__choose li a:focus-visible {
+	background: #f4ece0;
+}
+
+.pz-lunch__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--pz-maroon);
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+.pz-lunch__i {
+	display: inline-grid;
+	place-items: center;
+	width: 18px;
+	height: 18px;
+	border: 1.5px solid currentcolor;
+	border-radius: 50%;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	text-decoration: none;
+}
+
+/* ---- Week lunches ---- */
+.pz-lunch__week-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-top: 8px;
+}
+
+.pz-lunch__week-head h2 {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__days {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+@media (min-width: 640px) {
+	.pz-lunch__days {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1100px) {
+	.pz-lunch__days {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 14px;
+	}
+}
+
+.pz-lunch__daycard {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 12px 12px 14px;
+	text-align: center;
+	color: var(--pz-ink);
+	background: #fffefa;
+	border: 1px solid #e4dfd0;
+	border-radius: 16px;
+	transition: transform 0.2s, border-color 0.2s;
+}
+
+.pz-lunch__daycard:hover {
+	transform: translateY(-2px);
+	border-color: #bba17a;
+}
+
+.pz-lunch__daycard[aria-pressed='true'] {
+	border-color: var(--pz-maroon);
+	box-shadow: inset 0 0 0 1px var(--pz-maroon);
+	background: #fbf0e4;
+}
+
+.pz-lunch__weekday {
+	font-weight: 700;
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__thumb {
+	display: block;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	border-radius: 10px;
+	background: #f1e6d2;
+}
+
+.pz-lunch__thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.pz-lunch__daycard strong {
+	font-size: 0.95rem;
+	font-weight: 600;
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+.pz-lunch__daycard small {
+	margin-top: auto;
+	font-size: 0.85rem;
+	color: #696b5b;
+}
+
+.pz-lunch__extra {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	font-size: 0.9rem;
+	color: #656b5e;
+}
+
+.pz-lunch__extra a {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--pz-maroon);
+	font-weight: 600;
+	text-underline-offset: 4px;
+}
+
+.pz-lunch__down {
+	display: inline-grid;
+	transform: rotate(90deg);
+}
+
+/* ---- Pop-ups ---- */
+.pz-lunch__dialog {
+	width: min(960px, 94vw);
+	max-height: 90vh;
+	padding: 20px;
+	color: var(--pz-ink);
+	background: #fffaf0;
+	border: 0;
+	border-radius: 20px;
+	box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
+}
+
+.pz-lunch__dialog--small {
+	width: min(440px, 94vw);
+}
+
+.pz-lunch__dialog::backdrop {
+	background: rgb(33 27 24 / 0.55);
+}
+
+.pz-lunch__dialog-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.pz-lunch__dialog-head h2 {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: 1.6rem;
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__dialog-head button {
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--pz-maroon);
+}
+
+.pz-lunch__table-wrap {
+	overflow-x: auto;
+}
+
+.pz-lunch__table {
+	width: 100%;
+	min-width: 720px;
+	border-collapse: collapse;
+	font-size: 0.92rem;
+}
+
+.pz-lunch__table th,
+.pz-lunch__table td {
+	padding: 9px 10px;
+	text-align: left;
+	vertical-align: top;
+	border-bottom: 1px solid #e9e1cd;
+}
+
+.pz-lunch__table thead th {
+	color: #74664e;
+	font-weight: 600;
+}
+
+.pz-lunch__table tbody th button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--pz-maroon);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.pz-lunch__note {
+	margin: 12px 0 0;
+	font-size: 0.85rem;
+	color: #74664e;
+}
+
+/* ---- Wider screens ---- */
+@media (min-width: 760px) {
+	.pz-lunch__heading {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.pz-lunch__spot {
+		grid-template-columns: 47% minmax(0, 1fr);
+	}
+
+	.pz-lunch__info {
+		padding: 28px 34px;
+	}
+
+	.pz-lunch__row {
+		grid-template-columns: 28px minmax(96px, 22%) minmax(0, 1fr) auto;
+		grid-template-areas: 'num label dish energy';
+	}
+}
+
+.pz-lunch :focus-visible {
+	outline: 3px solid #c58122;
+	outline-offset: 3px;
+}
+
+.pz-lunch__table td:last-child {
+	white-space: nowrap;
+}
+
+.pz-lunch__diet button {
+	white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+	.pz-lunch__diet button {
+		padding: 0 11px;
+		gap: 5px;
+	}
+}

@@ -38,6 +38,14 @@ final class MovedPagesTest extends TestCase {
 		$this->assertSame( '/shop-site/sign-in/?view=register', '/shop-site' . MovedPages::target( '/shop-site/register/', '/shop-site/' ) );
 	}
 
+	public function test_old_signed_in_plans_page_goes_to_the_plans_section_of_meals(): void {
+		$this->assertSame( '/account/meals/#plans', MovedPages::target( '/account/plans/' ) );
+		$this->assertSame( '/account/meals/#plans', MovedPages::target( '/account/plans' ) );
+		$this->assertSame(
+			'<a href="/account/meals/#plans">Buy</a>',
+			MovedPages::rewrite_links( '<a href="/account/plans/">Buy</a>', self::HOME )
+		);
+	}
 	public function test_old_register_links_are_rewritten(): void {
 		$this->assertSame(
 			'<a href="/sign-in/?view=register">Sign up</a> <a href="' . self::HOME . '/sign-in/?view=register">x</a>',
@@ -46,7 +54,7 @@ final class MovedPagesTest extends TestCase {
 	}
 
 	public function test_other_pages_do_not_move(): void {
-		foreach ( array( '/', '/about-us/', '/plans/', '/enquire-now/', '/enquire/extra/', '/faq/?enquire=1', '/account/plans/', '/sign-in/', '/sign-in/?view=register', '/register-now/' ) as $uri ) {
+		foreach ( array( '/', '/about-us/', '/plans/', '/enquire-now/', '/enquire/extra/', '/faq/?enquire=1', '/account/meals/', '/sign-in/', '/sign-in/?view=register', '/register-now/' ) as $uri ) {
 			$this->assertSame( '', MovedPages::target( $uri ), $uri );
 		}
 	}

@@ -3,31 +3,43 @@
  * Title: Customer: Meals
  * Slug: pazhamei/account-meals
  * Categories: pazhamei-account
- * Description: /account/meals. Hero, the three meal-type cards and the weekly menu table (this week and next week), with your meal type marked.
+ * Description: /account/meals. The Lunch menu (tabs, weeks, day card), "Choose your plan" (#plans) and the "Ask the Porur kitchen" banner. General information only; nothing personal.
  * Viewport Width: 1400
  *
  * @package pazhamei-theme
  */
 
 ?>
-<!-- wp:group {"align":"full","className":"pz-page-hero","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|50"}}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group alignfull pz-page-hero" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--50)"><!-- wp:columns {"verticalAlignment":"center","align":"wide","style":{"spacing":{"blockGap":{"left":"8%"}}}} -->
-<div class="wp-block-columns alignwide are-vertically-aligned-center"><!-- wp:column {"verticalAlignment":"center","width":"56%","className":"pz-reveal"} -->
-<div class="wp-block-column is-vertically-aligned-center pz-reveal" style="flex-basis:56%"><!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Our rotating<br><em>lunch menu</em></h1>
+<!-- wp:group {"align":"full","className":"pz-meals-page","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained","contentSize":"1340px"}} -->
+<div class="wp-block-group alignfull pz-meals-page" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--70)"><!-- wp:pz/lunch-menu /-->
+
+<!-- wp:pz/plan-choices {"style":{"spacing":{"margin":{"top":"var:preset|spacing|60"}}}} /-->
+
+<!-- wp:group {"className":"pz-ask","style":{"spacing":{"margin":{"top":"var:preset|spacing|60"}}},"layout":{"type":"default"}} -->
+<div class="wp-block-group pz-ask" style="margin-top:var(--wp--preset--spacing--60)"><!-- wp:group {"className":"pz-ask__inner","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+<div class="wp-block-group pz-ask__inner"><!-- wp:group {"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">Ask the Porur kitchen</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Monday to Saturday lunches from Porur. See the dishes in each box, with calories and allergens, for this week and the next.</p>
+<p>Check delivery, ingredients or allergies before ordering.</p>
 <!-- /wp:paragraph --></div>
-<!-- /wp:column -->
-
-<!-- wp:column {"verticalAlignment":"center","width":"44%"} -->
-<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:44%"><?php echo pz_theme_image_block( 'hero-lunch', 'is-style-pz-arch' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?></div>
-<!-- /wp:column --></div>
-<!-- /wp:columns --></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained","contentSize":"1200px"}} -->
-<div class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--70)"><!-- wp:pz/menu-week /--></div>
+<!-- wp:group {"className":"pz-ask__actions","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
+<div class="wp-block-group pz-ask__actions"><!-- wp:paragraph {"className":"pz-if-phone pz-ask__phone"} -->
+<p class="pz-if-phone pz-ask__phone"><a data-pz="phone" href="tel:+919884210108">9884210108</a></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons {"className":"pz-if-whatsapp"} -->
+<div class="wp-block-buttons pz-if-whatsapp"><!-- wp:button -->
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" data-pz="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group -->
+
+<?php echo pz_theme_image_block( 'menu-banner', 'pz-ask__art', '-' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside the helper. ?></div>
+<!-- /wp:group --></div>
 <!-- /wp:group -->

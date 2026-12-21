@@ -46,7 +46,7 @@ final class PageList {
 	);
 
 	/** Pages no longer needed: the installer moves them to the Trash if nobody edited them. */
-	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch', 'register' ); // register: now the Register tab of /sign-in (10 Dec 2026).
+	public const RETIRED = array( 'enquire', 'kitchen/production', 'kitchen/dispatch', 'register', 'account/plans' ); // account/plans: now a section of /account/meals (21 Dec 2026). register: now the Register tab of /sign-in (10 Dec 2026).
 
 	/**
 	 * All pages, parents listed before their children.
@@ -75,7 +75,6 @@ final class PageList {
 			// Customer portal: /account/...
 			self::row( 'account', 'My account', '', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'meals', 'Meals', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
-			self::row( 'plans', 'Plans', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'profile', 'Profile', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'support', 'Support', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
@@ -118,7 +117,7 @@ final class PageList {
 			Portals::CUSTOMER   => array(
 				'Home'      => 'account',
 				'Meals'     => 'account/meals',
-				'Plans'     => 'account/plans',
+				'Plans'     => 'account/meals#plans', // A part of the Meals page (21 Dec 2026).
 				'Dashboard' => 'account/dashboard',
 				'Support'   => 'account/support',
 			),

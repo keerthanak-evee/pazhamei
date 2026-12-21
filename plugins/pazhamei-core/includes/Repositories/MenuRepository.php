@@ -79,6 +79,74 @@ final class MenuRepository {
 		);
 	}
 
+	/**
+	 * The template's lunch photos: rotation week => weekday => meal type => attachment ID.
+	 *
+	 * @return array<int, array<int, array<string, int>>>
+	 */
+	public static function template_photos(): array {
+		$out = array();
+		foreach ( Db::results( Db::wpdb()->prepare( 'SELECT rotation_week, weekday, meal_type, photo_id FROM %i', Db::table( 'menu_template_photos' ) ) ) as $r ) {
+			$out[ (int) $r['rotation_week'] ][ (int) $r['weekday'] ][ (string) $r['meal_type'] ] = (int) $r['photo_id'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Replace one rotation week's lunch photos.
+	 *
+	 * @param int                                 $week   Rotation week.
+	 * @param array<int, array<string, int>>      $photos weekday => meal type => attachment ID (0 = none).
+	 */
+	public static function replace_template_photos( int $week, array $photos ): void {
+		( new WpdbTransaction() )->run(
+			static function () use ( $week, $photos ) {
+				Db::query( Db::wpdb()->prepare( 'DELETE FROM %i WHERE rotation_week = %d', Db::table( 'menu_template_photos' ), $week ) );
+				foreach ( $photos as $weekday => $types ) {
+					foreach ( $types as $type => $photo_id ) {
+						if ( (int) $photo_id > 0 ) {
+							Db::insert(
+								Db::table( 'menu_template_photos' ),
+								array(
+									'rotation_week' => $week,
+									'weekday'       => (int) $weekday,
+									'meal_type'     => (string) $type,
+									'photo_id'      => (int) $photo_id,
+								)
+							);
+						}
+					}
+				}
+			}
+		);
+	}
+
+	/**
+	 * Lunch photos of the dated menus (any status): date => meal type => attachment ID.
+	 *
+	 * @param string $from 'Y-m-d'.
+	 * @param string $to   'Y-m-d'.
+	 * @return array<string, array<string, int>>
+	 */
+	public static function menu_photos( string $from, string $to ): array {
+		$out = array();
+		foreach ( Db::results( Db::wpdb()->prepare( 'SELECT menu_date, meal_type, photo_id FROM %i WHERE photo_id > 0 AND menu_date BETWEEN %s AND %s', Db::table( 'menus' ), $from, $to ) ) as $r ) {
+			$out[ (string) $r['menu_date'] ][ (string) $r['meal_type'] ] = (int) $r['photo_id'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Set a dated menu's lunch photo (0 = none).
+	 *
+	 * @param int    $menu_id  Menu ID.
+	 * @param int    $photo_id Attachment ID.
+	 * @param string $now      'Y-m-d H:i:s'.
+	 */
+	public static function set_photo( int $menu_id, int $photo_id, string $now ): void {
+		Db::query( Db::wpdb()->prepare( 'UPDATE %i SET photo_id = %d, updated_at = %s WHERE id = %d', Db::table( 'menus' ), $photo_id, $now, $menu_id ) );
+	}
+
 	/* ---------- Dated menus ---------- */
 
 	/**
@@ -91,7 +159,7 @@ final class MenuRepository {
 	public static function menus_between( string $from, string $to ): array {
 		$menus = Db::results(
 			Db::wpdb()->prepare(
-				'SELECT id, menu_date, meal_type, status, version, published_at FROM %i WHERE menu_date BETWEEN %s AND %s ORDER BY menu_date, meal_type',
+				'SELECT id, menu_date, meal_type, status, version, published_at, photo_id FROM %i WHERE menu_date BETWEEN %s AND %s ORDER BY menu_date, meal_type',
 				Db::table( 'menus' ),
 				$from,
 				$to
@@ -106,6 +174,7 @@ final class MenuRepository {
 				'status'       => (string) $m['status'],
 				'version'      => (int) $m['version'],
 				'published_at' => $m['published_at'],
+				'photo_id'     => (int) $m['photo_id'],
 				'items'        => array(),
 			);
 		}
@@ -185,10 +254,11 @@ final class MenuRepository {
 	 * @param array<string, int> $items     Slot => meal ID.
 	 * @param string             $now       'Y-m-d H:i:s'.
 	 * @param int                $user_id   Who (for published_by).
+	 * @param int                $photo_id  Lunch photo (attachment ID, 0 = none).
 	 */
-	public static function create( string $date, string $meal_type, string $status, array $items, string $now, int $user_id ): int {
+	public static function create( string $date, string $meal_type, string $status, array $items, string $now, int $user_id, int $photo_id = 0 ): int {
 		return (int) ( new WpdbTransaction() )->run(
-			static function () use ( $date, $meal_type, $status, $items, $now, $user_id ) {
+			static function () use ( $date, $meal_type, $status, $items, $now, $user_id, $photo_id ) {
 				$published = 'published' === $status;
 				try {
 					$id = Db::insert(
@@ -200,6 +270,7 @@ final class MenuRepository {
 							'version'      => 1,
 							'published_by' => $published ? $user_id : null,
 							'published_at' => $published ? $now : null,
+							'photo_id'     => $photo_id,
 							'created_at'   => $now,
 							'updated_at'   => $now,
 						)

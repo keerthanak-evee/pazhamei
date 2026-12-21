@@ -118,7 +118,7 @@ final class Boot {
 				'paused_repeat_days'     => (int) Settings::get( 'paused_repeat_days' ),
 				'admin_email'            => (string) get_option( 'admin_email' ),
 				'dashboard_url'          => home_url( '/account/dashboard/' ),
-				'plans_url'              => home_url( '/account/plans/' ),
+				'plans_url'              => home_url( '/account/meals/#plans' ),
 				'support_url'            => home_url( '/account/support/' ),
 				'orders_url'             => home_url( '/kitchen/allergens/?day=next' ), // Phase 7: the kitchen's own list for tomorrow.
 				'site_url'               => home_url( '/plans/' ),

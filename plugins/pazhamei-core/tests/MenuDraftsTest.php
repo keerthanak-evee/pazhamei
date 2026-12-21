@@ -39,10 +39,17 @@ final class MenuDraftsTest extends TestCase {
 		$plan  = MenuDrafts::plan( array( '2026-12-07' ), $cells, array(), self::ANCHOR, 1 );
 
 		$this->assertCount( 2, $plan, 'Mixed has no template meals, so no menu' );
-		$this->assertSame( array( 'date' => '2026-12-07', 'meal_type' => 'VEG', 'items' => array( 'grain' => 11, 'gravy' => 12 ) ), $plan[0] );
+		$this->assertSame( array( 'date' => '2026-12-07', 'meal_type' => 'VEG', 'items' => array( 'grain' => 11, 'gravy' => 12 ), 'photo_id' => 0 ), $plan[0] );
 		$this->assertSame( 'NONVEG', $plan[1]['meal_type'] );
 	}
 
+	public function test_the_template_lunch_photo_is_copied_into_the_draft(): void {
+		$cells  = array( self::cell( 1, 1, 'VEG', 'grain', 11 ), self::cell( 1, 1, 'NONVEG', 'protein', 21 ), self::cell( 2, 1, 'VEG', 'grain', 12 ) );
+		$photos = array( 1 => array( 1 => array( 'VEG' => 501 ) ), 2 => array( 1 => array( 'VEG' => 502 ) ) );
+		$plan   = MenuDrafts::plan( array( '2026-11-30', '2026-12-07' ), $cells, array(), self::ANCHOR, 2, array(), $photos );
+
+		$this->assertSame( array( 501, 0, 502 ), array_column( $plan, 'photo_id' ), 'Rotation week 1 Veg, week 1 Non-Veg (no photo), week 2 Veg' );
+	}
 	public function test_each_date_uses_its_own_weekday(): void {
 		$cells = array( self::cell( 1, 1, 'VEG', 'grain', 11 ), self::cell( 1, 6, 'VEG', 'grain', 16 ) );
 		$plan  = MenuDrafts::plan( array( '2026-12-07', '2026-12-08', '2026-12-12' ), $cells, array(), self::ANCHOR, 1 );

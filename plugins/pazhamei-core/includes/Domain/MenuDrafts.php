@@ -37,9 +37,10 @@ final class MenuDrafts {
 	 * @param string                           $anchor      Rotation anchor date.
 	 * @param int                              $weeks       Rotation weeks (1 to 4).
 	 * @param int[]                            $unavailable Meal IDs marked Unavailable.
-	 * @return array<int, array{date: string, meal_type: string, items: array<string, int>}> items: slot => meal ID, in plate order.
+	 * @param array<int, array<int, array<string, int>>> $photos Template lunch photos: rotation week => weekday => meal type => attachment ID.
+	 * @return array<int, array{date: string, meal_type: string, items: array<string, int>, photo_id: int}> items: slot => meal ID, in plate order; photo_id is copied from the template (0 = none).
 	 */
-	public static function plan( array $dates, array $cells, array $existing, string $anchor, int $weeks, array $unavailable = array() ): array {
+	public static function plan( array $dates, array $cells, array $existing, string $anchor, int $weeks, array $unavailable = array(), array $photos = array() ): array {
 		// Index the template: week => weekday => meal type => slot => meal.
 		$grid = array();
 		foreach ( $cells as $cell ) {
@@ -74,6 +75,7 @@ final class MenuDrafts {
 						'date'      => $date,
 						'meal_type' => $type,
 						'items'     => $items,
+						'photo_id'  => (int) ( $photos[ $week ][ $weekday ][ $type ] ?? 0 ),
 					);
 				}
 			}

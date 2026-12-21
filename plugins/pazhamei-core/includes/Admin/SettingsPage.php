@@ -114,6 +114,13 @@ final class SettingsPage {
 		}
 		Settings::set( 'share_image_id', $share_image );
 
+		$menu_pdf = absint( AdminUi::post( 'menu_pdf_id' ) );
+		if ( $menu_pdf && 'application/pdf' !== get_post_mime_type( $menu_pdf ) ) {
+			AdminUi::back( self::SLUG, array(), '', 'Menu PDF: that Media Library ID is not a PDF file.' );
+		}
+		Settings::set( 'menu_pdf_id', $menu_pdf );
+		Settings::set( 'serving_sizes', mb_substr( AdminUi::post( 'serving_sizes' ), 0, 600 ) );
+
 		Settings::set( 'store_open', '' !== AdminUi::post( 'store_open' ) );
 		Settings::set( 'cutoff_time', $cutoff );
 		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
@@ -223,6 +230,12 @@ final class SettingsPage {
 					$pz_text( 'share_description', 'Share description', 'The text under the link when someone shares the site. Empty = "' . SiteInfo::DEFAULT_DESCRIPTION . '"' );
 					$pz_image = (int) Settings::get( 'share_image_id' );
 					?>
+					<?php
+					$pz_pdf = (int) Settings::get( 'menu_pdf_id' );
+					?>
+					<tr><th colspan="2"><h3 style="margin:0">Meals page (signed-in customers)</h3><p class="description" style="font-weight:normal">Both are optional: leave empty to hide the item.</p></th></tr>
+					<tr><th><label for="pz-serving_sizes">Serving sizes</label></th><td><textarea id="pz-serving_sizes" name="serving_sizes" rows="4" class="large-text" maxlength="600"><?php echo esc_textarea( (string) Settings::get( 'serving_sizes' ) ); ?></textarea><p class="description">The text in the "Serving sizes" popover next to each day’s lunch, e.g. the grams in each compartment. At most 600 characters.</p></td></tr>
+					<tr><th><label for="pz-menu_pdf_id">Menu PDF (Media Library ID)</label></th><td><input type="number" min="0" id="pz-menu_pdf_id" name="menu_pdf_id" value="<?php echo esc_attr( $pz_pdf ? (string) $pz_pdf : '' ); ?>"> <?php echo $pz_pdf ? esc_html( basename( (string) get_attached_file( $pz_pdf ) ) ) : ''; ?><p class="description">The "All weeks (PDF)" download. Upload the PDF in Media → Add New, open it, and put the ID from the address bar here.</p></td></tr>
 					<tr><th><label for="pz-share_image_id">Share image (Media Library ID)</label></th><td><input type="number" min="0" id="pz-share_image_id" name="share_image_id" value="<?php echo esc_attr( $pz_image ? (string) $pz_image : '' ); ?>"> <?php echo $pz_image ? wp_get_attachment_image( $pz_image, array( 80, 80 ) ) : ''; ?><p class="description">The picture shown when someone shares a link (open the image in Media → Library; the ID is in the address bar). Empty = the Home hero photo.</p></td></tr>
 				</tbody></table>
 				<?php submit_button( 'Save settings' ); ?>

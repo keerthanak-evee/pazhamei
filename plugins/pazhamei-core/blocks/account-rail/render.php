@@ -66,7 +66,7 @@ $pz_rail_here = trailingslashit( (string) wp_parse_url( (string) ( $_SERVER['REQ
 		<div class="pz-rail__shortcuts">
 			<p class="pz-rail__heading"><?php esc_html_e( 'Quick links', 'pazhamei-core' ); ?></p>
 			<a href="<?php echo esc_url( home_url( '/account/meals/' ) ); ?>"><?php esc_html_e( 'Browse meals', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
-			<a href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Buy a plan', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
+			<a href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Buy a plan', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Public website', 'pazhamei-core' ); ?> <?php echo Icons::svg( 'arrow-right', 12, 'pz-icon--turned' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed SVG. ?></a>
 		</div>
 	</div>

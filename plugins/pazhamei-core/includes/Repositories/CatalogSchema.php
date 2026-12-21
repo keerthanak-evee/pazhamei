@@ -35,6 +35,7 @@ final class CatalogSchema {
 			'ingredient_allergens' => Db::table( 'ingredient_allergens' ),
 			'meal_ingredients'     => Db::table( 'meal_ingredients' ),
 			'menu_templates'       => Db::table( 'menu_templates' ),
+			'menu_template_photos' => Db::table( 'menu_template_photos' ),
 			'menus'                => Db::table( 'menus' ),
 			'menu_items'           => Db::table( 'menu_items' ),
 			'substitutions'        => Db::table( 'substitutions' ),
@@ -94,6 +95,15 @@ final class CatalogSchema {
   PRIMARY KEY  (id),
   UNIQUE KEY cell (rotation_week,weekday,meal_type,slot)
 ) {$o};",
+			"CREATE TABLE {$t['menu_template_photos']} (
+  id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  rotation_week tinyint(1) unsigned NOT NULL DEFAULT 1,
+  weekday tinyint(1) unsigned NOT NULL,
+  meal_type varchar(10) NOT NULL,
+  photo_id bigint(20) unsigned NOT NULL,
+  PRIMARY KEY  (id),
+  UNIQUE KEY day_type (rotation_week,weekday,meal_type)
+) {$o};",
 			"CREATE TABLE {$t['menus']} (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   menu_date date NOT NULL,
@@ -102,6 +112,7 @@ final class CatalogSchema {
   version int(10) unsigned NOT NULL DEFAULT 1,
   published_by bigint(20) unsigned DEFAULT NULL,
   published_at datetime DEFAULT NULL,
+  photo_id bigint(20) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   updated_at datetime NOT NULL,
   PRIMARY KEY  (id),

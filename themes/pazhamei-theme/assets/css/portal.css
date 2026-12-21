@@ -387,3 +387,71 @@
 		width: min(100%, 390px);
 	}
 }
+
+/* ---- Meals page: "Ask the Porur kitchen" banner (21 Dec 2026) ---- */
+.pz-ask {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	padding: 28px 22px;
+	background: #fbebce;
+	border: 1px solid #ebdebf;
+	border-radius: 20px;
+}
+
+.pz-ask h2 {
+	margin: 0 0 8px;
+	font-size: clamp(1.6rem, 3.5vw, 2rem);
+	color: var(--wp--preset--color--maroon, #33231d);
+}
+
+.pz-ask p {
+	margin: 0;
+}
+
+.pz-ask__inner {
+	position: relative;
+	z-index: 1;
+	gap: 18px 28px;
+}
+
+.pz-ask__actions {
+	gap: 14px 22px;
+}
+
+.pz-ask__phone a {
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--wp--preset--color--hero-maroon, #470d0d);
+}
+
+.pz-ask .wp-block-button__link {
+	background: var(--wp--preset--color--hero-maroon, #470d0d);
+	color: #fff8e9;
+}
+
+.pz-ask .pz-ask__art {
+	position: absolute;
+	inset: 0 auto 0 33%;
+	z-index: -1;
+	width: 40%;
+	margin: 0;
+	opacity: 0.3;
+	mix-blend-mode: multiply;
+	pointer-events: none;
+}
+
+.pz-ask .pz-ask__art img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center 74%;
+}
+
+@media (max-width: 759px) {
+	.pz-ask .pz-ask__art {
+		inset: auto 0 0 auto;
+		width: 80%;
+		height: 60%;
+	}
+}

@@ -109,12 +109,13 @@ final class MenusPage {
 		foreach ( array_keys( MealSlots::ALL ) as $slot ) {
 			$items[ $slot ] = (int) AdminUi::post( 'slot_' . $slot );
 		}
+		$photo = (int) AdminUi::post( 'lunch_photo' ); // 0 = no photo.
 		$back = array(
 			'date' => $date,
 			'type' => $type,
 		);
 		try {
-			$id = Engine::live()->menus()->save_day( $date, $type, $items, AdminUi::actor() );
+			$id = Engine::live()->menus()->save_day( $date, $type, $items, AdminUi::actor(), $photo );
 			if ( '' !== AdminUi::post( 'publish' ) ) {
 				Engine::live()->menus()->publish( array( $id ), AdminUi::actor() );
 			}
@@ -274,6 +275,13 @@ final class MenusPage {
 							<td><?php self::meal_select( 'slot_' . $slot, 'pz-slot-' . $slot, $meals, $slot, $type, (int) ( $menu['items'][ $slot ] ?? 0 ) ); ?></td>
 						</tr>
 					<?php endforeach; ?>
+					<tr>
+						<th scope="row">Lunch photo</th>
+						<td>
+							<?php AdminUi::photo_field( 'lunch_photo', (int) ( $menu['photo_id'] ?? 0 ), 96 ); ?>
+							<p class="description">The photo of this day’s filled tray, shown to customers on the Meals page. Empty = the photo from the weekly menu, then a sample tray.</p>
+						</td>
+					</tr>
 				</table>
 				<p>
 					<button class="button button-primary">Save</button>

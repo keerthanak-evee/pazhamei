@@ -81,6 +81,7 @@ final class MovedPagesMigration {
 			self::retire_pages( $is_untouched, $skip ),
 			self::update_storefront_menu(),
 			self::update_kitchen_menu(),
+			self::update_customer_menu(),
 			self::relink_saved_content( $is_untouched, $skip )
 		);
 	}
@@ -146,6 +147,49 @@ final class MovedPagesMigration {
 			)
 		);
 		return array( self::line( 'updated', "Kitchen menu (ID {$menu_id}): Dashboard, Allergies, Deliveries" ) );
+	}
+
+	/**
+	 * Customer menu (21 Dec 2026): "Plans" points at the plans section of the
+	 * Meals page, /account/meals/#plans, as a custom link (the old page link
+	 * pointed at /account/plans, which is retired). Other links are kept.
+	 *
+	 * @return array<int, array{type: string, text: string}>
+	 */
+	private static function update_customer_menu(): array {
+		$menu_id = PortalMenus::find( Portals::CUSTOMER );
+		if ( $menu_id <= 0 ) {
+			return array();
+		}
+		$menu    = get_post( $menu_id );
+		$blocks  = parse_blocks( (string) $menu->post_content );
+		$changed = false;
+
+		foreach ( $blocks as $i => $block ) {
+			if ( 'core/navigation-link' !== $block['blockName'] ) {
+				continue;
+			}
+			$path = trim( (string) wp_parse_url( (string) ( $block['attrs']['url'] ?? '' ), PHP_URL_PATH ), '/' );
+			if ( 'account/plans' === $path ) {
+				$blocks[ $i ]['attrs'] = array(
+					'label' => (string) ( $block['attrs']['label'] ?? 'Plans' ),
+					'url'   => home_url( '/account/meals/#plans' ),
+					'kind'  => 'custom',
+				);
+				$changed               = true;
+			}
+		}
+		if ( ! $changed ) {
+			return array();
+		}
+
+		wp_update_post(
+			array(
+				'ID'           => $menu_id,
+				'post_content' => wp_slash( serialize_blocks( $blocks ) ),
+			)
+		);
+		return array( self::line( 'updated', "Customer menu (ID {$menu_id}): Plans now links to /account/meals/#plans" ) );
 	}
 
 	/**

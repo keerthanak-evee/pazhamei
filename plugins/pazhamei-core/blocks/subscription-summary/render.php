@@ -65,7 +65,7 @@ $pz_context = array(
 	<div class="pz-summary__none" data-wp-bind--hidden="state.current" <?php echo $pz_state['current'] ? 'hidden' : ''; ?>>
 		<h2><?php esc_html_e( 'No pack running right now', 'pazhamei-core' ); ?></h2>
 		<p><?php esc_html_e( 'Choose a pack to start your lunches.', 'pazhamei-core' ); ?></p>
-		<p class="pz-summary__actions"><a class="pz-btn" href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Choose a plan', 'pazhamei-core' ); ?></a></p>
+		<p class="pz-summary__actions"><a class="pz-btn" href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Choose a plan', 'pazhamei-core' ); ?></a></p>
 	</div>
 
 	<div class="pz-summary__pack" data-wp-bind--hidden="!state.current" <?php echo $pz_state['current'] ? '' : 'hidden'; ?>>

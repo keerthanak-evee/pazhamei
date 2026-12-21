@@ -11,6 +11,18 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 21 Dec 2026 (night): signed-in Meals page with menu and plans
+
+**Live:** local only (plugin 0.11.0, theme 0.15.5). Awaiting the owner's OK on the screenshots (`design/compare/menu-plans/`) before staging and production.
+
+- **Customers:** `/account/meals` is now the Lunch menu (Veg / Non-Veg / Mixed tabs, "Week N of M" selector over the published weeks, a tray photo with numbered 1–5 badges, dish names and calories, six day cards, "Week at a glance"), then **Choose your plan** (1, 6 and 26 days with the Veg "from" price and price per lunch; "Trial currently unavailable" + "Ask about trial" when the trial is off or they can't have it) and an "Ask the Porur kitchen" banner. It shows nothing personal: the "Your meal type" mark and the Delivered badges are gone from Meals (the Dashboard calendar already shows Delivered, Skip and Undo).
+- **Plans link:** the header's "Plans" goes to `/account/meals/#plans` (smooth scroll). `/account/plans` is retired and redirects there (301); "Buy a plan" style links and the emails' plans link point to the same place.
+- **Admin:** a **Lunch photo** per rotation week × weekday × meal type in Weekly menu (copied into drafts when they are generated) and per date in Menus; Settings has **Serving sizes** text and a **Menu PDF**. Both are hidden on the page while empty. Until real photos are uploaded, a sample tray photo (placeholder) is shown.
+- Schema 0.11.0: `wp_pz_menus.photo_id`, new `wp_pz_menu_template_photos`.
+- Removed: `pz/menu-week` block, `MenuDisplay`, the `account-plans` pattern. Files to delete by hand on staging and production after deploy: `plugins/pazhamei-core/blocks/menu-week/`, `includes/Services/MenuDisplay.php`, `themes/pazhamei-theme/patterns/account-plans.php`.
+
+---
+
 ## 21 Dec 2026 (evening): kitchen Deliveries page, "Not confirmed by kitchen"
 
 **Live:** local, staging (~17:45 IST) and production (~17:50 IST), code at `03d54ed` (plugin 0.10.0, theme 0.15.4). Store open stays off on production; no kitchen account exists there yet.

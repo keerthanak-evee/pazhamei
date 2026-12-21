@@ -3,7 +3,7 @@
  * Front-end output of the pz/customer-welcome block: the greeting and the
  * hero buttons on /account. The buttons depend on the customer:
  * - a customer with an active or queued pack: "Go to my dashboard";
- * - a customer with no pack: "Start a 6-day plan" (to /account/plans) and,
+ * - a customer with no pack: "Start a 6-day plan" (to /account/meals/#plans) and,
  *   only when the trial is on and they can have it, "Start with a trial";
  * - everyone: "Explore the menu".
  * Read-only, so it needs no script.
@@ -42,9 +42,9 @@ $pz_name     = '' !== $pz_user->first_name ? $pz_user->first_name : $pz_user->di
 		<?php if ( $pz_view['hasPack'] ) : ?>
 			<a class="pz-btn" href="<?php echo esc_url( home_url( '/account/dashboard/' ) ); ?>"><?php esc_html_e( 'Go to my dashboard', 'pazhamei-core' ); ?></a>
 		<?php else : ?>
-			<a class="pz-btn" href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Start a 6-day plan', 'pazhamei-core' ); ?></a>
+			<a class="pz-btn" href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Start a 6-day plan', 'pazhamei-core' ); ?></a>
 			<?php if ( $pz_view['offerTrial'] ) : ?>
-				<a class="pz-btn pz-btn--outline" href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Start with a trial', 'pazhamei-core' ); ?></a>
+				<a class="pz-btn pz-btn--outline" href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Start with a trial', 'pazhamei-core' ); ?></a>
 			<?php endif; ?>
 		<?php endif; ?>
 		<a class="pz-btn pz-btn--outline" href="<?php echo esc_url( home_url( '/account/meals/' ) ); ?>"><?php esc_html_e( 'Explore the menu', 'pazhamei-core' ); ?></a>

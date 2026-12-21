@@ -62,7 +62,7 @@ $pz_show_refs = (bool) array_intersect( array_column( $pz_packs, 'orderId' ), ar
 	<section class="pz-history__card" aria-labelledby="pz-history-packs">
 		<h2 id="pz-history-packs"><?php esc_html_e( 'My subscriptions', 'pazhamei-core' ); ?></h2>
 		<?php if ( ! $pz_packs ) : ?>
-			<p><?php esc_html_e( 'No packs yet.', 'pazhamei-core' ); ?> <a href="<?php echo esc_url( home_url( '/account/plans/' ) ); ?>"><?php esc_html_e( 'Choose a plan', 'pazhamei-core' ); ?></a></p>
+			<p><?php esc_html_e( 'No packs yet.', 'pazhamei-core' ); ?> <a href="<?php echo esc_url( home_url( '/account/meals/#plans' ) ); ?>"><?php esc_html_e( 'Choose a plan', 'pazhamei-core' ); ?></a></p>
 		<?php else : ?>
 			<div class="pz-history__scroll" role="region" aria-label="<?php esc_attr_e( 'Your subscriptions', 'pazhamei-core' ); ?>" tabindex="0">
 				<table class="pz-history__table">

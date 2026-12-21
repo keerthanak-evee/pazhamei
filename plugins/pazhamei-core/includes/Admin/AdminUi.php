@@ -123,6 +123,30 @@ final class AdminUi {
 	}
 
 	/**
+	 * A picture field: a thumbnail, "Choose photo" (opens the Media Library) and "Remove".
+	 * The chosen attachment ID is posted under $name (empty = none). Needs
+	 * assets/js/admin-photo.js, loaded here.
+	 *
+	 * @param string $name     Field name.
+	 * @param int    $photo_id Current attachment ID (0 = none).
+	 * @param int    $size     Thumbnail size in pixels.
+	 */
+	public static function photo_field( string $name, int $photo_id, int $size = 72 ): void {
+		wp_enqueue_media();
+		wp_enqueue_script( 'pz-admin-photo', PZ_CORE_URL . 'assets/js/admin-photo.js', array( 'jquery' ), PZ_VERSION, true );
+		$valid = $photo_id > 0 && wp_attachment_is_image( $photo_id );
+		echo '<span class="pz-photo-field" data-size="' . esc_attr( (string) $size ) . '" style="display:inline-flex;align-items:center;gap:8px">';
+		echo '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $valid ? (string) $photo_id : '' ) . '">';
+		echo '<span class="pz-photo-field__thumb" style="display:inline-block;min-width:' . (int) $size . 'px;min-height:' . (int) $size . 'px;background:#f0f0f1">';
+		if ( $valid ) {
+			echo wp_get_attachment_image( $photo_id, array( $size, $size ), false, array( 'style' => 'display:block;object-fit:cover;width:' . (int) $size . 'px;height:' . (int) $size . 'px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core escapes this.
+		}
+		echo '</span>';
+		echo '<button type="button" class="button pz-photo-field__choose">Choose photo</button>';
+		echo '<button type="button" class="button-link pz-photo-field__remove"' . ( $valid ? '' : ' hidden' ) . '>Remove</button>';
+		echo '</span>';
+	}
+	/**
 	 * Read a trimmed text field from the posted form.
 	 *
 	 * @param string $key Field name.
