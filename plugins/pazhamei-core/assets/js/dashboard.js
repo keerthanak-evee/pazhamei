@@ -36,8 +36,15 @@ async function api( method, path, body ) {
 	}
 }
 
-/** Fetch the whole view again and swap it in. */
+/**
+ * Fetch the whole view again and swap it in. On the Dashboard page (state.reload)
+ * every card is drawn by the server, so the page is simply loaded again.
+ */
 async function refresh() {
+	if ( state.reload ) {
+		window.location.reload();
+		return { ok: true, data: null, message: '' };
+	}
 	const before = state.current ? state.current.end : '';
 	const reply = await api( 'GET', 'me/dashboard' );
 	if ( reply.ok ) {
@@ -68,6 +75,15 @@ const { state, actions } = store( 'pz/dashboard', {
 			const h = Math.floor( s / 3600 );
 			const m = Math.floor( ( s % 3600 ) / 60 );
 			return h > 0 ? `(in ${ h } h ${ m } min)` : `(in ${ m } min ${ s % 60 } s)`;
+		},
+		get hoursLeft() {
+			const s = state.cutoff ? state.cutoff.secondsLeft : 0;
+			if ( s >= 3600 ) {
+				const h = Math.floor( s / 3600 );
+				return h + ( h === 1 ? ' hour left' : ' hours left' );
+			}
+			const m = Math.max( 1, Math.ceil( s / 60 ) );
+			return m + ( m === 1 ? ' minute left' : ' minutes left' );
 		},
 		get pauseVisible() {
 			return getContext().pauseOpen && state.canPause;
@@ -102,6 +118,22 @@ const { state, actions } = store( 'pz/dashboard', {
 			}
 			yield refresh();
 			state.busy = false;
+		},
+		/** Open the five-dish popup named in the button's data-pz-dialog. */
+		openMeals( event ) {
+			const dialog = document.getElementById( event.currentTarget.dataset.pzDialog );
+			if ( dialog && ! dialog.open ) {
+				dialog.showModal();
+			}
+		},
+		closeMeals( event ) {
+			event.currentTarget.closest( 'dialog' ).close();
+		},
+		/** A click on the dark area around the popup (the dialog itself) closes it. */
+		dialogClick( event ) {
+			if ( event.target === event.currentTarget ) {
+				event.currentTarget.close();
+			}
 		},
 		togglePause() {
 			const ctx = getContext();

@@ -890,6 +890,21 @@ Later the same evening (owner decisions):
 
 Placeholders (media keys): `menu-tray` (sample tray photo, shown where no lunch photo exists), `menu-banner` and `menu-plan-badge` (decorative). The prototype's PDF and its calorie estimates were not imported; calories come from the meals.
 
+### Dashboard and left-pane redesign (21 Dec 2026)
+
+Prompt: `docs/prompts/dashboard-redesign.md`; prototype `design/Dashboard/dashboard-redesign.html`. Plan approved 21 Dec 2026.
+
+Owner decisions:
+39. **Build now:** kitchen story card (Settings fields, hidden while empty), printable Receipt per order, Lunch calendar month view with a day panel. **Later:** ratings (the "How was <day>\u2019s lunch?" card, `wp_pz_meal_ratings`) and saved meals (hearts, the Saved meals item and page, `wp_pz_saved_meals`). Left out for now: hearts, the rating card, Saved meals in the left pane.
+40. **Ratings, when built:** an unconfirmed day counts as delivered; a failed day can\u2019t be rated.
+41. **Addresses:** `/account/subscriptions` (301 from `/account/history`), new `/account/payments`, new `/account/calendar`. Support keeps the message form and tickets below the prototype\u2019s two cards.
+42. **Landmark:** an optional "Landmark" field in the delivery address (Profile), shown on the kitchen Deliveries list and on the order. Area comes from the delivery-areas table; no separate Area field.
+43. Only the Dashboard area (every left-pane page) shows personal data; the Dashboard alone shows dated menus.
+
+Later:
+- [ ] Ratings (card on the Dashboard, averages for admins in Phase 8)
+- [ ] Saved meals (hearts on the Dashboard and Meals page, the Saved meals page)
+- [ ] Notification bell
 ## Phase 8: Admin portal
 
 Decision (Phase 0 review):

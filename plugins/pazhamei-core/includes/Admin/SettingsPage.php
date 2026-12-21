@@ -121,6 +121,13 @@ final class SettingsPage {
 		Settings::set( 'menu_pdf_id', $menu_pdf );
 		Settings::set( 'serving_sizes', mb_substr( AdminUi::post( 'serving_sizes' ), 0, 600 ) );
 
+		// Kitchen story card on the customer Dashboard (an empty title hides it).
+		$story_image = absint( AdminUi::post( 'story_image_id' ) );
+		Settings::set( 'story_title', mb_substr( sanitize_text_field( AdminUi::post( 'story_title' ) ), 0, 80 ) );
+		Settings::set( 'story_text', mb_substr( sanitize_text_field( AdminUi::post( 'story_text' ) ), 0, 160 ) );
+		Settings::set( 'story_link', esc_url_raw( AdminUi::post( 'story_link' ), array( 'https', 'http' ) ) );
+		Settings::set( 'story_image_id', $story_image && wp_attachment_is_image( $story_image ) ? $story_image : 0 );
+
 		Settings::set( 'store_open', '' !== AdminUi::post( 'store_open' ) );
 		Settings::set( 'cutoff_time', $cutoff );
 		Settings::set( 'auto_mark_delivered', '' !== AdminUi::post( 'auto_mark_delivered' ) );
@@ -236,6 +243,11 @@ final class SettingsPage {
 					<tr><th colspan="2"><h3 style="margin:0">Meals page (signed-in customers)</h3><p class="description" style="font-weight:normal">Both are optional: leave empty to hide the item.</p></th></tr>
 					<tr><th><label for="pz-serving_sizes">Serving sizes</label></th><td><textarea id="pz-serving_sizes" name="serving_sizes" rows="4" class="large-text" maxlength="600"><?php echo esc_textarea( (string) Settings::get( 'serving_sizes' ) ); ?></textarea><p class="description">The text in the "Serving sizes" popover next to each day’s lunch, e.g. the grams in each compartment. At most 600 characters.</p></td></tr>
 					<tr><th><label for="pz-menu_pdf_id">Menu PDF (Media Library ID)</label></th><td><input type="number" min="0" id="pz-menu_pdf_id" name="menu_pdf_id" value="<?php echo esc_attr( $pz_pdf ? (string) $pz_pdf : '' ); ?>"> <?php echo $pz_pdf ? esc_html( basename( (string) get_attached_file( $pz_pdf ) ) ) : ''; ?><p class="description">The "All weeks (PDF)" download. Upload the PDF in Media → Add New, open it, and put the ID from the address bar here.</p></td></tr>
+					<tr><th colspan="2"><h3 style="margin:0">Kitchen story (customer Dashboard)</h3><p class="description" style="font-weight:normal">A small card on every customer’s Dashboard. Leave the title empty to hide the card.</p></th></tr>
+					<tr><th><label for="pz-story_title">Title</label></th><td><input type="text" class="regular-text" id="pz-story_title" name="story_title" maxlength="80" value="<?php echo esc_attr( (string) Settings::get( 'story_title' ) ); ?>"></td></tr>
+					<tr><th><label for="pz-story_text">Short text</label></th><td><input type="text" class="large-text" id="pz-story_text" name="story_text" maxlength="160" value="<?php echo esc_attr( (string) Settings::get( 'story_text' ) ); ?>"><p class="description">One or two lines, at most 160 characters.</p></td></tr>
+					<tr><th><label for="pz-story_link">Link</label></th><td><input type="url" class="regular-text" id="pz-story_link" name="story_link" value="<?php echo esc_attr( (string) Settings::get( 'story_link' ) ); ?>"><p class="description">Where "Read the story" goes (a page of this site, or any https:// address). Empty = no link.</p></td></tr>
+					<tr><th>Picture</th><td><?php AdminUi::photo_field( 'story_image_id', (int) Settings::get( 'story_image_id' ), 96 ); ?></td></tr>
 					<tr><th><label for="pz-share_image_id">Share image (Media Library ID)</label></th><td><input type="number" min="0" id="pz-share_image_id" name="share_image_id" value="<?php echo esc_attr( $pz_image ? (string) $pz_image : '' ); ?>"> <?php echo $pz_image ? wp_get_attachment_image( $pz_image, array( 80, 80 ) ) : ''; ?><p class="description">The picture shown when someone shares a link (open the image in Media → Library; the ID is in the address bar). Empty = the Home hero photo.</p></td></tr>
 				</tbody></table>
 				<?php submit_button( 'Save settings' ); ?>

@@ -120,6 +120,7 @@ final class DashboardView {
 
 		return array(
 			'time'        => $time,
+			'timeRaw'     => $locks->format( 'H:i' ),
 			'nextDate'    => $next,
 			'text'        => 'tomorrow' === $for && 0 === strpos( $when, 'today' ) ? 'Changes for tomorrow close at ' . $time : 'Changes for ' . $for . ' close ' . $when,
 			'secondsLeft' => $seconds,
@@ -149,6 +150,9 @@ final class DashboardView {
 			'label'       => $plan['label'],
 			'mealType'    => LunchMix::label( $mix ),
 			'lunches'     => LunchMix::total( $mix ),
+			'mix'         => LunchMix::sorted( $mix ),
+			'startDate'   => $pack->start_date,
+			'endDate'     => $pack->end_date,
 			'status'      => $pack->status,
 			'statusLabel' => self::PACK_LABELS[ $pack->status ] ?? $pack->status,
 			'total'       => $pack->total_meals,
@@ -195,6 +199,8 @@ final class DashboardView {
 		return array(
 			'text'       => $text,
 			'openEnded'  => null === $pause->end_date,
+			'startDate'  => $pause->start_date,
+			'endDate'    => $pause->end_date,
 			'notStarted' => $pause->start_date >= $from,
 		);
 	}

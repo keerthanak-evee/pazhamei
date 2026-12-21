@@ -73,6 +73,10 @@ final class Settings {
 			'share_image_id'      => 0,   // Media Library ID for link previews. 0 = the Home hero photo.
 			'serving_sizes'       => '',  // 21 Dec 2026: text of the "Serving sizes" popover on the Meals page. Empty = hidden.
 			'menu_pdf_id'         => 0,   // Media Library ID of the "All weeks (PDF)" menu on the Meals page. 0 = hidden.
+			'story_title'         => '',  // 21 Dec 2026: the Kitchen stories card on the customer Dashboard. Empty title = card hidden.
+			'story_text'          => '',  // A line or two under the title.
+			'story_link'          => '',  // https:// address of "Read the story". Empty = no link.
+			'story_image_id'      => 0,   // Media Library ID of the card picture. 0 = no picture.
 			'share_description'   => '',  // Link-preview description. Empty = SiteInfo::DEFAULT_DESCRIPTION.
 		);
 	}

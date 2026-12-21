@@ -56,7 +56,7 @@ final class MovedPagesMigration {
 			$result = wp_update_post(
 				array(
 					'ID'         => $old->ID,
-					'post_name'  => $new_slug,
+					'post_name'  => basename( $new_slug ), // A path like account/subscriptions keeps its parent page.
 					'post_title' => $title,
 				),
 				true

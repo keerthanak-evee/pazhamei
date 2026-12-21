@@ -40,9 +40,13 @@ final class PageList {
 	/** Customer pages with the left-hand account menu (theme template). */
 	private const ACCOUNT_TEMPLATE = 'page-account';
 
+	/** The Dashboard: the same left menu, and the greeting is its own title (21 Dec 2026). */
+	private const DASHBOARD_TEMPLATE = 'page-account-home';
+
 	/** Renamed pages: old slug => array( new slug, new title ). The installer renames them once. */
 	public const RENAMED = array(
 		'about-contact' => array( 'about-us', 'About Us' ),
+		'account/history' => array( 'account/subscriptions', 'Subscriptions' ), // 21 Dec 2026: Subscriptions; the payments part moved to /account/payments.
 	);
 
 	/** Pages no longer needed: the installer moves them to the Trash if nobody edited them. */
@@ -75,10 +79,12 @@ final class PageList {
 			// Customer portal: /account/...
 			self::row( 'account', 'My account', '', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
 			self::row( 'meals', 'Meals', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ),
-			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
+			self::row( 'dashboard', 'Dashboard', 'account', $c, self::PHASE_CUSTOMER, self::DASHBOARD_TEMPLATE ),
 			self::row( 'profile', 'Profile', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
 			self::row( 'support', 'Support', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
-			self::row( 'history', 'History', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ),
+			self::row( 'subscriptions', 'Subscriptions', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ), // Was History (21 Dec 2026).
+			self::row( 'payments', 'Payments & invoices', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ), // Orders and printable receipts (21 Dec 2026).
+			self::row( 'calendar', 'Lunch calendar', 'account', $c, self::PHASE_CUSTOMER, self::ACCOUNT_TEMPLATE ), // Month view with Skip / Undo (21 Dec 2026).
 			self::row( 'order', 'Build your order', 'account', $c, self::PHASE_CUSTOMER, self::LANDING_TEMPLATE ), // Order builder, step 1 of 2 (21 Dec 2026); not in the menu: plan cards link here.
 
 			// Kitchen portal: /kitchen/...

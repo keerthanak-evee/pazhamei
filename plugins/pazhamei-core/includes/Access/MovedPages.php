@@ -38,6 +38,7 @@ final class MovedPages {
 		'kitchen/production' => array( '/kitchen/', '' ), // Not needed (owner decision, Phase 7).
 		'kitchen/dispatch'   => array( '/kitchen/', '' ),
 		'account/plans'      => array( '/account/meals/', 'plans' ), // The signed-in plans now sit on the Meals page (21 Dec 2026).
+		'account/history'    => array( '/account/subscriptions/', '' ), // History became Subscriptions (21 Dec 2026).
 	);
 
 	/**

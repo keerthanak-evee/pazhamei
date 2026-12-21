@@ -4,12 +4,20 @@
  * Sections: 1 account layout (left rail)
  */
 
-/* ---------- 1. Account layout: left rail + content ---------- */
+/* ---------- 1. Account layout: left pane + content (Dashboard prototype, 21 Dec 2026) ---------- */
+/* The portal's own colours (from the owner's prototype): used by every page of the customer area. */
 .pz-account-layout {
+	--pzd-green: #143f2f;
+	--pzd-ink: #23382b;
+	--pzd-mute: #676e63;
+	--pzd-line: #e7e2d4;
+	--pzd-paper: #fffefa;
+	--pzd-gold: #f5cb7c;
 	display: grid;
-	grid-template-columns: clamp(190px, 17vw, 245px) minmax(0, 1fr);
-	gap: clamp(18px, 2.5vw, 36px);
+	grid-template-columns: clamp(230px, 19vw, 262px) minmax(0, 1fr);
+	gap: clamp(20px, 2.4vw, 36px);
 	align-items: start;
+	color: var(--pzd-ink);
 }
 
 .pz-account-layout > .pz-rail {
@@ -23,6 +31,28 @@
 
 .pz-account-content > * + * {
 	margin-top: var(--wp--preset--spacing--40);
+}
+
+/* The page title and its one-line subtitle on Profile, Subscriptions, Payments, Support and Lunch calendar. */
+.pz-account-content > .wp-block-post-title {
+	margin: 0;
+	padding-top: 6px;
+	font-family: var(--wp--preset--font-family--heading, Georgia, serif);
+	font-size: clamp(2.3rem, 3.2vw, 3.3rem) !important;
+	font-weight: 500;
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+	color: var(--pzd-green);
+}
+
+.pz-account-content > .wp-block-post-title + .wp-block-post-content > .pz-account-intro:first-child {
+	margin: 0 0 var(--wp--preset--spacing--40);
+	color: var(--pzd-mute);
+	font-size: 1rem;
+}
+
+.pz-account-content > .wp-block-post-title + .wp-block-post-content {
+	margin-top: 10px;
 }
 
 @media (max-width: 760px) {
