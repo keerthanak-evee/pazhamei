@@ -242,11 +242,11 @@ final class Messages {
 
 			case 'pack_activated':
 				$p[] = ( (int) ( $data['lunches'] ?? 1 ) > 1
-					? 'Your ' . ( $data['plan'] ?? 'pack' ) . ' is confirmed: ' . ( $data['meal_type'] ?? '' ) . ', delivered together every day.'
-					: 'Your ' . ( $data['plan'] ?? 'pack' ) . ' (' . ( $data['meal_type'] ?? '' ) . ') is confirmed.' )
+					? 'Your ' . ( $data['plan_label'] ?? 'plan' ) . ' is confirmed: ' . ( $data['meal_type'] ?? '' ) . ', delivered together every day.'
+					: 'Your ' . ( $data['plan_label'] ?? 'plan' ) . ' (' . ( $data['meal_type'] ?? '' ) . ') is confirmed.' )
 					. ' First delivery: ' . ( $data['start'] ?? '' ) . '. Last delivery: ' . ( $data['end'] ?? '' ) . '.';
 				if ( ! empty( $data['money'] ) ) {
-					$p[] = implode( ' · ', array_map( 'strval', (array) $data['money'] ) );
+					$p[] = ucfirst( implode( ', ', array_map( 'strval', (array) $data['money'] ) ) ) . '.';
 				}
 				$lines = array_map( 'strval', (array) ( $data['dates'] ?? array() ) );
 				$p[]   = 'Lunch delivery: ' . self::$contact['window'] . '. You can skip or pause any lunch until 8 pm the evening before. Skipped days move to the end of your pack.';

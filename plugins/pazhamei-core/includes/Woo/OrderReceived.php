@@ -76,7 +76,7 @@ final class OrderReceived {
 			$end   = null === $end || ( null !== $pack->end_date && $pack->end_date > $end ) ? $pack->end_date : $end;
 		}
 		$days = Plans::meals_for_code( $packs[0]->plan_code );
-		$line = sprintf( '%d-day plan: %s a day.', $days, LunchMix::label( $mix ) );
+		$line = 1 === LunchMix::total( $mix ) ? sprintf( '%d-day plan: 1 lunch a day, %s.', $days, LunchMix::label( $mix ) ) : sprintf( '%d-day plan: %s a day.', $days, LunchMix::label( $mix ) );
 		$line .= null !== $start && null !== $end
 			? ' Starts ' . Dates::weekday_name( $start ) . ' ' . Dates::display( $start ) . ', ends ' . Dates::weekday_name( $end ) . ' ' . Dates::display( $end ) . '.'
 			: ' Starts the day after your current plan ends or you resume.';

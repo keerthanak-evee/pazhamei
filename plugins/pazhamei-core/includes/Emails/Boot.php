@@ -87,18 +87,16 @@ final class Boot {
 		if ( ! $order instanceof \WC_Order ) {
 			return array();
 		}
-		$lines = array( 'Meals ' . Money::rupees( (float) $order->get_subtotal() ) );
-		foreach ( $order->get_coupon_codes() as $code ) {
-			$lines[] = 'Coupon ' . strtoupper( $code );
-		}
+		$lines = array( 'meals ' . Money::rupees( (float) $order->get_subtotal() ) );
 		if ( (float) $order->get_discount_total() > 0 ) {
-			$lines[] = 'Discount −' . Money::rupees( (float) $order->get_discount_total() );
+			$codes   = array_map( 'strtoupper', $order->get_coupon_codes() );
+			$lines[] = 'coupon ' . ( $codes ? implode( ', ', $codes ) . ' ' : '' ) . '−' . Money::rupees( (float) $order->get_discount_total() );
 		}
 		$delivery = PlanCart::order_delivery( $order );
-		if ( ! empty( $delivery['label'] ) ) {
-			$lines[] = $delivery['label'] . ' ' . Money::rupees( (float) ( $delivery['total'] ?? 0 ) );
+		if ( ! empty( $delivery['area'] ) ) {
+			$lines[] = 'delivery to ' . $delivery['area'] . ' (' . (int) $delivery['days'] . ' days × ' . Money::rupees( (float) $delivery['per_day'] ) . ') ' . Money::rupees( (float) $delivery['total'] );
 		}
-		$lines[] = 'Total ' . Money::rupees( (float) $order->get_total() );
+		$lines[] = 'total ' . Money::rupees( (float) $order->get_total() );
 		return $lines;
 	}
 
