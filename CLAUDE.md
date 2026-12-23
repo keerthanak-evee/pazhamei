@@ -173,3 +173,6 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - Never edit code directly on UAT or production. Code only arrives through Git deploys.
 - Never use WordPress.com's staging → production sync (or any "push staging to live") after launch. Code moves up through GitHub; data only moves down (production → staging).
 - Never weaken a business rule to make a test pass. Ask the owner.
+- Never run `wp pz seed` or `wp search-replace` on staging or production, including through `ssh`.
+- Never run `wp pz uat-data` on production.
+- Never force-push (`--force`, `-f`, `--force-with-lease` or a `+` refspec), to any remote or branch.

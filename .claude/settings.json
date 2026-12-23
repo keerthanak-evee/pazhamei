@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(*wp db reset*)",
+      "Bash(*wp db import*)",
+      "PowerShell(*wp db reset*)",
+      "PowerShell(*wp db import*)",
+      "Bash(*git push*--force*)",
+      "Bash(*git push* -f*)",
+      "PowerShell(*git push*--force*)",
+      "PowerShell(*git push* -f*)"
+    ]
+  }
+}
