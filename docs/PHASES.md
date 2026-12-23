@@ -978,5 +978,15 @@ Built (plugin 0.16.0, 679 tests): `wp pz uat-data [--dry-run] [--remove] [--refr
 - **UAT data re-run (22 Dec ~01:05 IST):** deployed over SSH (608 files, md5-identical), `wp pz uat-data --refresh`. Today: `uat_customer` Pending, Meera Delivered, Anand Not delivered (with the follow-up note), Bala skipped; yesterday Meera and Bala Unconfirmed.
 - **Staging "Coming soon" report (22 Dec ~01:00 IST), read-only:** `blog_public` 0, `wpcom_public_coming_soon` 1, `launch-status` launched, `woocommerce_coming_soon` yes, `woocommerce_store_pages_only` no, `woocommerce_private_link` yes. Nothing in our code writes these options and none of tonight's runs touched them; the Edge Cache is enabled (logged-out pages are cached up to 60 seconds).
 
+### Timezone check (23 Dec 2026)
+
+Owner instruction: check staging and production read-only, set staging to Asia/Kolkata if wrong, tell the owner before changing production or code; add a rule about secret option values; deploy.
+
+- Both sites, 18:10 IST: `timezone_string` Asia/Kolkata, `wp_date()` and `current_time('mysql')` equal real IST; PHP and server default UTC (normal, left alone). Next lock 20:00, summary 20:05, close 23:30 IST. Cut-off computed as 23 Dec 20:00 +05:30, countdown seconds right. No setting needed changing.
+- Code read for `date()` / `time()` / `strtotime()` and browser-side date JS: customer, kitchen and `/manage` pages and the emails use IST. The countdown counts down from seconds sent by the server, so the visitor's timezone doesn't matter.
+- **One bug found (not fixed, owner to decide):** the hidden wp-admin Menus screen (`includes/Admin/MenusPage.php:188`) shows the drafts job's "last run" 5 h 30 min late. `/manage/menu` shows it correctly.
+- Seen: production's 20:00 lock ran at 20:09 on 22 Dec (no outside pinger yet; the cron-job.org item under Phase 2 is still open).
+- `CLAUDE.md`: never print option values that can hold secrets; list option names only.
+
 ## Phase 9: QA, security, performance
 ## Phase 10: Go-live

@@ -11,6 +11,16 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ---
 
+## 23 Dec 2026: Timezone check
+
+**Live:** nothing changes for visitors, customers, the kitchen or the admin.
+
+- Staging and production both run on Asia/Kolkata (IST); dates, the 8 pm cut-off, the countdown and the scheduled jobs are right.
+- Found, not fixed yet: the old wp-admin Menus screen shows the drafts job's "last run" 5 h 30 min late.
+- Project rule added: never print settings that can hold passwords or keys.
+
+---
+
 ## 22 Dec 2026 (01:15 IST): Dashboard shows today's lunch until it is marked
 
 **Live:** local and staging (22 Dec ~01:10 IST, plugin 0.16.0). Not on production yet.
