@@ -987,6 +987,8 @@ Owner instruction: check staging and production read-only, set staging to Asia/K
 - One bug found: the hidden wp-admin Menus screen (`includes/Admin/MenusPage.php`) showed the drafts job's "last run" 5 h 30 min late (`/manage/menu` was right). **Owner decision (23 Dec):** fix it, then deploy to staging and production.
 - Seen: production's 20:00 lock ran at 20:09 on 22 Dec (no outside pinger yet; the cron-job.org item under Phase 2 is still open).
 - `CLAUDE.md`: never print option values that can hold secrets; list option names only.
+- [x] Deployed `9e6f384` (608 files, all identical by md5; `git archive` → `tar -x --no-overwrite-dir`; 684 tests): staging 18:15 IST, production 18:17 IST. Production backup first: `/home/152409503/backups/pre-timezone-fix-20261223.sql` (4.9 MB, chmod 600). Store open unchanged (production off, staging on). This also brought the 22 Dec Dashboard today's-lunch rule and the "paid orders today" fix to production. Home, Plans, Contact and Sign in answer 200; no new PHP error lines. Signed-in pages were not opened in a browser.
+- Seen: production `blog_public` reads 1 (public), though the 17 Dec decision was Private until go-live. Reported, not changed.
 
 ## Phase 9: QA, security, performance
 ## Phase 10: Go-live
