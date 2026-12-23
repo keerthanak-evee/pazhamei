@@ -19,6 +19,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 - **Admin:** the old wp-admin Menus screen showed the menu drafts' "last run" 5 h 30 min late; it now shows the right time.
 - Production also gets the two 22 Dec changes below (Dashboard today's lunch, "paid orders today").
 - Project rule added: never print settings that can hold passwords or keys.
+- Recorded the owner's decision of 17 Dec: production stays public, with Store open off (notes only; nothing changed on the sites).
 
 ---
 
