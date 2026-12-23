@@ -106,7 +106,7 @@ Pazhamei is a cloud kitchen. This repo is the WordPress web app: a storefront, a
 - Logged-in users opening `/sign-in` itself go to their role's landing page; endpoints under `/sign-in/` keep working.
 - Shop, product and category pages go to `/plans`. The cart goes to `/checkout`; an empty cart goes to `/plans`.
 - The order-received page shows a "Go to my dashboard" button, with no automatic redirect.
-- Store visibility stays "Coming soon" until Phase 10.
+- Store visibility: production is Public, with Store open off.
 
 ## Business rules (do not change without the owner's approval)
 
