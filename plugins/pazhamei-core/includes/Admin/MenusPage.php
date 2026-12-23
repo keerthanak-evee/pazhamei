@@ -185,7 +185,7 @@ final class MenusPage {
 				</form>
 				<span class="description">
 					From the <a href="<?php echo esc_url( AdminUi::url( MenuTemplatePage::SLUG ) ); ?>">weekly menu</a>. Days that already have a menu are left alone.
-					The same runs every Saturday at 10:00 IST<?php echo $job ? esc_html( ' (last run ' . wp_date( 'D j M, H:i', strtotime( (string) $job['at'] ) ) . ')' ) : ''; ?>.
+					The same runs every Saturday at 10:00 IST<?php echo $job ? esc_html( ' (last run ' . wp_date( 'D j M, H:i', strtotime( (string) $job['at'] . ' Asia/Kolkata' ) ) . ')' ) : ''; ?>.
 				</span>
 			</div>
 

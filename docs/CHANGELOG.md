@@ -13,17 +13,18 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 23 Dec 2026: Timezone check
 
-**Live:** nothing changes for visitors, customers, the kitchen or the admin.
+**Live:** local, staging and production.
 
 - Staging and production both run on Asia/Kolkata (IST); dates, the 8 pm cut-off, the countdown and the scheduled jobs are right.
-- Found, not fixed yet: the old wp-admin Menus screen shows the drafts job's "last run" 5 h 30 min late.
+- **Admin:** the old wp-admin Menus screen showed the menu drafts' "last run" 5 h 30 min late; it now shows the right time.
+- Production also gets the two 22 Dec changes below (Dashboard today's lunch, "paid orders today").
 - Project rule added: never print settings that can hold passwords or keys.
 
 ---
 
 ## 22 Dec 2026 (01:15 IST): Dashboard shows today's lunch until it is marked
 
-**Live:** local and staging (22 Dec ~01:10 IST, plugin 0.16.0). Not on production yet.
+**Live:** local, staging (22 Dec ~01:10 IST, plugin 0.16.0) and production (23 Dec).
 
 - **Customer Dashboard:** the green card now shows **Today's lunch** while today's lunch is still pending (the kitchen has not marked it Delivered or Not delivered; it says "Locked — on its way" after the cut-off). Once it is marked, the card shows the next service day as before. When there is no lunch today because you skipped or paused it, the next lunch shows with a small "Today: skipped" or "Today: paused" line. Before this, the card always showed tomorrow's lunch and never today's. Today's lunch has its own "View meals" popup.
 - **UAT data on staging** re-run: `uat_customer`'s today is Pending (so Today's lunch shows), UAT Meera is Delivered, UAT Anand is Not delivered, and UAT Bala skipped today ("Today: skipped"). The follow-up note for today is on Anand.
@@ -32,7 +33,7 @@ Rule (CLAUDE.md): update this file in every session, before committing.
 
 ## 22 Dec 2026 (00:30 IST): UAT test data on staging, `wp pz uat-data`
 
-**Live:** staging only (code at the commit below; not on production, and the command refuses to run there). Screenshots: `design/compare/uat-data-staging/`.
+**Live:** staging (the command refuses to run on production; its code and the "paid orders today" fix reached production on 23 Dec). Screenshots: `design/compare/uat-data-staging/`.
 
 - **New command** `wp pz uat-data` (staging and local only): makes ten test customers, the kitchen's day, orders, enquiries, support tickets, coupons, delivery areas and published menus, so every screen shows realistic data. `--dry-run` describes it, `--remove` deletes exactly it, `--refresh` does both. Everything is tagged, a second run changes nothing, and no email is sent.
 - **Accounts:** `uat_customer`, `uat_kitchen` and new `uat_admin` (role `pz_admin`), plus eight UAT customers and one unverified sign-up. Passwords are random and unseen; the owner sets them in wp-admin.

@@ -984,7 +984,7 @@ Owner instruction: check staging and production read-only, set staging to Asia/K
 
 - Both sites, 18:10 IST: `timezone_string` Asia/Kolkata, `wp_date()` and `current_time('mysql')` equal real IST; PHP and server default UTC (normal, left alone). Next lock 20:00, summary 20:05, close 23:30 IST. Cut-off computed as 23 Dec 20:00 +05:30, countdown seconds right. No setting needed changing.
 - Code read for `date()` / `time()` / `strtotime()` and browser-side date JS: customer, kitchen and `/manage` pages and the emails use IST. The countdown counts down from seconds sent by the server, so the visitor's timezone doesn't matter.
-- **One bug found (not fixed, owner to decide):** the hidden wp-admin Menus screen (`includes/Admin/MenusPage.php:188`) shows the drafts job's "last run" 5 h 30 min late. `/manage/menu` shows it correctly.
+- One bug found: the hidden wp-admin Menus screen (`includes/Admin/MenusPage.php`) showed the drafts job's "last run" 5 h 30 min late (`/manage/menu` was right). **Owner decision (23 Dec):** fix it, then deploy to staging and production.
 - Seen: production's 20:00 lock ran at 20:09 on 22 Dec (no outside pinger yet; the cron-job.org item under Phase 2 is still open).
 - `CLAUDE.md`: never print option values that can hold secrets; list option names only.
 
